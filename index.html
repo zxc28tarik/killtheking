@@ -416,7 +416,7 @@ window.addEventListener('error', function(event) {
         <div class="flex justify-between items-center gap-2"><strong id="kiss-army-dialog-title" class="text-amber-300">Taktik harita · Senin birliğin</strong><button id="army-map-close" class="army-map-control">Oyuna dön (Esc)</button></div>
         <div id="kiss-army-tabs" hidden><button type="button" id="kiss-army-tab-orders" class="army-map-control" aria-pressed="false">F10 · Emirler</button><button type="button" id="kiss-army-tab-map" class="army-map-control" aria-pressed="true">T · Harita</button><button type="button" id="kiss-army-tab-intel" class="army-map-control" aria-pressed="false">Birlikler</button></div><div id="kiss-army-return-message" role="status" hidden></div>
         <div id="kiss-army-command-view" hidden></div><div id="kiss-army-intel-view" hidden></div><div id="kiss-army-map-view">
-        <p class="text-xs my-2">Hedef seç ve haritaya tıkla. Emir yalnızca kendi birliğine verilir.</p>
+        <p class="text-xs my-2">Savaş devam ediyor. Haritadan yalnızca kendi birliğine emir verirsin.</p>
         <div class="army-commands my-2"><button data-army-map-action="destination" class="selected">Hedef nokta</button>
         <button data-army-map-zoom="240">Yakın</button><button data-army-map-zoom="420">Orta</button><button data-army-map-zoom="785">Tüm meydan</button></div>
         <details id="kiss-map-advanced" open><summary>Rota, yön ve düşman hedefi</summary><div class="army-commands my-2">
@@ -433,7 +433,7 @@ window.addEventListener('error', function(event) {
           <button data-army-depth="1.4">Derin</button>
         </div></details>
         <canvas id="army-tactical-canvas" width="460" height="460" role="img" aria-label="Meydan savaşı taktik haritası, çoklu yol noktaları ve birlik yönü seçimi" style="display:block;width:100%;max-width:460px;aspect-ratio:1;margin:auto;background:#1d3929;border:1px solid #7a995c;cursor:crosshair"></canvas>
-        <div id="kiss-siege-map-key" hidden>▣ Kule · ━ Koçbaşı · ◉ Mancınık · ◇ Kapı · Yeşil tarama: hâkimiyet alanı · Kahverengi: engel/sur</div><div id="kiss-army-legend" hidden aria-label="Harita simgeleri"><span><b style="color:white">▲</b> Sen</span><span><b style="color:#fbbf24">◆</b> Birliğin</span><span><b style="color:#60a5fa">■</b> Dost</span><span><b style="color:#fb7185">●</b> Düşman</span><span><b style="color:#fde047">⊕</b> Hedef</span></div><div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div></div>
+        <div id="kiss-siege-map-key" hidden>▣ Kule · ━ Koçbaşı · ◉ Mancınık · ◇ Kapı · Yeşil tarama: hâkimiyet alanı · Kahverengi: engel/sur</div><div id="kiss-army-legend" hidden aria-label="Harita simgeleri"><span><b style="color:white">▲</b> Sen</span><span><b style="color:#fbbf24">◆</b> Birliğin</span><span><b style="color:#60a5fa">■</b> Dost</span><span><b style="color:#fb7185">●</b> Düşman</span><span><b style="color:#fde047">⊕</b> Hedef</span><span>Etiket: sınıf · kalan asker (T tüfek, M mızrak, O okçu, K kılıç)</span></div><div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div><div id="yt06-map-progress" class="text-xs text-lime-300 mt-1" role="status"></div></div>
       </div>
     </div>
 
@@ -3487,6 +3487,27 @@ window.addEventListener('error', function(event) {
   s.commandStatus='issued';s.commandIssuedAt=state.elapsed;s.commandArrivedAt=null;
   return true;
  }
+ // YT-06: read-only command feedback, separate from simulation.
+ function describeCommandStatus(s){
+  if(!s||!s.alive)return 'Birlik kalmadı';
+  if(s.commandStatus==='complete')return s.order==='position'?'Hedefe ulaştı · Diziliş hazır':'Emir etkin · Diziliş hazır';
+  return ({issued:'Emir alındı',moving:'Hedefe ilerliyor',forming:'Diziliş kuruluyor',ready:'Hazır',unavailable:'Birlik kalmadı'})[s.commandStatus]||'Durum bilinmiyor';
+ }
+ function describeMapRejection(state,squadId,action,x,z){
+  const s=state.squads[squadId];
+  if(!s||!s.alive)return 'Birlik kalmadı.';
+  if(!s.playerControlled)return 'Bu birlik senin komutanda değil.';
+  if(!Number.isFinite(x)||!Number.isFinite(z))return 'Geçersiz konum.';
+  if(action==='facing')return 'Yön için birlik merkezinden farklı bir nokta seç.';
+  if(Math.abs(x)>BOUNDS||Math.abs(z)>BOUNDS)return 'Hedef savaş alanı dışında.';
+  if(pointBlocked(state,x,z))return 'Hedef fiziksel engelin içinde veya çok yakınında.';
+  if(action==='waypoint'&&s.order==='position'&&s.routeGoal){
+   if(s.waypoints.length>=MAX_WAYPOINTS)return 'En fazla 8 bekleyen yol noktası eklenebilir.';
+   const last=s.waypoints.length?s.waypoints[s.waypoints.length-1]:s.routeGoal;
+   if(dist(last,{x,z})<2)return 'Yeni nokta önceki hedefe çok yakın.';
+  }
+  return 'Hedefe geçilebilir rota bulunamadı.';
+ }
  function updateCommandStatus(state){
   const s=state.squads[state.playerSquadId];
   if(!s||!s.alive)return;
@@ -5720,7 +5741,7 @@ window.addEventListener('error', function(event) {
   updateCombatPosture,
   create,issueOrder,setFormation,setFireMode,setPlayerPosition,
   setDestination,appendWaypoint,clearWaypoints,setFacing,clearFacing,setSpacing,setFrontage,setDepthScale,
-  setTargetSquad,planSquadRoute,routeSegmentClear,updateCommandStatus,formationOffset,step,snapshot,
+  setTargetSquad,planSquadRoute,routeSegmentClear,updateCommandStatus,describeCommandStatus,describeMapRejection,formationOffset,step,snapshot,
   updateTeamPlan,buildOperation,buildSupportPlan,interpositionPoint,negotiateSupport,
   updateWithdrawalPlan,withdrawalGuardPost,finishWithdrawal,
   deliverCommanderSignals,sendCommanderSignal,readEnemyDoctrine,selectEnemySquad,threatToRanged,nearestEnemy,
@@ -13948,7 +13969,7 @@ const KTKCalmUIV25=(()=>{
             document.getElementById('kiss-army-tab-map').setAttribute('aria-pressed',String(view==='map'));
             if(view==='commands'){kissArmyOrders.open=true;refreshMeadowArmyHud();if(nativeSiegeMode&&nativeSiegeEquipment){syncKissSiegeAssault(nativeSiegeEquipment);for(const v of kissSiegeVehicleStates(nativeSiegeEquipment,nativeSiegeGateOpen)){const card=document.querySelector('[data-kiss-vehicle="'+v.key+'"]');card.querySelector('progress').value=v.hp;setHudText(card.querySelector('[data-kiss-hp]'),Math.round(v.hp)+'/'+v.max);setHudText(card.querySelector('[data-kiss-state]'),v.status+' · '+v.crew+' asker');}}}
             else if(view==='intel'){kissArmyIntel.open=true;refreshMeadowArmyHud();}
-            else if(armyTacticalOpen)drawArmyTacticalMap();
+            else if(armyTacticalOpen)refreshMeadowArmyHud();
         }
         function openMeadowCommandMenu(){
             if(!meadowBattleMode||nativeSiegeMode||!meadowBattleState||arenaMatch.phase!=='playing')return;
@@ -14092,6 +14113,24 @@ const KTKCalmUIV25=(()=>{
                 const face=q.playerControlled&&q.lockedFacing!=null?q.lockedFacing:q.facing;
                 g.lineTo(pos.x+Math.sin(face)*16,pos.y+Math.cos(face)*16);g.stroke();
             }
+            // YT-06: class and living count on the existing open tactical map.
+            const labelBoxes=[];
+            g.save();g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='middle';
+            for(const q of [...meadowBattleState.squads].sort((a,b)=>Number(b.playerControlled)-Number(a.playerControlled))){
+                if(q.alive<=0)continue;
+                const pos=armyMapCanvas(q.x,q.z);
+                if(pos.x<0||pos.x>w||pos.y<0||pos.y>h)continue;
+                const label=({musket:'T',pike:'M',bow:'O',sword:'K'}[q.type]||'?')+' · '+q.alive;
+                const half=g.measureText(label).width/2+3;
+                const x=Math.max(half,Math.min(w-half,pos.x));
+                for(const dy of [19,-19,32,-32,45,-45]){
+                    const y=pos.y+dy,box={l:x-half,r:x+half,t:y-7,b:y+7};
+                    if(box.t<0||box.b>h||labelBoxes.some(b=>box.l<b.r&&box.r>b.l&&box.t<b.b&&box.b>b.t))continue;
+                    labelBoxes.push(box);g.strokeStyle='#13241e';g.lineWidth=3;g.strokeText(label,x,y);
+                    g.fillStyle=q.playerControlled?'#fbbf24':q.team==='blue'?'#bfdbfe':'#fecdd3';g.fillText(label,x,y);break;
+                }
+            }
+            g.restore();
             const playerMarker=armyMapCanvas(player.pos.x,player.pos.z);
             g.fillStyle='#ffffff';g.beginPath();
             {const angle=-player.yaw-Math.PI/2;g.moveTo(playerMarker.x+Math.cos(angle)*7,playerMarker.y+Math.sin(angle)*7);g.lineTo(playerMarker.x+Math.cos(angle+2.4)*5,playerMarker.y+Math.sin(angle+2.4)*5);g.lineTo(playerMarker.x+Math.cos(angle-2.4)*5,playerMarker.y+Math.sin(angle-2.4)*5);g.closePath();g.strokeStyle='#111827';g.lineWidth=2;g.stroke();}
@@ -14138,7 +14177,7 @@ const KTKCalmUIV25=(()=>{
             for(const code in keys)if(keys[code])kissArmyBlockedKeys.add(code);
             clearPlayerCombatInput();
             activeWeaponSwing=null;
-            armyMapMessage.textContent='Hedef noktası, bakış yönü veya düşman bölüğü seç.';
+            armyMapMessage.textContent='Savaş devam ediyor. Hedef noktası, bakış yönü veya düşman bölüğü seç.';
             if(document.pointerLockElement===canvas&&document.exitPointerLock)
                 document.exitPointerLock();
             setKissArmyView(view);
@@ -14174,6 +14213,8 @@ const KTKCalmUIV25=(()=>{
                 (e.clientY-rect.top)*armyTacticalCanvas.height/rect.height);
             const id=meadowBattleState.playerSquadId;
             let ok=false;
+            const own=currentSquad();
+            if(!own||!own.alive){setHudText(armyMapMessage,'Birlik kalmadı.');return;}
             if(armyMapAction==='enemy'){
                 const enemy=meadowBattleState.squads.filter(s=>s.team==='red'&&s.alive>0)
                     .sort((a,b)=>Math.hypot(a.x-pos.x,a.z-pos.z)-Math.hypot(b.x-pos.x,b.z-pos.z))[0];
@@ -14191,7 +14232,7 @@ const KTKCalmUIV25=(()=>{
                 const label=armyMapAction==='destination'?'Yeni hedef: ':
                     armyMapAction==='waypoint'?'Sıraya eklendi: ':'Bakış yönü: ';
                 armyMapMessage.textContent=ok?label+Math.round(pos.x)+', '+Math.round(pos.z):
-                    'Geçersiz hedef, yol bulunamadı veya en fazla 8 bekleyen nokta olabilir.';
+                    ArenaArmyBattle.describeMapRejection(meadowBattleState,id,armyMapAction,pos.x,pos.z);
             }
             if(ok){meadowArmySelectedOrder=currentSquad().order;refreshMeadowArmyHud();}
             drawArmyTacticalMap();
@@ -14410,22 +14451,24 @@ const KTKCalmUIV25=(()=>{
             armyOrderButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyOrder===currentSquad().order));
             armyFormationButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyFormation===currentSquad().formation));
             armySpacingButtons.forEach(b=>b.classList.toggle('selected',Math.abs(Number(b.dataset.armySpacing)-own.spacingScale)<.02));
-            const commandLabels={issued:'Alındı',moving:'Yolda',forming:'Saflar kuruluyor',complete:'Uygulandı',ready:'Hazır',unavailable:'Birlik kalmadı'};
+            const commandText=(orderNames[squad.order]||own.order)+' · '+ArenaArmyBattle.describeCommandStatus(squad);
+            setHudText(armyMapProgress,commandText);
             document.getElementById('army-frontage-value').textContent=own.frontage||'Oto';
             document.querySelectorAll('[data-army-depth]').forEach(btn=>btn.classList.toggle('selected',Math.abs(Number(btn.dataset.armyDepth)-own.depthScale)<.02));
-            armyMapProgress.textContent=meadowBattleMode?'Emir: '+(commandLabels[own.commandStatus]||own.commandStatus):'Emir: '+(commandLabels[own.commandStatus]||own.commandStatus)+
-                ' • Saf aralığı: %'+Math.round(own.spacingScale*100)+
-                ' • Genişlik: '+(own.frontage||'Oto')+' • Derinlik: %'+Math.round(own.depthScale*100)+
-                (own.targetSquadId!=null?' • Hedef bölük: '+(own.targetSquadId+1):'')+
-                (own.lockedFacing!=null?' • Yön kilitli':'')+
-                (own.waypoints?.length?' • Yol noktası: '+own.waypoints.length:'')+
-                (own.transitMode?' • Geçit: sütun düzeni':'')+
-                (own.order==='SEÇİLEN NOKTAYA GİT'?' • Hedef: '+Math.round(own.targetX)+','+Math.round(own.targetZ):'');
+            if(armyTacticalOpen&&kissArmyView==='map'){
+                const target=own.targetSquadId!=null?score.squads[own.targetSquadId]:null;
+                setHudText(document.getElementById('yt06-map-progress'),commandText+
+                    (squad.order==='position'?' · Hedef: '+Math.round(own.targetX)+', '+Math.round(own.targetZ):'')+
+                    (target?' · Düşman: '+target.name+(target.alive?'':' (yok edildi)'):'')+
+                    (own.waypoints?.length?' · Bekleyen nokta: '+own.waypoints.length:'')+
+                    (own.lockedFacing!=null?' · Yön kilitli':'')+
+                    (own.transitMode?' · Geçit: sütun düzeni':''));
+            }
             if(armyTacticalOpen&&kissArmyView==='map')drawArmyTacticalMap();
             document.getElementById('kiss-army-fire-group').hidden=own.type!=='musket'&&own.type!=='bow';
             armyFireButtons.forEach(b=>{
                 b.classList.toggle('selected',b.dataset.armyFire===currentSquad().fireMode);
-                b.disabled=own.type!=='musket'&&own.type!=='bow';
+                b.disabled=!own.alive||(own.type!=='musket'&&own.type!=='bow');
             });
             if(!showIntel)return;
             armyBattleHudRows.replaceChildren();
