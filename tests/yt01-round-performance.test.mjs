@@ -44,3 +44,24 @@ test('YT01B actual quality scaling differs on standard screens, high unchanged',
  const state=p.create();state.firstFrameMs=50;p.begin(state,{map:'arena'});
  assert.equal(p.snapshot(state).firstActiveRenderCompleteMs,null);
 });
+
+// YT-01C: exercise the actual frame splitter and measurement together; no clock policy change.
+test('YT01C actual frame splitter accounts for normal, stalled, hit-stop and final partial frames',()=>{
+ const a=html.indexOf('function runActiveFrame('),b=html.indexOf('        // OPT-04 ME3:',a);
+ assert.ok(a>=0&&b>a);
+ const frame=runInNewContext(html.slice(a,b)+'\\nrunActiveFrame;',{});
+ const s=p.create();p.begin(s,{map:'siege'});
+ let remaining=1.4,hold=.025,steps=0;
+ for(const dt of [.016,.016,.6,.1,2]){
+  p.record(s,dt);
+  frame(dt,remaining,()=>remaining>1e-9,(sim,wall)=>{
+   const stop=Math.min(Math.max(0,hold),sim);hold=Math.max(0,hold-wall);
+   p.step(s,wall,sim,sim-stop*.84);remaining-=wall;steps++;
+  });
+ }
+ const r=p.snapshot(s),near=(x,y)=>assert.ok(Math.abs(x-y)<1e-8,x+' != '+y);
+ near(remaining,0);near(r.matchClockSeconds,1.4);
+ near(r.catchupLostSeconds,.868);near(r.hitStopLostSeconds,.021);
+ near(r.simulationSeconds,.511);near(r.simulationSeconds+r.catchupLostSeconds+r.hitStopLostSeconds,r.matchClockSeconds);
+ assert.equal(r.stallCount,2);assert.equal(steps,12);
+});

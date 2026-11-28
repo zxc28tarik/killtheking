@@ -72,7 +72,7 @@ test('OPT26 scope clears on render error and unsupported revision leaves native 
  assert.equal(root.matrixWorld.elements[12],15);
 });
 test('OPT26 production gate is render-only, has transition sync and keeps both canonical files equal',()=>{
- assert.match(html,/inactiveMapMatrixGate\.begin\(\);\s*try\{\s*updateActiveMeadowGrass\(\);\s*renderActiveMap\(\);\s*\}finally\{inactiveMapMatrixGate\.end\(\);\}/);
+ assert.match(html,/inactiveMapMatrixGate\.begin\(\);\s*try\{\s*updateActiveMeadowGrass\(\);\s*renderActiveMap\(\);\s*if\(playing&&performanceSamples\.firstFrameMs===null\)\s*performanceSamples\.firstFrameMs=performance\.now\(\)-performanceSamples\.firstFrameStarted;\s*\}finally\{inactiveMapMatrixGate\.end\(\);\}/);
  assert.match(html,/scene\.updateMatrixWorld\(true\);\s*\}\s*\/\/ AK-MAP-01/);
  assert.match(html,/if\(enabled\)nativeSiegeParts\.updateWorldMatrix\(true,true\);/);
  assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));

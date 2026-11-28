@@ -386,7 +386,10 @@ jobs:
               p.once('dialog',d=>d.accept());
               await p.locator('#kiss-return-menu').click();
               assert.equal(await p.evaluate(()=>arenaMatch.phase),'menu');
-              assert.equal(await p.evaluate(()=>window.ktkUI32Status().stage),'map');
+              assert.equal(await p.evaluate(()=>window.ktkUI32Status().stage),'main');
+              assert.equal(await p.locator('[data-focus-map]:visible').count(),3);
+              assert.equal(await p.locator('.approved-class-gallery').isVisible(),true);
+              assert.equal(await p.locator('#play-btn').isVisible(),true);
               assert.equal(await p.locator('#kiss-return-menu').isVisible(),false);
               assert.deepEqual(errors,[]);
               console.log('PASS KISS-A pause return',viewport.width,startMap);
