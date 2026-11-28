@@ -1,0 +1,30 @@
+name: YT-05 Siege access and defense depth
+on:
+  push:
+    branches: [main]
+    paths: ['qa/yt05_siege.mjs','.github/workflows/yt05_siege.yml']
+  workflow_dispatch:
+jobs:
+  siege:
+    strategy:
+      fail-fast: false
+      matrix:
+        strategy: [tower, ram, catapult, combined]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      KTK_SIEGE_STRATEGY: ${{ matrix.strategy }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node --check qa/yt05_siege.mjs && node qa/yt05_siege.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yt05-${{ matrix.strategy }}
+          path: yt05-siege.json
+          if-no-files-found: warn

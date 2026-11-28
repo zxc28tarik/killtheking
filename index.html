@@ -11433,10 +11433,24 @@ const KTKCalmUIV25=(()=>{
            button.disabled=!available;button.hidden=!available;
            document.getElementById('kiss-siege-assault-condition').hidden=available;
          }
+         // YT-05: read-only evidence for existing capture rule and physical depth.
+         // The capture strip intentionally remains exactly as it was (no upper Z bound).
+         function siegeDepthSnapshot(soldiers,st,gateOpen){
+           const sectors={approach:{blue:0,red:0},front:{blue:0,red:0},middle:{blue:0,red:0},rear:{blue:0,red:0},outside:{blue:0,red:0}};
+           const capture={blue:0,red:0,beyondRear:{blue:0,red:0}};
+           for(const u of soldiers){
+             if(!u.alive||!(u.hp>0)||!(u.team==='blue'||u.team==='red'))continue;
+             const side=u.team;
+             if(Math.abs(u.x)<28&&u.z>4){capture[side]++;if(u.z>=184)capture.beyondRear[side]++;}
+             const zone=Math.abs(u.x)>=96||u.z>=184?'outside':u.z<=-10?'approach':u.z<45?'front':u.z<95?'middle':'rear';
+             sectors[zone][side]++;
+           }
+           return {sectors,capture,access:!!gateOpen||st.towerCrossed>=2,holdSeconds:st.captureHeld,holdRequired:15,playerCounts:false,gateOpen:!!gateOpen,towerCrossed:st.towerCrossed};
+         }
          function kissSiegeMission(st,attackers,defenders,gateOpen){
            if(st.win)return 'Kale ele geçirildi';
-           if(st.captureHeld>0)return 'Avluyu tut · '+st.captureHeld.toFixed(1)+'/15 sn';
-           if(gateOpen||st.towerCrossed>=2)return 'İç avluda üstünlük kur · '+attackers+' / '+defenders;
+           if(st.captureHeld>0)return 'Asker üstünlüğünü koru · '+attackers+' / '+defenders+' · '+st.captureHeld.toFixed(1)+'/15 sn';
+           if(gateOpen||st.towerCrossed>=2)return 'Avluda asker üstünlüğü · '+attackers+' mavi / '+defenders+' kırmızı';
            return 'Kaleye giriş aç · Kapı '+st.gateHp+'/600';
          }
          function kissSiegeVehicleStates(st,gateOpen){
@@ -11694,6 +11708,7 @@ const KTKCalmUIV25=(()=>{
               ([k,v])=>[k,{...v,goal:{...v.goal}}])),
             captureHeldSeconds:st.captureHeld,
             captureProgressResets:st.captureResets,
+            depthEvidence:siegeDepthSnapshot(meadowBattleState.soldiers,st,nativeSiegeGateOpen),
             nativeRouteWatchdogReplans:st.assaultWatchdogReplans,
             actualCrewOrders:st.actualCrewOrders,failedCrewOrders:st.failedCrewOrders,
             ramCrewAssigned:st.ramCrewAssigned,catCrewAssigned:st.catCrewAssigned,
@@ -14739,6 +14754,7 @@ const KTKCalmUIV25=(()=>{
                 const summary=ArenaArmyBattle.snapshot(meadowBattleState);
                 KTKNativeArmyMatchFinish.decorate(arenaMatch,result,summary,nativeSiegeMode,
                   !!(nativeSiegeMode&&nativeSiegeEquipment?.win));
+                if(nativeSiegeMode&&nativeSiegeEquipment)result.siegeDepth=siegeDepthSnapshot(meadowBattleState.soldiers,nativeSiegeEquipment,nativeSiegeGateOpen);
                 matchDurationLabel.textContent=ArenaMatch.clock(result.seconds);
                 document.getElementById('match-results-mode-label').textContent=
                     (nativeSiegeMode?'KALE KUŞATMASI • AYNI OYUN / 140 ASKER':
@@ -17349,6 +17365,7 @@ body.ktk-calm-ui #menu-overlay #focus-menu .fm-hint{font:500 11px/1.5 system-ui,
                <ul class="fm-help"><li><strong>WASD</strong> Hareket</li><li><strong>Space</strong> Zıplama</li><li><strong>Shift / C</strong> Kayma</li><li><strong>Sol tık</strong> Saldırı</li><li><strong>Sağ tık</strong> Özel kullanım</li><li><strong>F / V</strong> Yakın saldırı / yetenek</li><li><strong>R</strong> Tüfek doldur</li><li><strong>Tab</strong> Sıralama</li><li><strong>H</strong> Atmosfer</li><li data-kiss-help="arena"><strong>1–4</strong> Sınıf değiştir</li><li><strong>P</strong> Kamera değiştir</li><li data-kiss-help="army" hidden><strong>T</strong> Taktik harita</li><li data-kiss-help="army" hidden><strong>F10</strong> Emirler</li><li data-kiss-help="siege" hidden><strong>F6–F9</strong> Kuşatma araçları / hücum</li></ul>
                <p id="kiss-class-help" class="fm-hint"></p>
                <p data-kiss-help="meadow" class="fm-hint" hidden>Dış koruluklar dekoratif; taş siperler ve tekil kalın gövdeli ağaçlar fiziksel engeldir.</p>
+               <p data-kiss-help="siege" class="fm-hint" hidden>Kapıyı aç veya kuleden iki asker geçir. Avluda 15 saniye canlı asker üstünlüğü kaleyi kazandırır; komutan doğrudan sayılmaz. Savunucular tamamen yenilirse savaş da biter.</p>
               </div>`;
             overlay.appendChild(panel);
             // Retain the actual original start button and its existing listeners:
