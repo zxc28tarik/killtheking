@@ -186,6 +186,16 @@ jobs:
                       });
                     }
                     if(map==='siege'){
+                      check('KISS-D siege shared commands and gate condition',()=>{
+                        key('keydown','F10');
+                        must(armyTacticalOpen&&kissArmyView==='commands','siege command menu not open');
+                        must(document.getElementById('kiss-siege-commands').parentNode===kissArmyCommandView,'siege commands not mounted');
+                        must(kissArmyOrders.parentNode===kissArmyCommandView,'army orders not mounted');
+                        must(document.getElementById('native-siege-assault-order').hidden,'F9 visible before gate');
+                        must(!document.getElementById('kiss-siege-assault-condition').hidden,'gate condition missing');
+                        must(kissSiegeMission(nativeSiegeEquipment,0,10,false).includes('Kaleye giriş'),'initial objective');
+                        armyTacticalOpen=false;armyTacticalOverlay.classList.add('hidden');simulatedLock=canvas;
+                      });
                       check('BUG21 closed/open gate raycast and collider registration',()=>{
                         must(!nativeSiegeGateOpen&&nativeSiegeGateMesh.visible,'gate not initially closed');
                         must(!worldMeshes.includes(nativeSiegeOriginalSouthVisual)&&!worldMeshes.includes(nativeSiegeOriginalNorthVisual),'obsolete walls remain');

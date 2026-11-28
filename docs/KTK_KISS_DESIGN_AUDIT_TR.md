@@ -72,3 +72,7 @@ F10 komuta ekranı mevcut butonları aynı olay dinleyicileriyle taşıyor; T ha
 
 ## KISS-C06–C10 Meydan
 C06 kendi birlik elmas, dost kare, düşman daire, oyuncu yön oku, hedef halkası ve açıklama. C07 ayrı Birlikler sekmesi; teknik planlar isteğe bağlı teknik göstergelerde. TAB skor tablosu korunur. C08 daha küçük komuta şeridi ve dar ekran CSS; gerçek örtüşme testi bekliyor. C09 kısa Türkçe emir/diziliş/ateş etiketleri. C10 fare kilidi alınmadan overlay kapanmaz, hata tekrar denenebilir; basılı hareket tuşu ve devam eden yakın dövüş salınımı temizlenir. Fare kilidi başarı/başarısızlık ve sekmeler için Chromium senaryosu eklendi; bu tur gerçek tarayıcı/FPS sonucu doğrulanmadı. Kuşatma için ortak dönüş güvenliği dışında mevcut emir ve HUD davranışı korunur.
+
+
+## KISS-D01–D05 Kuşatma
+D01 ve D02 mevcut F10 ortak komuta ekranı, ordu ve araç emirleri aynı ekranda, T taktik harita ve Birlikler sekmesi; F6–F9 korunur. D03 gerçek kapı, kule geçişi, avlu sayısı ve 15 sn ele geçirme verisinden tek görev özeti; ayrı araç durumları D06'da. D04 teknik sayaçlar sadece isteğe bağlı teknik göstergeler açıkken Birlikler sekmesindeki teknik raporda; durum API'si korunur. D05 F9 kapı açılana kadar görünmez ve disabled, kısa koşul görünür; kapı açılınca mevcut gerçek emir butonu açılır. Mekanikler ve bot kararları değişmedi. Statik kontroller; Chromium kabul senaryosu eklendi, çalışma sonucu bekliyor.
