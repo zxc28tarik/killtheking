@@ -293,6 +293,21 @@ body.ktk-native-battle-ui #native-siege-panel.ktk-siege-slim{max-height:none!imp
 #native-siege-panel .ktk-siege-summary{font-size:12px;line-height:1.45}
 @media(max-width:600px){body.ktk-native-battle-ui #native-siege-panel.ktk-siege-slim{width:42vw!important;padding:6px!important;font-size:10px}#native-siege-panel .ktk-siege-summary{font-size:10px}}
 </style>
+<style id="ktk-kiss-d06-d10">
+#kiss-siege-vehicles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:8px 0}
+#kiss-siege-vehicles>div{border:1px solid #667365;border-radius:5px;padding:7px;background:#172421}
+#kiss-siege-vehicles strong{font-size:12px;color:#e9d3a6}
+#kiss-siege-vehicles span{display:block;font-size:11px;line-height:1.4}
+#kiss-siege-vehicles progress,#kiss-siege-progress{display:block;width:100%;height:6px;accent-color:#b5bf91;margin:4px 0}
+#kiss-siege-vehicles [data-damaged=true]{border-color:#be8060}
+#kiss-siege-vehicles [data-damaged=true] progress{accent-color:#d68a65}
+#kiss-siege-map-key{font-size:11px;line-height:1.5;color:#dbe6d9;margin:6px 0}
+#kiss-siege-map-key[hidden],#kiss-siege-event[hidden],#kiss-siege-progress[hidden]{display:none!important}
+#native-siege-panel.ktk-siege-slim .ktk-siege-summary #kiss-siege-event{color:#f4d399;font-size:11px;padding-top:4px}
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud.ktk-siege-slim{top:122px!important;width:min(272px,45vw)!important;max-width:45vw!important;max-height:none!important;padding:7px 9px!important;backdrop-filter:none}
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-status{max-height:none!important;overflow:visible!important}
+@media(max-width:740px){body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud.ktk-siege-slim{top:110px!important;left:8px!important;width:43vw!important;padding:5px!important;font-size:10px}}
+</style>
 </head>
 <body class="relative w-full h-full overflow-hidden text-white">
     <div id="ktk-ui32-loading" role="status"><strong>KILL THE KING</strong><span>Oyun hazırlanıyor…</span></div>
@@ -338,10 +353,15 @@ window.addEventListener('error', function(event) {
 
     <section id="native-siege-panel" class="hidden fixed right-3 top-24 z-30 rounded-xl border border-amber-400/70 bg-slate-950/90 p-3 text-xs text-white shadow-xl" style="position:fixed;top:96px;right:12px;z-index:36;width:min(312px,95vw);max-height:calc(100vh - 112px);overflow:auto;padding:12px;background:rgba(2,6,23,.94);border:1px solid rgba(245,158,11,.8);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);color:white;pointer-events:auto">
       <div class="text-amber-300 font-black tracking-wider">Kuşatma hedefi</div>
-      <details id="kiss-siege-tech" hidden><summary>Teknik kuşatma raporu</summary><div id="native-siege-stats" class="mt-2 text-slate-200" role="status">Kuşatma hazırlanıyor</div></details><div id="kiss-siege-commands" hidden><strong>Kuşatma emirleri</strong><div class="flex gap-2 mt-2 flex-wrap">
+      <details id="kiss-siege-tech" hidden><summary>Teknik kuşatma raporu</summary><div id="native-siege-stats" class="mt-2 text-slate-200" role="status">Kuşatma hazırlanıyor</div></details><div id="kiss-siege-commands" hidden><strong>Kuşatma emirleri</strong>
+      <div id="kiss-siege-vehicles" aria-label="Kuşatma araçları">
+        <div data-kiss-vehicle="tower"><strong>▣ Kuşatma kulesi</strong><progress max="400" value="400" aria-label="Kule dayanıklılığı"></progress><span data-kiss-hp>400/400</span><span data-kiss-state>Emir bekliyor</span></div>
+        <div data-kiss-vehicle="ram"><strong>━ Koçbaşı</strong><progress max="340" value="340" aria-label="Koçbaşı dayanıklılığı"></progress><span data-kiss-hp>340/340</span><span data-kiss-state>Emir bekliyor</span></div>
+        <div data-kiss-vehicle="cat"><strong>◉ Mancınık</strong><progress max="280" value="280" aria-label="Mancınık dayanıklılığı"></progress><span data-kiss-hp>280/280</span><span data-kiss-state>Emir bekliyor</span></div>
+      </div><div class="flex gap-2 mt-2 flex-wrap">
         <button id="native-siege-tower-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">F6 · Kılıçlı → Kuşatma Kulesi</button>
         <button id="native-siege-ram-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">F7 · Mızrakçı → Koçbaşı</button>
-        <button id="native-siege-cat-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">Okçu → Mancınık</button>
+        <button id="native-siege-cat-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">F8 · Okçu → Mancınık</button>
         <button id="native-siege-assault-order" type="button" disabled class="rounded border border-amber-500 bg-amber-950 px-2 py-2 disabled:opacity-40">F9 · Kapı açılınca iç avluya hücum</button></div><p id="kiss-siege-assault-condition">İç avluya hücum emri kapı açıldığında kullanılabilir.</p><div id="native-siege-notice" class="mt-2 text-sky-200" role="status">Kuşatma emrini seç.</div></div>
     </section>
     <style id="ktk-native-siege-control-style">
@@ -413,7 +433,7 @@ window.addEventListener('error', function(event) {
           <button data-army-depth="1.4">Derin</button>
         </div></details>
         <canvas id="army-tactical-canvas" width="460" height="460" role="img" aria-label="Meydan savaşı taktik haritası, çoklu yol noktaları ve birlik yönü seçimi" style="display:block;width:100%;max-width:460px;aspect-ratio:1;margin:auto;background:#1d3929;border:1px solid #7a995c;cursor:crosshair"></canvas>
-        <div id="kiss-army-legend" hidden aria-label="Harita simgeleri"><span><b style="color:white">▲</b> Sen</span><span><b style="color:#fbbf24">◆</b> Birliğin</span><span><b style="color:#60a5fa">■</b> Dost</span><span><b style="color:#fb7185">●</b> Düşman</span><span><b style="color:#fde047">⊕</b> Hedef</span></div><div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div></div>
+        <div id="kiss-siege-map-key" hidden>▣ Kule · ━ Koçbaşı · ◉ Mancınık · ◇ Kapı · Yeşil tarama: hâkimiyet alanı · Kahverengi: engel/sur</div><div id="kiss-army-legend" hidden aria-label="Harita simgeleri"><span><b style="color:white">▲</b> Sen</span><span><b style="color:#fbbf24">◆</b> Birliğin</span><span><b style="color:#60a5fa">■</b> Dost</span><span><b style="color:#fb7185">●</b> Düşman</span><span><b style="color:#fde047">⊕</b> Hedef</span></div><div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div></div>
       </div>
     </div>
 
@@ -11411,6 +11431,45 @@ const KTKCalmUIV25=(()=>{
            if(gateOpen||st.towerCrossed>=2)return 'İç avluda üstünlük kur · '+attackers+' / '+defenders;
            return 'Kaleye giriş aç · Kapı '+st.gateHp+'/600';
          }
+         function kissSiegeVehicleStates(st,gateOpen){
+           return [
+             {key:'tower',hp:st.towerHp,max:400,destroyed:st.towerDestroyed,crew:st.towerCrew,status:st.towerDestroyed?'Yıkıldı':st.towerDeployed?'Sura dayandı':st.towerAssigned?(st.towerCrew>=3?'İlerliyor':'Mürettebat toplanıyor'):'Emir bekliyor'},
+             {key:'ram',hp:st.ramHp,max:340,destroyed:st.ramDestroyed,crew:st.ramCrew,status:st.ramDestroyed?'Yıkıldı':gateOpen?'Kapı açıldı':st.ramCrewAssigned?(st.ramCrew>=3?'Kapıya saldırıyor':'Mürettebat toplanıyor'):'Emir bekliyor'},
+             {key:'cat',hp:st.catHp,max:280,destroyed:st.catDestroyed,crew:st.catCrew,status:st.catDestroyed?'Yıkıldı':gateOpen?'Kapı açıldı':st.catCrewAssigned?(st.catCrew>=3?'Ateş görevi':'Mürettebat toplanıyor'):'Emir bekliyor'}
+           ];
+         }
+         function syncKissSiegePresentation(st,attackers,defenders,reset=false){
+           const hud=KTKNativeSiegeHud;
+           setHudText(hud.mission,kissSiegeMission(st,attackers,defenders,nativeSiegeGateOpen));
+           hud.progress.hidden=!(nativeSiegeGateOpen||st.towerCrossed>=2);
+           hud.progress.value=st.win?15:st.captureHeld;
+           const events={gate:nativeSiegeGateOpen,tower:!!st.towerDestroyed,ram:!!st.ramDestroyed,cat:!!st.catDestroyed,entry:st.towerCrossed>=2,capture:st.captureHeld>0,win:!!st.win};
+           const prior=st.kissHudEvents;
+           if(reset||!prior){st.kissHudEvents=events;st.kissHudEventUntil=0;hud.event.hidden=true;}
+           else{
+             const messages=[];
+             if(events.gate&&!prior.gate)messages.push('Kapı yıkıldı');
+             if(events.entry&&!prior.entry)messages.push('Kule geçidi açıldı');
+             if(events.tower&&!prior.tower)messages.push('Kuşatma kulesi yıkıldı');
+             if(events.ram&&!prior.ram)messages.push('Koçbaşı yıkıldı');
+             if(events.cat&&!prior.cat)messages.push('Mancınık yıkıldı');
+             if(events.capture&&!prior.capture)messages.push('Hâkimiyet başladı');
+             if(!events.capture&&prior.capture&&!events.win)messages.push('Hâkimiyet kesildi');
+             if(events.win&&!prior.win){messages.length=0;messages.push('Kale ele geçirildi');}
+             if(messages.length){setHudText(hud.event,messages.join(' · '));st.kissHudEventUntil=meadowBattleState.elapsed+4;hud.event.hidden=false;}
+             else if(meadowBattleState.elapsed>=st.kissHudEventUntil)hud.event.hidden=true;
+             st.kissHudEvents=events;
+           }
+           if(reset||(armyTacticalOpen&&kissArmyView==='commands')){
+             for(const v of kissSiegeVehicleStates(st,nativeSiegeGateOpen)){
+               const card=document.querySelector('[data-kiss-vehicle="'+v.key+'"]');
+               card.dataset.damaged=String(v.destroyed||v.hp<=v.max*.3);
+               const bar=card.querySelector('progress');if(bar.value!==v.hp)bar.value=v.hp;
+               setHudText(card.querySelector('[data-kiss-hp]'),Math.round(v.hp)+'/'+v.max);
+               setHudText(card.querySelector('[data-kiss-state]'),v.status+' · '+v.crew+' asker');
+             }
+           }
+         }
          function nativeSiegeUpdate(dt){
           const st=nativeSiegeEquipment;if(!st||!meadowBattleState)return;
           const living=(type,x,z,r)=>meadowBattleState.soldiers.filter(u=>
@@ -11550,7 +11609,7 @@ const KTKCalmUIV25=(()=>{
           if(st.lastHudTextAt===undefined||
              meadowBattleState.elapsed-st.lastHudTextAt>=.25){
             st.lastHudTextAt=meadowBattleState.elapsed;
-            setHudText(KTKNativeSiegeHud.summary,kissSiegeMission(st,attackers,defenders,nativeSiegeGateOpen));
+            syncKissSiegePresentation(st,attackers,defenders);
              syncKissSiegeAssault(st);
              const tech=document.getElementById('kiss-siege-tech');
              const showTech=document.body.classList.contains('ktk-kiss-debug');
@@ -13749,7 +13808,13 @@ const KTKCalmUIV25=(()=>{
           const summary=document.createElement('div');
           summary.className='ktk-siege-summary';
           summary.setAttribute('role','status');
-          summary.textContent='Kaleye giriş aç · Kapı 600/600';
+          const mission=document.createElement('div');
+          mission.id='kiss-siege-mission';mission.textContent='Kaleye giriş aç · Kapı 600/600';
+          const progress=document.createElement('progress');
+          progress.id='kiss-siege-progress';progress.max=15;progress.value=0;progress.hidden=true;progress.setAttribute('aria-label','Avlu hâkimiyeti');
+          const event=document.createElement('div');
+          event.id='kiss-siege-event';event.hidden=true;event.setAttribute('role','status');
+          summary.append(mission,progress,event);
           title.after(summary);
           const toggle=document.createElement('button');
           toggle.type='button';toggle.className='ktk-siege-toggle';
@@ -13778,7 +13843,7 @@ const KTKCalmUIV25=(()=>{
           const flip=()=>{if(!meadowBattleMode)return;openArmyTacticalMap('commands');};
           toggle.addEventListener('click',flip);
           armyToggle.addEventListener('click',()=>{if(meadowBattleMode&&!nativeSiegeMode)openMeadowCommandMenu();else flip();});
-          return {setMode,flip,summary,expanded:()=>!slim};
+          return {setMode,flip,summary,mission,progress,event,expanded:()=>!slim};
         })();
 
         const armyBattleHudRows = document.getElementById('meadow-army-hud-rows');
@@ -13816,11 +13881,17 @@ const KTKCalmUIV25=(()=>{
             if(siege){kissArmyCommandView.prepend(siegeCommands);kissArmyIntelView.append(siegeTech);}
             else{nativeSiegePanel.append(siegeCommands,siegeTech);}
             siegeCommands.hidden=!siege;siegeTech.hidden=true;siegeTech.open=false;
-            if(siege&&nativeSiegeEquipment){syncKissSiegeAssault(nativeSiegeEquipment);setHudText(KTKNativeSiegeHud.summary,kissSiegeMission(nativeSiegeEquipment,0,0,nativeSiegeGateOpen));}
-            document.getElementById('kiss-army-legend').hidden=!meadow;
-            setHudText(document.getElementById('kiss-army-hud-title'),meadow?'MEYDAN · BİRLİĞİN':'BİRLİĞİN');
+            if(siege&&nativeSiegeEquipment){syncKissSiegeAssault(nativeSiegeEquipment);syncKissSiegePresentation(nativeSiegeEquipment,0,0,true);}
+            document.getElementById('kiss-army-legend').hidden=!meadowBattleMode;
+            document.getElementById('kiss-siege-map-key').hidden=!siege;
+            const zooms=[...document.querySelectorAll('[data-army-map-zoom]')];
+            const zoomValues=siege?[80,160,312]:[240,420,785];
+            const zoomLabels=siege?['Kale','Çevre','Tüm alan']:['Yakın','Orta','Tüm meydan'];
+            zooms.forEach((button,i)=>{button.dataset.armyMapZoom=String(zoomValues[i]);setHudText(button,zoomLabels[i]);});
+            if(siege)armyMapZoom=80;
+            setHudText(document.getElementById('kiss-army-hud-title'),meadow?'MEYDAN · BİRLİĞİN':'MAVİ · SALDIRI BİRLİĞİN');
             kissArmyReturning=false;kissArmyReturnMessage.hidden=true;kissArmyBlockedKeys.clear();
-            document.getElementById('kiss-meadow-map-hint').hidden=!meadow;
+            document.getElementById('kiss-meadow-map-hint').hidden=!meadowBattleMode;
             const mount=meadowBattleMode?kissArmyCommandView:armyBattleHud;
             if(kissArmyOrders.parentNode!==mount)mount.append(kissArmyOrders,kissArmyIntel);
             const intelMount=meadowBattleMode?kissArmyIntelView:armyBattleHud;
@@ -13840,7 +13911,7 @@ const KTKCalmUIV25=(()=>{
             document.getElementById('kiss-army-tab-intel').setAttribute('aria-pressed',String(view==='intel'));
             document.getElementById('kiss-army-tab-orders').setAttribute('aria-pressed',String(view==='commands'));
             document.getElementById('kiss-army-tab-map').setAttribute('aria-pressed',String(view==='map'));
-            if(view==='commands'){kissArmyOrders.open=true;refreshMeadowArmyHud();if(nativeSiegeMode&&nativeSiegeEquipment)syncKissSiegeAssault(nativeSiegeEquipment);}
+            if(view==='commands'){kissArmyOrders.open=true;refreshMeadowArmyHud();if(nativeSiegeMode&&nativeSiegeEquipment){syncKissSiegeAssault(nativeSiegeEquipment);for(const v of kissSiegeVehicleStates(nativeSiegeEquipment,nativeSiegeGateOpen)){const card=document.querySelector('[data-kiss-vehicle="'+v.key+'"]');card.querySelector('progress').value=v.hp;setHudText(card.querySelector('[data-kiss-hp]'),Math.round(v.hp)+'/'+v.max);setHudText(card.querySelector('[data-kiss-state]'),v.status+' · '+v.crew+' asker');}}}
             else if(view==='intel'){kissArmyIntel.open=true;refreshMeadowArmyHud();}
             else if(armyTacticalOpen)drawArmyTacticalMap();
         }
@@ -13910,6 +13981,26 @@ const KTKCalmUIV25=(()=>{
             const size=armyTacticalCanvas.width,scale=size/(2*armyMapZoom);
             return {x:size/2+x*scale,y:size/2+z*scale};
         }
+        function drawKissSiegeMap(g,w,h){
+            const st=nativeSiegeEquipment;
+            const a=armyMapCanvas(-28,4),b=armyMapCanvas(28,armyMapZoom);
+            g.save();g.fillStyle='rgba(148,211,137,.13)';g.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);
+            g.strokeStyle='#9ac998';g.setLineDash([4,4]);g.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);g.setLineDash([]);
+            const gate=armyMapCanvas((nativeSiegeGateBox.minX+nativeSiegeGateBox.maxX)/2,(nativeSiegeGateBox.minZ+nativeSiegeGateBox.maxZ)/2);
+            const markers=[
+              {p:gate,label:nativeSiegeGateOpen?'Kapı açık':'Kapı',symbol:'◇',color:nativeSiegeGateOpen?'#b6e4a0':'#f8d68a',dx:0,dy:-11},
+              {p:armyMapCanvas(nativeSiegeTower.position.x,nativeSiegeTower.position.z),label:'Kule',symbol:'▣',color:st.towerDestroyed?'#a9aaa6':'#f8d68a',dx:9,dy:11},
+              {p:armyMapCanvas(nativeSiegeRam.position.x,nativeSiegeRam.position.z),label:'Koç',symbol:'━',color:st.ramDestroyed?'#a9aaa6':'#f8d68a',dx:8,dy:17},
+              {p:armyMapCanvas(nativeSiegeCatapult.position.x,nativeSiegeCatapult.position.z),label:'Mancınık',symbol:'◉',color:st.catDestroyed?'#a9aaa6':'#f8d68a',dx:-8,dy:14}
+            ];
+            for(const m of markers){
+              if(m.p.x<0||m.p.y<0||m.p.x>w||m.p.y>h)continue;
+              g.font='bold 14px sans-serif';g.textAlign='center';g.strokeStyle='#12221c';g.lineWidth=3;
+              g.strokeText(m.symbol,m.p.x,m.p.y+5);g.fillStyle=m.color;g.fillText(m.symbol,m.p.x,m.p.y+5);
+              g.font='bold 10px sans-serif';g.strokeText(m.label,m.p.x+m.dx,m.p.y+m.dy);g.fillText(m.label,m.p.x+m.dx,m.p.y+m.dy);
+            }
+            g.restore();
+        }
         function drawArmyTacticalMap(){
             if(!armyTacticalOpen||!meadowBattleState||kissArmyView!=='map')return;
             const g=armyTacticalCanvas.getContext('2d');
@@ -13929,6 +14020,7 @@ const KTKCalmUIV25=(()=>{
                 g.fillStyle='rgba(169,141,91,.65)';
                 g.fillRect(q.x,q.y,(b.maxX-b.minX)*scale,(b.maxZ-b.minZ)*scale);
             }
+            if(nativeSiegeMode&&nativeSiegeEquipment)drawKissSiegeMap(g,w,h);
             const own=currentSquad();
             if(own&&own.order==='position'){
                 const dest=armyMapCanvas(own.targetX,own.targetZ);
@@ -13953,8 +14045,8 @@ const KTKCalmUIV25=(()=>{
                 if(q.alive<=0)continue;
                 const pos=armyMapCanvas(q.x,q.z);
                 g.beginPath();
-                if(!nativeSiegeMode&&q.playerControlled){g.moveTo(pos.x,pos.y-9);g.lineTo(pos.x+9,pos.y);g.lineTo(pos.x,pos.y+9);g.lineTo(pos.x-9,pos.y);g.closePath();}
-                else if(!nativeSiegeMode&&q.team==='blue'){g.rect(pos.x-5,pos.y-5,10,10);}
+                if(q.playerControlled){g.moveTo(pos.x,pos.y-9);g.lineTo(pos.x+9,pos.y);g.lineTo(pos.x,pos.y+9);g.lineTo(pos.x-9,pos.y);g.closePath();}
+                else if(q.team==='blue'){g.rect(pos.x-5,pos.y-5,10,10);}
                 else g.arc(pos.x,pos.y,q.playerControlled?8:5,0,Math.PI*2);
                 g.fillStyle=q.playerControlled?'#fbbf24':q.team==='blue'?'#60a5fa':'#fb7185';g.fill();
                 g.lineWidth=q.playerControlled?2:1;g.strokeStyle='#0f172a';g.stroke();
@@ -13967,8 +14059,7 @@ const KTKCalmUIV25=(()=>{
             }
             const playerMarker=armyMapCanvas(player.pos.x,player.pos.z);
             g.fillStyle='#ffffff';g.beginPath();
-            if(!nativeSiegeMode){const angle=-player.yaw-Math.PI/2;g.moveTo(playerMarker.x+Math.cos(angle)*7,playerMarker.y+Math.sin(angle)*7);g.lineTo(playerMarker.x+Math.cos(angle+2.4)*5,playerMarker.y+Math.sin(angle+2.4)*5);g.lineTo(playerMarker.x+Math.cos(angle-2.4)*5,playerMarker.y+Math.sin(angle-2.4)*5);g.closePath();g.strokeStyle='#111827';g.lineWidth=2;g.stroke();}
-            else g.arc(playerMarker.x,playerMarker.y,3,0,Math.PI*2);
+            {const angle=-player.yaw-Math.PI/2;g.moveTo(playerMarker.x+Math.cos(angle)*7,playerMarker.y+Math.sin(angle)*7);g.lineTo(playerMarker.x+Math.cos(angle+2.4)*5,playerMarker.y+Math.sin(angle+2.4)*5);g.lineTo(playerMarker.x+Math.cos(angle-2.4)*5,playerMarker.y+Math.sin(angle-2.4)*5);g.closePath();g.strokeStyle='#111827';g.lineWidth=2;g.stroke();}
             g.fill();
             g.fillStyle='#f8fafc';g.font='12px sans-serif';
             g.fillText('Görüş ±'+armyMapZoom+' m',10,17);

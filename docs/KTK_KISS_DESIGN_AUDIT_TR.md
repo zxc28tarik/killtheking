@@ -76,3 +76,7 @@ C06 kendi birlik elmas, dost kare, düşman daire, oyuncu yön oku, hedef halkas
 
 ## KISS-D01–D05 Kuşatma
 D01 ve D02 mevcut F10 ortak komuta ekranı, ordu ve araç emirleri aynı ekranda, T taktik harita ve Birlikler sekmesi; F6–F9 korunur. D03 gerçek kapı, kule geçişi, avlu sayısı ve 15 sn ele geçirme verisinden tek görev özeti; ayrı araç durumları D06'da. D04 teknik sayaçlar sadece isteğe bağlı teknik göstergeler açıkken Birlikler sekmesindeki teknik raporda; durum API'si korunur. D05 F9 kapı açılana kadar görünmez ve disabled, kısa koşul görünür; kapı açılınca mevcut gerçek emir butonu açılır. Mekanikler ve bot kararları değişmedi. Statik kontroller; Chromium kabul senaryosu eklendi, çalışma sonucu bekliyor.
+
+
+## KISS-D06–D10 Kuşatma
+D06 üç gerçek araç için ikon, HP barı, mürettebat ve görev durumları; kritik hasar işareti. D07 görev ve saldırı birliği ayrı kompakt şeritler. D08 mevcut engeller, gerçek kapı/araç konumları ve mevcut x±28,z>4 hâkimiyet kuralından harita işaretleri, kuşatmaya özel zoom; ortak birlik simgeleri. D09 gerçek oyuncu mavi saldırı tarafı, savunmacı modu eklenmedi. D10 gerçek captureHeld üzerinden ilerleme barı, kapı/kule/araç yıkımı, hâkimiyet ve zafer geçici bildirimleri. Savaş kuralları değişmedi. Statik kontrol ve Chromium kabul senaryosu eklendi; gerçek tarayıcı/FPS kabul sonucu henüz doğrulanmadı.

@@ -196,6 +196,18 @@ jobs:
                         must(kissSiegeMission(nativeSiegeEquipment,0,10,false).includes('Kaleye giriş'),'initial objective');
                         armyTacticalOpen=false;armyTacticalOverlay.classList.add('hidden');simulatedLock=canvas;
                       });
+                      check('KISS-D vehicles, map, and objective transitions',()=>{
+                        const st=nativeSiegeEquipment;
+                        must(kissSiegeVehicleStates(st,false).length===3,'vehicle count');
+                        must(kissSiegeVehicleStates(st,false).every(v=>v.hp===v.max),'initial hp');
+                        must(kissSiegeMission({...st,captureHeld:7.5},9,2,true).includes('7.5/15'),'capture time');
+                        must(kissSiegeMission({...st,win:true},9,2,true)==='Kale ele geçirildi','win');
+                        key('keydown','KeyT');
+                        must(armyTacticalOpen&&kissArmyView==='map','siege map open');
+                        must(!document.getElementById('kiss-siege-map-key').hidden,'siege legend');
+                        drawArmyTacticalMap();
+                        armyTacticalOpen=false;armyTacticalOverlay.classList.add('hidden');simulatedLock=canvas;
+                      });
                       check('BUG21 closed/open gate raycast and collider registration',()=>{
                         must(!nativeSiegeGateOpen&&nativeSiegeGateMesh.visible,'gate not initially closed');
                         must(!worldMeshes.includes(nativeSiegeOriginalSouthVisual)&&!worldMeshes.includes(nativeSiegeOriginalNorthVisual),'obsolete walls remain');
