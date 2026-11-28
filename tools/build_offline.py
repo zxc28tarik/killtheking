@@ -50,7 +50,7 @@ def main():
         subprocess.run(["node", "tools/sync_canonical_entrypoint.mjs", "--check"], cwd=ROOT, check=True)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(candidate.read_bytes())
-        print(f"Built UI32 playable HTML: {out}, bytes={out.stat().st_size}")
+        print(f"Built current text-menu playable HTML: {out}, bytes={out.stat().st_size}")
         return
 
     # Historical mode is explicitly opt-in. The canonical build above is the default.

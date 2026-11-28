@@ -12,8 +12,8 @@ test('KISS-A removes obsolete visual HUD content but retains live combat and QA 
 test('KISS-A optional telemetry and contextual help keep existing settings and keys',()=>{
  assert.match(h,/body:not\(\.ktk-kiss-debug\) :is\(#kiss-debug-telemetry,#kiss-debug-speed,#match-qa-export-btn\)\{display:none!important\}/);
  assert.match(h,/id="kiss-debug-toggle" type="checkbox"/);
- assert.match(h,/<li><strong>P<\/strong> Kamera değiştir/);
- assert.match(h,/data-kiss-help="army" hidden><strong>T<\/strong> Taktik harita/);
+ assert.match(h,/P: kamera değiştir/);
+ assert.match(h,/id="ktk-start-army-help" hidden>T: taktik harita/);
  assert.match(h,/if \(e\.code === 'KeyP' && !e\.repeat\) toggleThirdPerson\(\)/);
  assert.equal(h,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
 });

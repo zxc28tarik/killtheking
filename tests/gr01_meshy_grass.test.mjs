@@ -19,7 +19,7 @@ class Attribute {
 test('GR01 31 scripts preserved and HTML main game script remains valid',()=>{
     assert.equal(scripts.length,31);
     assert.doesNotThrow(()=>new Script(main));
-    assert.match(html,/id="ktk-ui32-controller"/);
+    assert.match(html,/id="ktk-start-menu-controller"/);
     assert.match(html,/id="native-siege-start"/);
 });
 test('GR01 original Meshy model decodes with 178 vertices, 156 faces and ground pivot',()=>{
