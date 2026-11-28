@@ -5966,6 +5966,12 @@ window.addEventListener('error', function(event) {
             try { return window.localStorage; } catch (_) { return null; }
         })();
         let gameSettings = ArenaSettings.load(arenaSettingsStore);
+        // YT-01B: explicit resolution presets, even at DPR=1. High remains identical.
+        function ktkQualityPixelRatio(quality,dpr){
+            const base=ArenaSettings.pixelRatio(quality,dpr);
+            const scale=quality==='low'?.75:quality==='medium'?.9:1;
+            return Math.max(.5,base*scale);
+        }
         // ============================================================================
         // 1. PROCEDURAL WEB AUDIO SYNTHESIZER v3.0 (Rich 1600s Sound Effects)
         // ============================================================================
@@ -6792,7 +6798,7 @@ window.addEventListener('error', function(event) {
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(
-            ArenaSettings.pixelRatio(gameSettings.quality,window.devicePixelRatio));
+            ktkQualityPixelRatio(gameSettings.quality,window.devicePixelRatio));
         canvas.addEventListener('webglcontextrestored',invalidateIdleScene);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -14698,7 +14704,8 @@ const KTKCalmUIV25=(()=>{
             prepareArenaShadersForRound();
             ArenaMatch.begin(arenaMatch);
             lastTime=performance.now();fpsFrames=0;fpsTimer=0;
-            KTKRoundPerformance.begin(performanceSamples,{map:arenaMap,mode:arenaMode,durationSeconds:arenaMatch.durationSeconds,setupMs:lastTime-roundSetupStarted});
+            KTKRoundPerformance.begin(performanceSamples,{map:nativeSiegeMode?'siege':meadowBattleMode?'meadow':arenaMap==='castle'?'arena':arenaMap,engineMap:arenaMap,mode:arenaMode,durationSeconds:arenaMatch.durationSeconds,setupMs:lastTime-roundSetupStarted,quality:gameSettings.quality,pixelRatio:renderer.getPixelRatio()});
+            performanceSamples.firstFrameStarted=lastTime;
             syncMatchDurationControls();
             matchTimeSeconds = arenaMatch.remaining;
             setHudText(document.getElementById('hud-timer'),ArenaMatch.clock(matchTimeSeconds));
@@ -14807,7 +14814,7 @@ const KTKCalmUIV25=(()=>{
             qualitySelect.value = gameSettings.quality;
             lowMotionInput.checked = gameSettings.lowMotion;
             sfx.setVolume(gameSettings.volume);
-            const targetRatio = ArenaSettings.pixelRatio(
+            const targetRatio = ktkQualityPixelRatio(
                 gameSettings.quality,window.devicePixelRatio);
             if (Math.abs(renderer.getPixelRatio() - targetRatio) > .001){
                 renderer.setPixelRatio(targetRatio);
@@ -15115,6 +15122,8 @@ const KTKCalmUIV25=(()=>{
             invalidateIdleScene();
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
+            const targetRatio=ktkQualityPixelRatio(gameSettings.quality,window.devicePixelRatio);
+            if(Math.abs(renderer.getPixelRatio()-targetRatio)>.001)renderer.setPixelRatio(targetRatio);
             renderer.setSize(window.innerWidth, window.innerHeight);
             speedLinesCanvas.width = window.innerWidth;
             speedLinesCanvas.height = window.innerHeight;
@@ -15389,7 +15398,7 @@ const KTKCalmUIV25=(()=>{
 const KTKRoundPerformance = (() => {
     const STALL_MS=500;
     function create(){return {ring:ArenaPerformance.create(),match:null,frames:0,frameMs:0,maxFrameMs:0,
-        stalls:0,stallMs:0,wallSeconds:0,simSeconds:0,catchupLostSeconds:0,hitStopLostSeconds:0};}
+        stalls:0,stallMs:0,wallSeconds:0,simSeconds:0,catchupLostSeconds:0,hitStopLostSeconds:0,firstFrameMs:null};}
     function begin(state,match){
         Object.assign(state,create(),{match:{...match}});
     }
@@ -15398,9 +15407,13 @@ const KTKRoundPerformance = (() => {
         const ms=dt*1000;
         if(!Number.isFinite(ms))return false;
         const ring=state.ring;
-        ring.frames[ring.index]=ms;
-        ring.index=(ring.index+1)%ring.frames.length;
-        ring.count=Math.min(ring.count+1,ring.frames.length);
+        // Preserve the existing sampler for normal intervals; its legacy 500ms
+        // ceiling is bypassed only for genuine long intervals.
+        if(!ArenaPerformance.record(ring,dt)){
+            ring.frames[ring.index]=ms;
+            ring.index=(ring.index+1)%ring.frames.length;
+            ring.count=Math.min(ring.count+1,ring.frames.length);
+        }
         state.frames++;state.frameMs+=ms;state.maxFrameMs=Math.max(state.maxFrameMs,ms);
         if(ms>STALL_MS){state.stalls++;state.stallMs+=ms;}
         return true;
@@ -15413,6 +15426,7 @@ const KTKRoundPerformance = (() => {
     function snapshot(state,renderer){
         return {...ArenaPerformance.snapshot(state.ring,renderer),
             match:state.match?{...state.match}:null,
+            firstActiveRenderCompleteMs:state.firstFrameMs,
             sampleWindow:'last 1800 active frame intervals; includes stalls',
             matchFrameCount:state.frames,matchFrameSeconds:state.frameMs/1000,
             matchAverageFPS:state.frames?Math.round(10000*state.frames/state.frameMs)/10:null,
@@ -17164,13 +17178,17 @@ const KTKRoundPerformance = (() => {
             try{
                 updateActiveMeadowGrass();
                 renderActiveMap();
+                if(playing&&performanceSamples.firstFrameMs===null)
+                    performanceSamples.firstFrameMs=performance.now()-performanceSamples.firstFrameStarted;
             }finally{inactiveMapMatrixGate.end();}
             acknowledgeSceneRender(idleSceneState);
         }
 
         // Perf report is computed only when inspected; no network logging.
         window.krunkerPerformanceReport = () =>
-            KTKRoundPerformance.snapshot(performanceSamples,renderer);
+            ({...KTKRoundPerformance.snapshot(performanceSamples,renderer),
+                currentRender:{quality:gameSettings.quality,pixelRatio:renderer.getPixelRatio(),
+                    width:canvas.width,height:canvas.height,shadows:renderer.shadowMap.enabled}});
         // Read-only runtime snapshot for arena QA; no controls or game state changes.
         window.krunkerArenaStatus = () => ({
             mode: arenaMode,

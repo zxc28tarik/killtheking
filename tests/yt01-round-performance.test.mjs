@@ -29,3 +29,18 @@ test('YT01 uses actual round/frame paths and preserves canonical HTML parity',()
  assert.match(html,/updateGame\(sim-hold\*\.84,clock\)/);
  assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
 });
+
+test('YT01B actual quality scaling differs on standard screens, high unchanged',()=>{
+ const settings={};runInNewContext(scripts.find(s=>s.includes('root.ArenaSettings=api;')),settings);
+ const a=html.indexOf('function ktkQualityPixelRatio('),b=html.indexOf('        // ============================================================================',a);
+ const f=runInNewContext(html.slice(a,b)+'\nktkQualityPixelRatio;',settings);
+ for(const dpr of [1,1.25,2,3]){
+  assert.ok(f('low',dpr)<f('medium',dpr));assert.ok(f('medium',dpr)<f('high',dpr));
+  assert.equal(f('high',dpr),settings.ArenaSettings.pixelRatio('high',dpr));
+ }
+ assert.match(html,/nativeSiegeMode\?'siege':meadowBattleMode\?'meadow':arenaMap==='castle'\?'arena'/);
+ assert.match(html,/currentRender:\{quality:gameSettings\.quality,pixelRatio:renderer\.getPixelRatio\(\)/);
+ assert.match(html,/if\(playing&&performanceSamples\.firstFrameMs===null\)/);
+ const state=p.create();state.firstFrameMs=50;p.begin(state,{map:'arena'});
+ assert.equal(p.snapshot(state).firstActiveRenderCompleteMs,null);
+});

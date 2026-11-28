@@ -17,6 +17,6 @@ test('UI33 new menu releases boot cover only after readiness and error is not co
  const css=html.slice(html.indexOf('<style id="ktk-ui32-boot">'),html.indexOf('</style>',html.indexOf('<style id="ktk-ui32-boot">')));
  assert.match(css,/data-ui32-ready="true"/);assert.match(css,/data-ui32-ready="error"/);
  assert.match(css,/#ktk-startup-error/);
- assert.match(html,/stage\('map'\);overlay\.dataset\.ui32Ready='true';\s*\/\/[^\n]*\n\s*document\.getElementById\('ktk-ui32-loading'\)\?\.remove\(\);/);
+ assert.match(html,/stage\('main'\);overlay\.dataset\.ui32Ready='true';\s*\/\/[^\n]*\n\s*document\.getElementById\('ktk-ui32-loading'\)\?\.remove\(\);/);
  assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
 });

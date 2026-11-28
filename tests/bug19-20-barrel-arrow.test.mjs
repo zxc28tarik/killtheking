@@ -48,7 +48,7 @@ test('BUG20 zero velocity preserves last valid orientation',()=>{
  assert.ok(mesh.quaternion.equals(q));
 });
 test('BUG19/20 live round, map and projectile paths use common helpers and canonical parity',()=>{
- assert.match(html,/function resetFreeForAllRound\(\)\s*\{\s*clearRoundTransients\(\);\s*resetRoundBarrels\(castleMapData,meadowMapData,arenaMap\)/);
+ assert.match(html,/function resetFreeForAllRound\(\)\s*\{\s*const roundSetupStarted=performance\.now\(\);\s*clearRoundTransients\(\);\s*resetRoundBarrels\(castleMapData,meadowMapData,arenaMap\)/);
  assert.match(html,/syncBarrelVisibility\(castleMapData,meadowMapData,map\)/);
  assert.match(html,/restoreBarrel\(b,true\)/);
  assert.match(html,/head\.position\.z = -0\.68/);
