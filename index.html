@@ -14742,7 +14742,7 @@ const KTKCalmUIV25=(()=>{
                 matchDurationLabel.textContent=ArenaMatch.clock(result.seconds);
                 document.getElementById('match-results-mode-label').textContent=
                     (nativeSiegeMode?'KALE KUŞATMASI • AYNI OYUN / 140 ASKER':
-                     'MEYDAN SAVAŞI • 140 ASKER • SEN + 7 BOT KOMUTAN');
+                     'MEYDAN SAVAŞI • 140 ASKER • '+(result.battleReason==='elimination'?'ORDUNUN TÜKENMESİ':'SÜRE SONU · KALAN ASKER SAYISI'));
                 teamResults.classList.remove('hidden');
                 teamResults.textContent='MAVİ '+summary.blue+' asker — '+summary.red+' asker KIRMIZI';
                 matchWinnerTitle.textContent=nativeSiegeMode?
@@ -17342,11 +17342,13 @@ body.ktk-calm-ui #menu-overlay #focus-menu .fm-hint{font:500 11px/1.5 system-ui,
                </div>
                <label class="fm-checkbox"><input id="kiss-debug-toggle" type="checkbox"> Teknik göstergeler (FPS, hız, test raporu)</label>
                <p class="fm-hint">Bütün ayarlar mevcut oyun sistemine uygulanır.</p>
+               <p id="fm-meadow-duration-note" class="fm-hint" hidden>2 / 4 dk: kısa savaş. 8 dk: birliklere daha fazla manevra zamanı. Süre dolarsa kalan asker sayısı sonucu belirler.</p>
               </div>
               <div id="fm-help-drawer" class="fm-drawer" hidden>
                <h2 class="fm-drawer-head">KONTROLLER</h2>
                <ul class="fm-help"><li><strong>WASD</strong> Hareket</li><li><strong>Space</strong> Zıplama</li><li><strong>Shift / C</strong> Kayma</li><li><strong>Sol tık</strong> Saldırı</li><li><strong>Sağ tık</strong> Özel kullanım</li><li><strong>F / V</strong> Yakın saldırı / yetenek</li><li><strong>R</strong> Tüfek doldur</li><li><strong>Tab</strong> Sıralama</li><li><strong>H</strong> Atmosfer</li><li data-kiss-help="arena"><strong>1–4</strong> Sınıf değiştir</li><li><strong>P</strong> Kamera değiştir</li><li data-kiss-help="army" hidden><strong>T</strong> Taktik harita</li><li data-kiss-help="army" hidden><strong>F10</strong> Emirler</li><li data-kiss-help="siege" hidden><strong>F6–F9</strong> Kuşatma araçları / hücum</li></ul>
                <p id="kiss-class-help" class="fm-hint"></p>
+               <p data-kiss-help="meadow" class="fm-hint" hidden>Dış koruluklar dekoratif; taş siperler ve tekil kalın gövdeli ağaçlar fiziksel engeldir.</p>
               </div>`;
             overlay.appendChild(panel);
             // Retain the actual original start button and its existing listeners:
@@ -17366,12 +17368,14 @@ body.ktk-calm-ui #menu-overlay #focus-menu .fm-hint{font:500 11px/1.5 system-ui,
               const chosen=mapChoice();
               for(const item of panel.querySelectorAll('[data-kiss-help]')){
                 const kind=item.dataset.kissHelp;
-                const hidden=kind==='arena'?chosen!=='arena':kind==='army'?chosen==='arena':chosen!=='siege';
+                const hidden=kind==='arena'?chosen!=='arena':kind==='army'?chosen==='arena':kind==='meadow'?chosen!=='meadow':chosen!=='siege';
                 if(item.hidden!==hidden)item.hidden=hidden;
               }
               setHudText(panel.querySelector('#kiss-class-help'),CLASSES[player.classIdx].tipText);
               for(const button of panel.querySelectorAll('[data-focus-map]'))setPressed(button,button.dataset.focusMap===chosen);
               for(const button of panel.querySelectorAll('[data-approved-class]'))setPressed(button,Number(button.dataset.approvedClass)===player.classIdx);
+              const durationNote=panel.querySelector('#fm-meadow-duration-note');
+              if(durationNote.hidden!==(chosen!=='meadow'))durationNote.hidden=chosen!=='meadow';
               const modeOption=panel.querySelector('#fm-mode-opt');
               if(modeOption.hidden!==(chosen!=='arena'))modeOption.hidden=chosen!=='arena';
               for(const button of panel.querySelectorAll('[data-focus-mode]'))setPressed(button,isPressed(old('[data-arena-mode="'+button.dataset.focusMode+'"]')));
