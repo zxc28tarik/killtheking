@@ -252,6 +252,19 @@ body:not(.ktk-native-battle-ui) #hud-class-tip{font-size:10px!important}
  body:not(.ktk-native-battle-ui):has(#hud-team-score:not(.hidden)) #medal-container{margin-top:132px!important}
 }
 </style>
+<style id="ktk-kiss-c-meadow">
+#army-tactical-overlay [hidden],#meadow-army-hud [hidden]{display:none!important}
+#army-tactical-overlay.ktk-kiss-meadow :is(#kiss-meadow-position-duplicate,#army-open-map){display:none!important}
+#army-tactical-overlay:not(.ktk-kiss-meadow) :is(#kiss-map-advanced,#kiss-map-formation)>summary{display:none}
+#army-tactical-overlay.ktk-kiss-meadow #kiss-army-dialog{width:min(580px,96vw)!important;max-height:94vh}
+#army-tactical-overlay.ktk-kiss-meadow .army-commands button{min-height:34px;font-size:12px}
+#army-tactical-overlay.ktk-kiss-meadow details>summary{cursor:pointer;color:#e6cc93;padding:6px 0;font-weight:700}
+#army-tactical-overlay.ktk-kiss-meadow #army-tactical-canvas{max-width:min(460px,55vh)!important}
+#kiss-army-tabs{display:flex;gap:8px;margin:8px 0}
+#kiss-army-tabs button[aria-pressed=true]{background:#80531d;border-color:#fbbf24}
+#kiss-meadow-map-hint{font-size:11px;color:#a5c6b4}
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim{max-height:none!important;width:min(310px,calc(100vw - 24px))!important}
+</style>
 </head>
 <body class="relative w-full h-full overflow-hidden text-white">
     <div id="ktk-ui32-loading" role="status"><strong>KILL THE KING</strong><span>Oyun hazırlanıyor…</span></div>
@@ -321,14 +334,13 @@ window.addEventListener('error', function(event) {
         <div class="mt-1 font-black"><span class="text-sky-300">MAVİ <span id="meadow-army-blue-count">70</span></span> — <span class="text-rose-300">KIRMIZI <span id="meadow-army-red-count">70</span></span></div>
         <div id="meadow-army-own-name" class="mt-1 font-bold text-yellow-200"></div>
         <div id="meadow-army-own-status" class="text-emerald-300"></div>
-        <details class="mt-2" open>
-          <summary class="cursor-pointer text-amber-300 font-black">EMİRLER / DİZİLİMLER</summary>
+        <details id="kiss-army-orders" class="mt-2" open><summary class="cursor-pointer text-amber-300 font-black">Emirler ve dizilişler</summary>
           <div class="mt-1 text-sky-300">Hareket emirleri</div>
           <div class="army-commands">
            <button data-army-order="follow">G · Takip</button><button data-army-order="hold">J · Mevzi tut</button>
            <button data-army-order="advance">K · İlerle</button><button data-army-order="charge">L · Hücum</button>
            <button data-army-order="retreat">U · Çekil</button><button data-army-order="flank">Y · Kanat</button>
-           <button data-army-order="skirmish">N · Taciz</button><button data-army-order="position">T · Haritadan hedef</button>
+           <button data-army-order="skirmish">N · Taciz</button><button id="kiss-meadow-position-duplicate" data-army-order="position">T · Haritadan hedef</button>
           </div>
           <div class="mt-1 text-sky-300">Dizilişler</div>
           <div class="army-commands">
@@ -343,44 +355,41 @@ window.addEventListener('error', function(event) {
            <button id="army-open-map">T · Taktik harita</button>
           </div>
           <div id="army-command-progress" class="mt-1 text-lime-300" role="status">Emir durumu: hazır</div>
-          <div class="mt-1 text-sky-300">Tüfekçi / Okçu ateşi</div>
-          <div class="army-commands">
+          <div id="kiss-army-fire-group"><div class="mt-1 text-sky-300">Tüfekçi / Okçu ateşi</div><div class="army-commands">
            <button data-army-fire="free">7 · Serbest</button><button data-army-fire="volley">8 · Toplu ateş</button>
            <button data-army-fire="hold">9 · Ateşi kes</button>
-          </div>
+          </div></div>
           <div class="mt-1 text-gray-400">Oyunda T ile taktik haritayı aç. Haritada hedef veya yön seç; Esc ile oyuna dön. Saf aralığı için [ ve ] tuşlarını kullan.</div>
         </details>
-        <details class="mt-2"><summary class="cursor-pointer font-bold text-amber-300">8 bölük durumu</summary>
+        <div id="kiss-meadow-map-hint" hidden>T · Taktik harita</div><details id="kiss-army-intel" class="mt-2"><summary class="cursor-pointer font-bold text-amber-300">Birlik ayrıntıları</summary><div id="kiss-army-diagnostics" class="text-xs text-slate-300"></div>
           <div id="meadow-army-hud-rows" class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1"></div>
         </details>
     </div>
 
     <!-- In-game tactical map is a real interactive world-coordinate command interface. -->
     <div id="army-tactical-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(3,9,22,.88);pointer-events:auto">
-      <div class="rounded-xl border border-amber-400 bg-slate-900 p-3" style="width:min(540px,96vw);max-height:96vh;overflow:auto;color:#e2e8f0">
-        <div class="flex justify-between items-center gap-2"><strong class="text-amber-300">⚔️ TAKTİK HARİTA • SENİN BÖLÜĞÜN</strong><button id="army-map-close" class="army-map-control">Oyuna dön (Esc)</button></div>
-        <p class="text-xs my-2">Önce hedef veya yön seç, sonra haritaya tıkla. Yalnızca kendi askerlerine emir verirsin.</p>
-        <div class="army-commands my-2">
-          <button data-army-map-action="destination" class="selected">Hedef nokta</button>
+      <div id="kiss-army-dialog" class="rounded-xl border border-amber-400 bg-slate-900 p-3" style="width:min(540px,96vw);max-height:96vh;overflow:auto;color:#e2e8f0">
+        <div class="flex justify-between items-center gap-2"><strong id="kiss-army-dialog-title" class="text-amber-300">Taktik harita · Senin birliğin</strong><button id="army-map-close" class="army-map-control">Oyuna dön (Esc)</button></div>
+        <div id="kiss-army-tabs" hidden><button type="button" id="kiss-army-tab-orders" class="army-map-control" aria-pressed="false">F10 · Emirler</button><button type="button" id="kiss-army-tab-map" class="army-map-control" aria-pressed="true">T · Harita</button></div>
+        <div id="kiss-army-command-view" hidden></div><div id="kiss-army-map-view">
+        <p class="text-xs my-2">Hedef seç ve haritaya tıkla. Emir yalnızca kendi birliğine verilir.</p>
+        <div class="army-commands my-2"><button data-army-map-action="destination" class="selected">Hedef nokta</button>
+        <button data-army-map-zoom="240">Yakın</button><button data-army-map-zoom="420">Orta</button><button data-army-map-zoom="785">Tüm meydan</button></div>
+        <details id="kiss-map-advanced" open><summary>Rota, yön ve düşman hedefi</summary><div class="army-commands my-2">
           <button data-army-map-action="waypoint">Sıraya yol noktası ekle</button>
           <button id="army-map-clear-waypoints">Bekleyen noktaları sil</button>
           <button data-army-map-action="facing">Bakış yönü</button>
           <button data-army-map-action="enemy">Düşman bölüğü seç</button>
-          <button id="army-map-clear-facing">Yön kilidini kaldır</button>
-          <button data-army-map-zoom="240">Yakın</button>
-          <button data-army-map-zoom="420">Orta</button>
-          <button data-army-map-zoom="785">Tüm meydan</button>
-        </div>
-        <div class="army-commands my-2 flex flex-wrap gap-1 items-center" aria-label="Diziliş genişliği ve sıra derinliği">
+          <button id="army-map-clear-facing">Yön kilidini kaldır</button></div></details><details id="kiss-map-formation" open><summary>Diziliş ayarları</summary><div class="army-commands my-2 flex flex-wrap gap-1 items-center" aria-label="Diziliş genişliği ve sıra derinliği">
           <span class="text-xs">Saf genişliği:</span>
           <button id="army-frontage-minus">−</button><strong id="army-frontage-value">—</strong><button id="army-frontage-plus">+</button>
           <span class="text-xs ml-2">Sıra derinliği:</span>
           <button data-army-depth="0.7">Dar</button>
           <button data-army-depth="1">Normal</button>
           <button data-army-depth="1.4">Derin</button>
-        </div>
+        </div></details>
         <canvas id="army-tactical-canvas" width="460" height="460" role="img" aria-label="Meydan savaşı taktik haritası, çoklu yol noktaları ve birlik yönü seçimi" style="display:block;width:100%;max-width:460px;aspect-ratio:1;margin:auto;background:#1d3929;border:1px solid #7a995c;cursor:crosshair"></canvas>
-        <div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div>
+        <div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div></div>
       </div>
     </div>
 
@@ -13730,7 +13739,7 @@ const KTKCalmUIV25=(()=>{
           };
           const flip=()=>{if(!meadowBattleMode)return;slim=!slim;sync();};
           toggle.addEventListener('click',flip);
-          armyToggle.addEventListener('click',flip);
+          armyToggle.addEventListener('click',()=>{if(meadowBattleMode&&!nativeSiegeMode)openMeadowCommandMenu();else flip();});
           return {setMode,flip,summary,expanded:()=>!slim};
         })();
 
@@ -13745,6 +13754,52 @@ const KTKCalmUIV25=(()=>{
         const armyMapProgress=document.getElementById('army-command-progress');
         const mapActionButtons=[...document.querySelectorAll('[data-army-map-action]')];
         let armyTacticalOpen=false,armyMapAction='destination',armyMapZoom=240;
+        let kissArmyView='map';
+        const kissArmyOrders=document.getElementById('kiss-army-orders');
+        const kissArmyIntel=document.getElementById('kiss-army-intel');
+        const kissArmyDiagnostics=document.getElementById('kiss-army-diagnostics');
+        const kissArmyCommandView=document.getElementById('kiss-army-command-view');
+        const kissArmyMapView=document.getElementById('kiss-army-map-view');
+        const kissArmyTabs=document.getElementById('kiss-army-tabs');
+        const kissMapAdvanced=document.getElementById('kiss-map-advanced');
+        const kissMapFormation=document.getElementById('kiss-map-formation');
+        function syncKissMeadowMode(){
+            const meadow=meadowBattleMode&&!nativeSiegeMode;
+            armyTacticalOverlay.classList.toggle('ktk-kiss-meadow',meadow);
+            armyBattleHud.classList.toggle('ktk-kiss-meadow-hud',meadow);
+            kissArmyTabs.hidden=!meadow;
+            document.getElementById('kiss-meadow-map-hint').hidden=!meadow;
+            const mount=meadow?kissArmyCommandView:armyBattleHud;
+            if(kissArmyOrders.parentNode!==mount)mount.append(kissArmyOrders,kissArmyIntel);
+            kissArmyOrders.open=meadow;
+            kissArmyIntel.open=false;
+            kissMapAdvanced.open=!meadow;
+            kissMapFormation.open=!meadow;
+            setKissArmyView('map');
+        }
+        function setKissArmyView(view){
+            kissArmyView=view;
+            kissArmyCommandView.hidden=view!=='commands';
+            kissArmyMapView.hidden=view!=='map';
+            document.getElementById('kiss-army-dialog-title').textContent=view==='commands'?'Birliğine emir ver':'Taktik harita · Senin birliğin';
+            document.getElementById('kiss-army-tab-orders').setAttribute('aria-pressed',String(view==='commands'));
+            document.getElementById('kiss-army-tab-map').setAttribute('aria-pressed',String(view==='map'));
+            if(view==='commands'){kissArmyOrders.open=true;refreshMeadowArmyHud();}
+            else if(armyTacticalOpen)drawArmyTacticalMap();
+        }
+        function openMeadowCommandMenu(){
+            if(!meadowBattleMode||nativeSiegeMode||!meadowBattleState||arenaMatch.phase!=='playing')return;
+            openArmyTacticalMap('commands');
+        }
+        document.getElementById('kiss-army-tab-orders').addEventListener('click',()=>setKissArmyView('commands'));
+        document.getElementById('kiss-army-tab-map').addEventListener('click',()=>setKissArmyView('map'));
+        kissArmyIntel.addEventListener('toggle',()=>{if(kissArmyIntel.open&&armyTacticalOpen)refreshMeadowArmyHud();});
+        kissMapAdvanced.addEventListener('toggle',()=>{
+            if(!nativeSiegeMode&&!kissMapAdvanced.open&&armyMapAction!=='destination'){
+                armyMapAction='destination';mapActionButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyMapAction==='destination'));
+                setHudText(armyMapMessage,'Haritaya tıklayarak hedef seç.');
+            }
+        });
 
         const armyBattleOwnLabel=document.getElementById('meadow-army-own-name');
         const armyBattleOwnStatus=document.getElementById('meadow-army-own-status');
@@ -13859,16 +13914,21 @@ const KTKCalmUIV25=(()=>{
             if(meadowBattleMode&&arenaMatch.phase==='playing'&&canvas.requestPointerLock)
                 canvas.requestPointerLock();
         }
-        function openArmyTacticalMap(){
+        function openArmyTacticalMap(view='map'){
             if(!meadowBattleMode||!meadowBattleState||arenaMatch.phase!=='playing')return;
+            if(view!=='commands'||nativeSiegeMode)view='map';
+            if(!nativeSiegeMode&&!armyTacticalOpen){
+                armyMapAction='destination';kissMapAdvanced.open=false;kissMapFormation.open=false;
+                mapActionButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyMapAction==='destination'));
+            }
             armyTacticalOpen=true;armyTacticalOverlay.classList.remove('hidden');
             clearPlayerCombatInput();
             armyMapMessage.textContent='Hedef noktası, bakış yönü veya düşman bölüğü seç.';
             if(document.pointerLockElement===canvas&&document.exitPointerLock)
                 document.exitPointerLock();
-            drawArmyTacticalMap();
+            setKissArmyView(view);
         }
-        document.getElementById('army-open-map').addEventListener('click',openArmyTacticalMap);
+        document.getElementById('army-open-map').addEventListener('click',()=>openArmyTacticalMap());
         document.getElementById('army-map-close').addEventListener('click',closeArmyTacticalMap);
         document.getElementById('army-map-clear-waypoints').addEventListener('click',()=>{
             if(!meadowBattleState)return;
@@ -14055,7 +14115,17 @@ const KTKCalmUIV25=(()=>{
             document.getElementById('meadow-army-blue-count').textContent=score.blue;
             document.getElementById('meadow-army-red-count').textContent=score.red;
             const own=score.squads[score.playerSquadId];
-            armyBattleOwnLabel.textContent='SENİN BİRLİĞİN: '+own.name;
+            const meadowOnly=!nativeSiegeMode;
+            const squad=currentSquad();
+            const orderNames={follow:'Takip',hold:'Mevzi tut',advance:'İlerle',charge:'Hücum',retreat:'Çekil',flank:'Kanat',skirmish:'Taciz',position:'Hedefe git'};
+            const formationNames={line:'Saf',column:'Kol',square:'Kare',wedge:'Kama',loose:'Dağınık',shield:'Kalkan duvarı'};
+            setHudText(armyBattleOwnLabel,meadowOnly?own.name:'SENİN BİRLİĞİN: '+own.name);
+            if(meadowOnly){
+                const warning=own.alive===0?' · Birlik kalmadı':own.alive<=own.total/4?' · Ağır kayıp':'';
+                setHudText(armyBattleOwnStatus,own.alive+'/'+own.total+' asker · '+(orderNames[squad.order]||own.order)+' · '+(formationNames[squad.formation]||own.formation)+warning);
+            }
+            const showIntel=!meadowOnly||(armyTacticalOpen&&kissArmyView==='commands'&&kissArmyIntel.open);
+            if(showIntel){
             const blueOp=score.teamPlans.blue.operation;
             const redOp=score.teamPlans.red.operation;
             const opText=op=>!op?'komuta planı yok':({
@@ -14063,7 +14133,7 @@ const KTKCalmUIV25=(()=>{
                 enveloping:'Kanattan kuşatma',assault:'Eşzamanlı hücum',
                 direct:'Doğrudan baskı',regroup:'Saf yenileme / taktik değişimi'
             }[op.stage]||op.stage)+(op.reserveReleased?' • ihtiyat devrede':' • ihtiyat bekliyor');
-            armyBattleOwnStatus.textContent=own.alive+'/'+own.total+' asker • '+own.formation+' • '+own.order+
+            const detailedStatus=own.alive+'/'+own.total+' asker • '+own.formation+' • '+own.order+
                 (own.fireMode?' • '+own.fireMode:'')+
                 ' • SENİN ETKİSİZ: '+score.playerKills+
                 ' • MAVİ: '+opText(blueOp)+' / KIRMIZI: '+opText(redOp)+
@@ -14117,13 +14187,15 @@ const KTKCalmUIV25=(()=>{
                         fulfilled:'tamamlandı',expired:'süresi doldu'}[m.status]||m.status;
                     return (team==='blue'?'Mavi':'Kırmızı')+' '+status;
                 }).join(' / ');
+            setHudText(meadowOnly?kissArmyDiagnostics:armyBattleOwnStatus,detailedStatus);
+            }
             armyOrderButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyOrder===currentSquad().order));
             armyFormationButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyFormation===currentSquad().formation));
             armySpacingButtons.forEach(b=>b.classList.toggle('selected',Math.abs(Number(b.dataset.armySpacing)-own.spacingScale)<.02));
             const commandLabels={issued:'Alındı',moving:'Yolda',forming:'Saflar kuruluyor',complete:'Uygulandı',ready:'Hazır',unavailable:'Birlik kalmadı'};
             document.getElementById('army-frontage-value').textContent=own.frontage||'Oto';
             document.querySelectorAll('[data-army-depth]').forEach(btn=>btn.classList.toggle('selected',Math.abs(Number(btn.dataset.armyDepth)-own.depthScale)<.02));
-            armyMapProgress.textContent='Emir: '+(commandLabels[own.commandStatus]||own.commandStatus)+
+            armyMapProgress.textContent=meadowOnly?'Emir: '+(commandLabels[own.commandStatus]||own.commandStatus):'Emir: '+(commandLabels[own.commandStatus]||own.commandStatus)+
                 ' • Saf aralığı: %'+Math.round(own.spacingScale*100)+
                 ' • Genişlik: '+(own.frontage||'Oto')+' • Derinlik: %'+Math.round(own.depthScale*100)+
                 (own.targetSquadId!=null?' • Hedef bölük: '+(own.targetSquadId+1):'')+
@@ -14131,11 +14203,13 @@ const KTKCalmUIV25=(()=>{
                 (own.waypoints?.length?' • Yol noktası: '+own.waypoints.length:'')+
                 (own.transitMode?' • Geçit: sütun düzeni':'')+
                 (own.order==='SEÇİLEN NOKTAYA GİT'?' • Hedef: '+Math.round(own.targetX)+','+Math.round(own.targetZ):'');
-            if(armyTacticalOpen)drawArmyTacticalMap();
+            if(armyTacticalOpen&&kissArmyView==='map')drawArmyTacticalMap();
+            document.getElementById('kiss-army-fire-group').hidden=meadowOnly&&own.type!=='musket'&&own.type!=='bow';
             armyFireButtons.forEach(b=>{
                 b.classList.toggle('selected',b.dataset.armyFire===currentSquad().fireMode);
                 b.disabled=own.type!=='musket'&&own.type!=='bow';
             });
+            if(!showIntel)return;
             armyBattleHudRows.replaceChildren();
             for(const squad of score.squads){
                 const line=document.createElement('div');
@@ -14430,6 +14504,7 @@ const KTKCalmUIV25=(()=>{
             armyBattleHud.classList.toggle('hidden',!meadowBattleMode);
             nativeSiegePanel.classList.toggle('hidden',!nativeSiegeMode);
             KTKNativeSiegeHud.setMode(nativeSiegeMode);
+            syncKissMeadowMode();
             meadowBattleHudTimer=0;
             document.getElementById('kill-feed').replaceChildren();
             document.getElementById('reload-indicator').classList.add('hidden');
@@ -14759,13 +14834,13 @@ const KTKCalmUIV25=(()=>{
         }
         window.addEventListener('keydown', (e) => {
             if(armyTacticalOpen){
-                if(e.code==='Escape'||(e.code==='KeyT'&&!e.repeat)){
-                    e.preventDefault();closeArmyTacticalMap();
-                }
+                if(e.code==='Escape'){e.preventDefault();closeArmyTacticalMap();}
+                else if(e.code==='KeyT'&&!e.repeat){e.preventDefault();if(kissArmyView==='commands')setKissArmyView('map');else closeArmyTacticalMap();}
+                else if(e.code==='F10'&&!e.repeat&&!nativeSiegeMode){e.preventDefault();if(kissArmyView==='map')setKissArmyView('commands');else closeArmyTacticalMap();}
                 return;
             }
             if(meadowBattleMode&&isGameActive&&document.pointerLockElement===canvas&&arenaMatch.phase==='playing'&&!e.repeat){
-                if(e.code==='F10'){e.preventDefault();KTKNativeSiegeHud.flip();return;}
+                if(e.code==='F10'){e.preventDefault();if(nativeSiegeMode)KTKNativeSiegeHud.flip();else openMeadowCommandMenu();return;}
                 if(nativeSiegeMode){
                     const siegeHotkeys={F6:'native-siege-tower-order',
                       F7:'native-siege-ram-order',F8:'native-siege-cat-order',

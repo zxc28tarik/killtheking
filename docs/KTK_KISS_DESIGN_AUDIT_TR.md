@@ -64,3 +64,7 @@ A01 eski HUD logosu/promosyon metni kaldırıldı; A02 FPS/atmosfer/hız varsay�
 
 ## KISS-B Arena — ilk paket
 B01 radar Arena'da etiketsiz ve küçük; oyuncu yön oku, takım arkadaşı kare ve rakip daire. Ordu işaretleri korunur. B02 kişisel skor kompakt, sıfır seri görünmez, TAB ayrıntıları korunur. B03 ortak A temizliği korunur. B04 TDM takım skoru öncelikli; FFA'da yok. B05 tüfek mermi bilgisi açık, yay gerilim göstergesi ve yakın dövüş yetenekleri korunur. B06 bildirim sınırları A2'den korunur, Arena yerleşimi küçültülür. Statik kontroller ve eş HTML kaynakları; gerçek tarayıcı ve FPS kabulü bekliyor.
+
+
+## KISS-C01–C05 Meydan
+F10 komuta ekranı mevcut butonları aynı olay dinleyicileriyle taşıyor; T harita ve iki sekme, Esc dönüş. Eski hızlı tuşlar korunur. Ordu özeti canlı asker/emir/diziliş ve ağır kayıp uyarısı; eski detaylar açılır bölümde. Yakın dövüş sınıflarında ateş grubu gizli; haritada hedef ve zoom birincil, rota/yön/düşman ve diziliş ayarları açılır. Kuşatma için eski F10 ve tüm harita araçları korunur. Statik doğrulama; gerçek Chromium ve FPS kabulü bekliyor.
