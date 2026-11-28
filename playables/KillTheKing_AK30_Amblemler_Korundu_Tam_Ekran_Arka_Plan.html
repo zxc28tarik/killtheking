@@ -10103,13 +10103,14 @@ const KTKCalmUIV25=(()=>{
             player.isReloading = false;
             player.reloadTimer = 0;
             // Per-weapon shot stamps enforce 4/15s even after class switching.
-            player.attackCooldown = 0;
+            // YT-02A: class switching cannot erase an outstanding attack recovery.
+            // Only the new-round reset owns these timers.
             player.isDrawingBow = false;
             player.bowCharge = 0;
             player.bowDrawSeconds = 0;
             player.isShielding = false;
             player.shieldParryTime = 0;
-            player.shieldParryCooldown = 0;
+            // Keep the parry cooldown even when the shield is put away.
             player.ammo = ArenaWeaponBalance.ready(player.lastMusketShotAt, arenaClock, 'musket') ? 1 : 0;
             if (idx === 3 && player.ammo === 0) {
                 player.isReloading = true;
