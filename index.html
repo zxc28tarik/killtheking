@@ -7154,10 +7154,11 @@ window.addEventListener('error', function(event) {
         function createJumpPad(x, z) {
             const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 3.2), woodMat);
             base.position.set(x, 0.22, z);
-            const padMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+            // YT-03D: amber-toned timber pressure plate; same unlit draw path.
+            const padMat = new THREE.MeshBasicMaterial({ color: 0xe5bc66, map:woodMat.map||null });
             const top = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.2, 2.5), padMat);
             top.position.set(x, 0.50, z);
-            const ring = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 2.8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+            const ring = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 2.8), new THREE.MeshBasicMaterial({ color: 0xb58a46 }));
             ring.position.set(x, 0.38, z);
             scene.add(base, top, ring);
             jumpPads.push({ x, z, radius: 1.85, topMesh: top, cooldown: 0 });
@@ -12790,7 +12791,7 @@ const KTKCalmUIV25=(()=>{
             }
 
             if (killedByBarrel > 0) {
-                showMedal('💥 BARUT İMHA!', '+100 KUŞATMA PATLAMASI', 'bg-orange-600 border-amber-300');
+                showMedal('💥 BARUT İMHA!', meadowBattleMode?'+100 KUŞATMA PATLAMASI':'BARUT FIÇISIYLA İMHA', 'bg-orange-600 border-amber-300');
             }
         }
 
