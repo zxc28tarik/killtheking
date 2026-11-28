@@ -1,4 +1,4 @@
-name: Text-only start menu and native gameplay acceptance
+name: Simple emblem menu and native gameplay acceptance
 on:
   push:
     branches: [main, 'codex/fit*', 'codex/start-menu-*']
@@ -54,8 +54,8 @@ jobs:
               }
               const status=await p.evaluate(()=>window.ktkStartMenuStatus());
               assert.equal(await p.locator('#ktk-start-loading').count(),0,'boot cover must retire when new menu is ready');
-              assert.equal(await p.locator('#menu-overlay img,#menu-overlay svg,#focus-menu,.approved-class-gallery').count(),0,'no old art or menu');
-              assert.equal(status.phase,'menu');assert.equal(await p.locator('[data-start-class]').count(),4);
+              assert.equal(await p.locator('#menu-overlay img,#focus-menu,.approved-class-gallery').count(),0,'no old art or menu');
+              assert.equal(status.phase,'menu');assert.equal(await p.locator('[data-start-class]').count(),4);assert.equal(await p.locator('#menu-overlay svg.start-emblem').count(),7);
               assert.equal(await p.locator('#ktk-start-classes').isVisible(),true);
               assert.equal(await p.locator('#arena-map-controls button:visible').count(),3);
               assert.equal(await p.locator('#play-btn').isVisible(),true,'start button visible at startup');
@@ -280,9 +280,9 @@ jobs:
               // FIT02b: settings must still reach the original engine controls.
               await p.locator(mapSelector.arena).click();
               await p.locator('#ktk-start-help summary').click();
-              assert.equal(await p.locator('#ktk-start-class-help').isVisible(),true);
+              assert.equal(await p.locator('#ktk-start-arena-help').isVisible(),true);
               assert.equal(await p.locator('#ktk-start-siege-help').isVisible(),false);
-              await p.locator('#ktk-start-settings summary').click();
+              await p.locator('#ktk-start-settings > summary').click();
               assert.equal(await p.locator('#kiss-debug-toggle').isChecked(),false);
               await p.locator('#kiss-debug-toggle').check();
               assert.equal(await p.evaluate(()=>document.body.classList.contains('ktk-kiss-debug')),true);
@@ -379,7 +379,7 @@ jobs:
                 if(document.pointerLockElement===canvas)document.exitPointerLock();
                 ArenaMatch.pause(arenaMatch);isGameActive=false;menuOverlay.classList.remove('hidden');
               });
-              await p.waitForFunction(()=>window.ktkStartMenuStatus().phase==='paused');
+              await p.waitForFunction(()=>window.ktkStartMenuStatus().phase==='paused'&&!document.getElementById('kiss-return-menu').hidden);
               p.once('dialog',d=>d.dismiss());
               await p.locator('#kiss-return-menu').click();
               assert.equal(await p.evaluate(()=>arenaMatch.phase),'paused');
@@ -387,7 +387,7 @@ jobs:
               await p.locator('#kiss-return-menu').click();
               assert.equal(await p.evaluate(()=>arenaMatch.phase),'menu');
               assert.equal(await p.evaluate(()=>window.ktkStartMenuStatus().phase),'menu');
-              assert.equal(await p.locator('#kiss-return-menu').isVisible(),false);
+              await p.locator('#kiss-return-menu').waitFor({state:'hidden'});
               assert.deepEqual(errors,[]);
               console.log('PASS KISS-A pause return',viewport.width,startMap);
               console.log('PASS start and menu visibility',viewport.width);

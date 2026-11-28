@@ -28,6 +28,17 @@ body:has(#menu-overlay[data-menu-ready]) #ktk-start-loading{display:none}
 #ktk-start-panel .start-note{font-size:12px;color:#adb4b8}
 body:has(#menu-overlay[data-menu-ready]:not(.hidden)) :is(#game-canvas,#speed-lines-canvas,#hud,#meadow-army-hud,#native-siege-panel,#world-labels-container,#damage-numbers-container){visibility:hidden!important}
 @media(max-width:460px){#ktk-start-panel .start-settings{grid-template-columns:1fr}#ktk-start-panel .start-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#ktk-start-selection{display:grid;gap:19px}
+#ktk-start-panel #arena-map-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ktk-start-panel #ktk-start-classes{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;border:0;border-radius:0;background:none;padding:7px 2px 9px;min-width:0;color:#a9b0b1;font-size:13px;line-height:1.25;position:relative}
+#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button:hover{color:#e9e8e1}
+#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button[aria-pressed=true]{color:#e3c98f;background:none;border:0}
+#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button[aria-pressed=true]::after{content:"";width:20px;height:2px;position:absolute;bottom:0;background:currentColor}
+#ktk-start-panel .start-emblem{width:52px;height:52px;display:block;flex:none}
+#ktk-start-panel #arena-map-controls .start-emblem{width:66px;height:66px}
+@media(max-width:460px){#ktk-start-panel #arena-map-controls .start-emblem{width:52px;height:52px}#ktk-start-panel .start-emblem{width:42px;height:42px}#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button{font-size:12px}}
 </style>
     
     <script>
@@ -630,15 +641,15 @@ window.addEventListener('error', function(event) {
 <h1 id="ktk-start-title">Kill the King</h1>
 <div id="ktk-start-selection">
 <fieldset><legend>Harita</legend><div id="arena-map-controls" class="start-options">
-<button type="button" data-arena-map="castle" aria-pressed="true">Arena</button>
-<button type="button" id="meadow-army-demo-btn" aria-pressed="false">Meydan Savaşı</button>
-<button type="button" id="native-siege-start" aria-pressed="false">Kale Kuşatması</button>
+<button type="button" data-arena-map="castle" aria-pressed="true"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 25l17 17m-2-19 17 17M10 25l-3-9 9 3 26 26M39 12l-27 27M39 12l3-5 5 5-5 3M8 34l10 10m16-6 10-10"/></svg><span>Arena</span></button>
+<button type="button" id="meadow-army-demo-btn" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 43V9m0 3h19l-4 7 4 7H12M35 43V14m0 2h11l-3 5 3 5H35M6 43h42"/></svg><span>Meydan Savaşı</span></button>
+<button type="button" id="native-siege-start" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 43V17h9v7h7V11h10v13h7v-7h9v26H6Zm16 0V32h10v11M6 28h16m10 0h16"/></svg><span>Kale Kuşatması</span></button>
 </div><output id="arena-map-hint" hidden></output></fieldset>
 <fieldset><legend>Sınıf</legend><div id="ktk-start-classes" class="start-options">
-<button type="button" data-start-class="0" aria-pressed="true">Şövalye</button>
-<button type="button" data-start-class="1" aria-pressed="false">Mızrakçı</button>
-<button type="button" data-start-class="2" aria-pressed="false">Okçu</button>
-<button type="button" data-start-class="3" aria-pressed="false">Tüfekçi</button>
+<button type="button" data-start-class="0" aria-pressed="true"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M27 7 43 13v13c0 10-7 17-16 22-9-5-16-12-16-22V13l16-6Zm0 9v22M18 25h18"/></svg><span>Şövalye</span></button>
+<button type="button" data-start-class="1" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 44 40 16m-5-5 12-5-5 12-7-7ZM9 39l6 6"/></svg><span>Mızrakçı</span></button>
+<button type="button" data-start-class="2" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8c26 3 26 35 0 38L16 8Zm-7 19h35m-7-6 7 6-7 6"/></svg><span>Okçu</span></button>
+<button type="button" data-start-class="3" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 34l9-7 23-8 9-3 2 4-27 12-7 10-5-2 4-8-6 5-2-3Zm17-2 2 5 5-2-2-6"/></svg><span>Tüfekçi</span></button>
 </div><div id="meadow-army-controls" hidden><output id="meadow-army-selected-class"></output></div></fieldset>
 <fieldset id="match-mode-controls"><legend>Arena modu</legend><div class="start-options">
 <button type="button" data-arena-mode="ffa" aria-pressed="true">Herkes tek</button>
@@ -662,7 +673,7 @@ window.addEventListener('error', function(event) {
 <div id="arena-settings-controls"><label>Ses <output id="arena-volume-value">80%</output><input id="arena-volume-slider" type="range" min="0" max="100" step="5" value="80"></label><label>Grafik kalitesi <select id="arena-quality-select"><option value="high">Yüksek</option><option value="medium">Orta</option><option value="low">Düşük</option></select></label><label><input id="arena-low-motion" type="checkbox"> Kamera sarsıntısını azalt</label></div>
 <label><input id="kiss-debug-toggle" type="checkbox"> Teknik göstergeler</label>
 </div></details>
-<details id="ktk-start-help"><summary>Kontroller</summary><p class="start-note">WASD: hareket · Space: zıpla · Shift/C: kay · Sol tık: saldırı · Sağ tık: özel kullanım · F/V: yakın saldırı/yetenek · R: doldur · Tab: sıralama · H: atmosfer · P: kamera</p><p class="start-note" id="ktk-start-class-help"></p><p class="start-note" id="ktk-start-army-help" hidden>T: taktik harita · F10: emirler <span id="ktk-start-siege-help" hidden>· F6–F9: kuşatma emirleri</span></p></details>
+<details id="ktk-start-help"><summary>Kontroller</summary><p class="start-note">WASD: hareket · Space: zıpla · Shift/C: kay · Sol tık: saldırı · Sağ tık: özel kullanım · F/V: yakın saldırı/yetenek · R: doldur · Tab: sıralama · H: atmosfer · P: kamera değiştir</p><p class="start-note" id="ktk-start-class-help"></p><p class="start-note" id="ktk-start-arena-help">1–4: sınıf değiştir</p><p class="start-note" id="ktk-start-army-help" hidden>T: taktik harita · F10: emirler <span id="ktk-start-siege-help" hidden>· F6–F9: kuşatma emirleri</span></p></details>
 </section></div>
 
     <script>
@@ -9354,21 +9365,6 @@ const KTKCalmUIV25=(()=>{
    if(!doc.body.classList.contains(key))throw Error('Calm UI missing original '+key);
   for(const id of ['menu-overlay','arena-map-controls','play-btn','hud','meadow-army-hud','native-siege-panel'])
    if(!doc.getElementById(id))throw Error('Calm UI missing original element '+id);
-  // Advanced settings remain the exact original controls with the exact IDs.
-  const originalSettings=doc.getElementById('arena-settings-controls');
-  const duration=doc.getElementById('match-duration-controls');
-  if(originalSettings&&duration&&!doc.getElementById('ktk-calm-settings')){
-   const details=doc.createElement('details');details.id='ktk-calm-settings';
-   const label=doc.createElement('summary');label.textContent='Görünüm ve ses ayarları';
-   details.appendChild(label);details.appendChild(originalSettings);duration.after(details);
-  }
-  // Short visible descriptions retain the full original text as a tooltip.
-  const buttons=[...doc.querySelectorAll('#arena-map-controls>button')];
-  const labels=['Arena','Meydan Savaşı','Kale Kuşatması'];
-  if(buttons.length===3)buttons.forEach((button,i)=>{
-   button.title=button.textContent.trim();button.textContent=labels[i];
-   button.setAttribute('aria-label',labels[i]);
-  });
   const siegeButtons=['native-siege-tower-order','native-siege-ram-order',
    'native-siege-cat-order','native-siege-assault-order'];
   const siegeLabels=['F6 · Kule','F7 · Koçbaşı','F8 · Mancınık','F9 · Hücum'];
@@ -9393,7 +9389,7 @@ const KTKCalmUIV25=(()=>{
   mapChoices:doc?.querySelectorAll('#arena-map-controls>button').length||0,
   originalSiegeButtons:['native-siege-tower-order','native-siege-ram-order','native-siege-cat-order','native-siege-assault-order']
    .filter(id=>!!doc?.getElementById(id)).length,
-  settingsAccessible:!!doc?.getElementById('ktk-calm-settings')?.querySelector('#arena-settings-controls'),
+  settingsAccessible:!!doc?.getElementById('ktk-start-settings')?.querySelector('#arena-settings-controls'),
   sameCanvas:!!doc?.getElementById('game-canvas'),sameEngine:true,cosmeticOnly:true
  };}
  return Object.freeze({install,status});
@@ -17197,6 +17193,7 @@ function sync(){
  set(document.getElementById('kiss-return-menu'),'hidden',!paused);
  set(document.getElementById('match-mode-controls'),'hidden',army);
  set(document.getElementById('ktk-start-army-help'),'hidden',!army);
+ set(document.getElementById('ktk-start-arena-help'),'hidden',army);
  set(document.getElementById('ktk-start-siege-help'),'hidden',!nativeSiegeMode);
  set(document.getElementById('ktk-start-class-help'),'textContent',CLASSES[player.classIdx].tipText);
  set(playBtn,'textContent',paused?'Maça Devam Et':'Savaşa Başla');
