@@ -36,3 +36,24 @@ test('YT06 map progress, class labels and canonical playable',()=>{
  assert.match(html,/ArenaArmyBattle\.describeMapRejection\(meadowBattleState,id,armyMapAction,pos\.x,pos\.z\)/);
  assert.match(html,/labelBoxes\.some/);
 });
+
+test('YT06 personal authority is the designated squad, not leased siege control',()=>{
+ for(const type of ['musket','pike','bow','sword']){
+  const s=A.create(1600,type,'blue'),own=s.squads[s.playerSquadId],other=s.squads.find(q=>q.team==='blue'&&q.id!==own.id);
+  assert.equal(own.type,type);assert.equal(A.commandScope(s,own),'personal');
+  assert.ok(A.personalCommandAvailable(s));
+  other.playerControlled=true;other.siegeEquipmentRole='ram';
+  assert.equal(A.commandScope(s,other),'siege');
+  own.alive=0;
+  assert.equal(A.personalCommandAvailable(s),false);
+  assert.equal(A.commandScope(s,own),'personal');
+  assert.equal(s.squads[s.playerSquadId],own);
+ }
+});
+test('YT06 preserves access to map after loss and prevents personal hotkey mutations',()=>{
+ assert.match(html,/function canUsePersonalCommands\(report=false\)/);
+ assert.equal((html.match(/if\(!canUsePersonalCommands\(true\)\)return false;/g)||[]).length,6);
+ assert.match(html,/!available&&b\.dataset\.armyOrder!=='position'/);
+ assert.match(html,/q\.id===meadowBattleState\.playerSquadId/);
+ assert.match(html,/Moral %'\+own\.morale\+' · Birlik düzeni %'\+own\.cohesion/);
+});

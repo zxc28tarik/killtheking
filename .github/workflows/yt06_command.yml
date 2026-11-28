@@ -1,0 +1,39 @@
+name: YT-06 Command and decision evidence
+on:
+  push:
+    branches: [main]
+    paths: ['qa/yt06_command.mjs','qa/yt06_arena.mjs','.github/workflows/yt06_command.yml']
+  workflow_dispatch:
+jobs:
+  army:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node qa/yt06_command.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yt06-army
+          path: yt06-command.json
+          if-no-files-found: warn
+  arena:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node qa/yt06_arena.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yt06-arena
+          path: yt06-arena.json
+          if-no-files-found: warn
