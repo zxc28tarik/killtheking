@@ -21,3 +21,21 @@ YT-01C takip: be680d9 CI 345/346 geçti; iki çizim sözleşmesi geçti, yeni te
 1c77be1 genel regresyon ve gerçek Chromium menü kabulü başarılı (46187607937, 46187608053). Üç uzun SwiftShader benchmark'ı 46187607967 ve 46187608020 çalışıyor. D/E/F için mevcut qa/opt_map_profile.mjs aracı UI36'ya uyarlandı; 1920px üç harita × üç kalite, ek 960px orta kalite kıyası; gerçek renderer kimliği, menü açılış süresi, maç raporu, GPU disjoint ve atılan sorgu sayıları. GPU örneği mevcut değilse süre bilinmiyor; CPU draw süresi GPU süresi değildir. Mevcut profiler kamera/asker görünürlük doğrulaması ve kaynak örneklerini korur. Başlangıç hazırlığı ölçülmeden lazy load, savaş saati veya görsel/AI davranış değişikliği yapılmadı. Oyun HTML'si değişmedi.
 
 Fiziksel cihazda yerel kısa profil: depoyu ilgili commit'e al, Node 22 ve Playwright 1.58.2 kur (`npm install --no-save --no-package-lock playwright@1.58.2`), Chrome yüklü olsun. PowerShell: `$env:KTK_BACKEND='hardware'; $env:KTK_BROWSER='chrome'; $env:KTK_MAP='arena'; $env:KTK_QUALITY='high'; node qa/opt_map_profile.mjs`. Her harita ve kalite için tekrarla, raporları ayrı adla sakla. Yazılım/virtual renderer tanımları reddedilir; renderer adı tek başına fiziksel cihaz kanıtı değildir. Yerel fiziksel 10 dakika, görsel eşdeğerlik ve insan deneyimi kabulü ayrıca açık. Bu kısa profil tek başına kapanış değildir.
+
+## YT-01G — fiziksel cihaz için eş koşullu uzun maç
+
+1c77be1: 346/346 regresyon, UI32 Chromium kabulü başarılı. Uzun testler ve yeni 12 profil çalışması henüz sonuçlanmadı. Aynı uzun maç kaynakları inline workflow'dan qa/yt01_arena_10min.mjs ve qa/yt01_army_10min.mjs dosyalarına taşındı; CI ve yerel cihaz aynı kodu çağırır. Ortak backend varsayılan SwiftShader; donanım modunda headless kapalı, yazılımsal zorlayıcı parametre yok, yazılım/sanal GPU adı reddedilir, fiziksel cihaz onayı rapor tarafından otomatik verilmez. Kalite seçimi ve gerçek maç başlangıç kalitesi doğrulanır. Yerel cihazda depodan, Node 22 + Playwright 1.58.2 ve Chrome ile, PowerShell:
+
+```powershell
+npm install --no-save --no-package-lock playwright@1.58.2
+$env:KTK_BACKEND='hardware'
+$env:KTK_BROWSER='chrome'
+$env:KTK_QUALITY='high'
+node qa/yt01_arena_10min.mjs
+$env:KTK_MAP='meadow'
+node qa/yt01_army_10min.mjs
+$env:KTK_MAP='siege'
+node qa/yt01_army_10min.mjs
+```
+
+Aynı bilgisayar, tarayıcı, pencere/çözünürlük ve arka plan yükü; raporlar ve ekran görüntüleri ayrı kaydedilir. Düşük ve orta kalite için tekrar etmeden önce önceki dosyaları ayrı klasöre kopyala. Kaynak artışını tek başına sızıntı ilan etme. Görsel eşdeğerlik, gerçek kullanıcı deneyimi ve fiziksel cihaz kabulü sonuç kanıtı gerektirir. Mevcut duvar saati + en fazla 0.2 sn fizik adımı + hit-stop sözleşmesi ölçülebilir, değiştirilmemiştir. Ağır gecikmede fizik geride kalır; yeni zaman politikası için fiziksel karşılaştırma açık. Oyun, botlar, asker sayısı ve yüksek kalite değişmedi. YT-01 uygulama araçları tamamlanıyor; nihai kabul açık.
