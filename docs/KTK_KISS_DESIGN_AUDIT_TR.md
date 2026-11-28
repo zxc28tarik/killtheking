@@ -84,3 +84,7 @@ D06 üç gerçek araç için ikon, HP barı, mürettebat ve görev durumları; k
 
 ## UI35 — Harita/sınıf ekranı ayrımı
 Kullanıcı ekran görüntüsündeki arka planda dört sınıf görseli ve metinleri görünüyordu. Kök neden UI32 denetleyicisinin sınıf resmini ikinci bir img olarak klonlaması ve harita ekranında %45 opaklıkla göstermesiydi. Klon oluşturma ve iki CSS kuralı kaldırıldı; harita ve pause arka planı tek CSS gradyanı, sınıf görseli yalnız kendi galerisi. Üç harita amblemi, sınıf görseli ve olay dinleyicileri korundu. Statik regresyon testi eklendi; gerçek ekran görüntüsü doğrulaması bekliyor.
+
+
+## UI36 — Tek başlangıç ekranı
+UI35 yalnız harita arka planını düzeltmişti; kullanıcı asıl ana başlangıç ekranını kastettiğini açıkladı. Mevcut onaylı 1672×625 sınıf görseli üstte, üç mevcut harita amblemi altta ve tek orijinal başlatma düğmesi aynı ekranda. Ayrı map/class geçişi ve geri düğmesi kaldırıldı; seçimler mevcut motor bağlarına gider. Duraklatma ayrı korunur. Kaynakta bulunan sınıf görseli kullanıldı; önceki 1672×941 referansının birebir dosyası doğrulanamadı. Chromium kabul senaryosu yeni tek ekran sözleşmesine göre değiştirildi; gerçek görsel test bekliyor.

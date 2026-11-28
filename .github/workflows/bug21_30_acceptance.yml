@@ -36,7 +36,7 @@ jobs:
                 await p.locator('[data-focus-map="arena"]').click();
                 await p.locator('#fm-toggle-settings').click();
                 await p.locator('#fm-quality').selectOption('low');
-                await p.locator('#ui32-back').click();
+                
                 await p.locator('[data-focus-map="'+map+'"]').click();
                 await p.locator('[data-approved-class="2"]:visible').click();
                 await p.locator('#play-btn').click();
