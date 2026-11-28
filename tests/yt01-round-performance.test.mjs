@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const ctx={};
+const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
+runInNewContext(scripts.find(s=>s.includes('root.ArenaPerformance=api;')),ctx);
+const start=html.indexOf('const KTKRoundPerformance ='),end=html.indexOf('        const performanceSamples =',start);
+const p=runInNewContext(html.slice(start,end)+'\nKTKRoundPerformance;',ctx);
+test('YT01 retains severe frame stalls and whole-round totals beyond the ring',()=>{
+ const s=p.create();p.begin(s,{map:'meadow'});
+ p.record(s,.016);p.record(s,3);p.record(s,.016);
+ let r=p.snapshot(s);assert.equal(r.sampleCount,3);assert.equal(r.stallCount,1);assert.equal(r.maxFrameMs,3000);assert.equal(r.onePercentLowFPS,.3);
+ for(let i=0;i<1900;i++)p.record(s,.02);
+ r=p.snapshot(s);assert.equal(r.sampleCount,1800);assert.equal(r.matchFrameCount,1903);assert.equal(r.stallCount,1);
+});
+test('YT01 separates simulated time, catch-up loss and hit-stop and resets per round',()=>{
+ const s=p.create();p.begin(s,{map:'arena'});p.step(s,3,.2,.15);
+ let r=p.snapshot(s);assert.equal(r.matchClockSeconds,3);assert.equal(r.simulationSeconds,.15);
+ assert.ok(Math.abs(r.catchupLostSeconds-2.8)<1e-9);assert.ok(Math.abs(r.hitStopLostSeconds-.05)<1e-9);
+ p.begin(s,{map:'castle'});r=p.snapshot(s);assert.equal(r.match.map,'castle');assert.equal(r.matchClockSeconds,0);assert.equal(r.matchFrameCount,0);
+ assert.equal(p.record(s,NaN),false);assert.equal(p.record(s,0),false);assert.equal(p.record(s,-1),false);
+});
+test('YT01 uses actual round/frame paths and preserves canonical HTML parity',()=>{
+ assert.match(html,/KTKRoundPerformance\.begin\(performanceSamples,/);
+ assert.match(html,/KTKRoundPerformance\.record\(performanceSamples,rawDt\)/);
+ assert.match(html,/KTKRoundPerformance\.step\(performanceSamples,clock,sim,sim-hold\*\.84\)/);
+ assert.match(html,/updateGame\(sim-hold\*\.84,clock\)/);
+ assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
+});

@@ -14561,6 +14561,7 @@ const KTKCalmUIV25=(()=>{
         }
 
         function resetFreeForAllRound() {
+            const roundSetupStarted=performance.now();
             clearRoundTransients();
             resetRoundBarrels(castleMapData,meadowMapData,arenaMap);
             frameUiQueue.clear();
@@ -14697,6 +14698,7 @@ const KTKCalmUIV25=(()=>{
             prepareArenaShadersForRound();
             ArenaMatch.begin(arenaMatch);
             lastTime=performance.now();fpsFrames=0;fpsTimer=0;
+            KTKRoundPerformance.begin(performanceSamples,{map:arenaMap,mode:arenaMode,durationSeconds:arenaMatch.durationSeconds,setupMs:lastTime-roundSetupStarted});
             syncMatchDurationControls();
             matchTimeSeconds = arenaMatch.remaining;
             setHudText(document.getElementById('hud-timer'),ArenaMatch.clock(matchTimeSeconds));
@@ -15383,7 +15385,45 @@ const KTKCalmUIV25=(()=>{
         syncMatchDurationControls();
         syncMatchModeControls();
         syncArenaMapControls();
-        const performanceSamples = ArenaPerformance.create();
+/* YT-01: per-round, bounded local diagnostics. Never drives simulation. */
+const KTKRoundPerformance = (() => {
+    const STALL_MS=500;
+    function create(){return {ring:ArenaPerformance.create(),match:null,frames:0,frameMs:0,maxFrameMs:0,
+        stalls:0,stallMs:0,wallSeconds:0,simSeconds:0,catchupLostSeconds:0,hitStopLostSeconds:0};}
+    function begin(state,match){
+        Object.assign(state,create(),{match:{...match}});
+    }
+    function record(state,dt){
+        if(!Number.isFinite(dt)||dt<=0)return false;
+        const ms=dt*1000;
+        if(!Number.isFinite(ms))return false;
+        const ring=state.ring;
+        ring.frames[ring.index]=ms;
+        ring.index=(ring.index+1)%ring.frames.length;
+        ring.count=Math.min(ring.count+1,ring.frames.length);
+        state.frames++;state.frameMs+=ms;state.maxFrameMs=Math.max(state.maxFrameMs,ms);
+        if(ms>STALL_MS){state.stalls++;state.stallMs+=ms;}
+        return true;
+    }
+    function step(state,wall,sim,actual){
+        state.wallSeconds+=wall;state.simSeconds+=actual;
+        state.catchupLostSeconds+=Math.max(0,wall-sim);
+        state.hitStopLostSeconds+=Math.max(0,sim-actual);
+    }
+    function snapshot(state,renderer){
+        return {...ArenaPerformance.snapshot(state.ring,renderer),
+            match:state.match?{...state.match}:null,
+            sampleWindow:'last 1800 active frame intervals; includes stalls',
+            matchFrameCount:state.frames,matchFrameSeconds:state.frameMs/1000,
+            matchAverageFPS:state.frames?Math.round(10000*state.frames/state.frameMs)/10:null,
+            maxFrameMs:state.frames?state.maxFrameMs:null,
+            stallThresholdMs:STALL_MS,stallCount:state.stalls,stallTotalMs:state.stallMs,
+            matchClockSeconds:state.wallSeconds,simulationSeconds:state.simSeconds,
+            catchupLostSeconds:state.catchupLostSeconds,hitStopLostSeconds:state.hitStopLostSeconds};
+    }
+    return {create,begin,record,step,snapshot};
+})();
+        const performanceSamples = KTKRoundPerformance.create();
         let fpsFrames = 0;
         let fpsTimer = 0;
         let radarRefreshElapsed = 1 / 30;
@@ -17103,7 +17143,7 @@ const KTKCalmUIV25=(()=>{
             const playing=isGameActive&&arenaMatch.phase==='playing';
             if(!shouldRenderScene(idleSceneState,playing,hidden))return;
             if(playing){
-                ArenaPerformance.record(performanceSamples,rawDt);
+                KTKRoundPerformance.record(performanceSamples,rawDt);
                 fpsFrames++;fpsTimer+=Math.max(0,rawDt);
                 if(fpsTimer>=.5){
                     document.getElementById('hud-fps').textContent=Math.round(fpsFrames/fpsTimer);
@@ -17115,6 +17155,7 @@ const KTKCalmUIV25=(()=>{
                         // Hit-stop slows only physical animation/simulation, never match time.
                         const hold=Math.min(Math.max(0,impactHoldSeconds),sim);
                         impactHoldSeconds=Math.max(0,impactHoldSeconds-clock);
+                        KTKRoundPerformance.step(performanceSamples,clock,sim,sim-hold*.84);
                         updateGame(sim-hold*.84,clock);
                     });
                 frameUiQueue.flush(renderSpeedLines,renderTeamHUD,renderLiveScoreboard,renderRadar);
@@ -17129,7 +17170,7 @@ const KTKCalmUIV25=(()=>{
 
         // Perf report is computed only when inspected; no network logging.
         window.krunkerPerformanceReport = () =>
-            ArenaPerformance.snapshot(performanceSamples,renderer);
+            KTKRoundPerformance.snapshot(performanceSamples,renderer);
         // Read-only runtime snapshot for arena QA; no controls or game state changes.
         window.krunkerArenaStatus = () => ({
             mode: arenaMode,
