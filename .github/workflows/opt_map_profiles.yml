@@ -10,12 +10,18 @@ jobs:
       fail-fast: false
       matrix:
         map: [arena, meadow, siege]
-        width: [960, 1920]
+        width: [1920]
+        quality: [low, medium, high]
+        include:
+          - {map: arena, width: 960, quality: medium}
+          - {map: meadow, width: 960, quality: medium}
+          - {map: siege, width: 960, quality: medium}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       KTK_MAP: ${{ matrix.map }}
       KTK_WIDTH: ${{ matrix.width }}
+      KTK_QUALITY: ${{ matrix.quality }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +33,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: opt-profile-${{ matrix.map }}-${{ matrix.width }}
+          name: opt-profile-${{ matrix.map }}-${{ matrix.width }}-${{ matrix.quality }}
           path: opt-profile-*.json
           if-no-files-found: warn

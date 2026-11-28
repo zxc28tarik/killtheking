@@ -3,25 +3,33 @@ import {writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-const map=process.env.KTK_MAP,width=Number(process.env.KTK_WIDTH||1920),height=width*9/16;
+const map=process.env.KTK_MAP,width=Number(process.env.KTK_WIDTH||1920),height=Math.round(width*9/16);
+const quality=process.env.KTK_QUALITY||'medium',hardware=process.env.KTK_BACKEND==='hardware';
+const channel=process.env.KTK_BROWSER||'chrome';
+assert.ok(['low','medium','high'].includes(quality));
+assert.ok(Number.isInteger(width)&&width>=640&&width<=3840);
 assert.ok(['arena','meadow','siege'].includes(map));
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+const browser=await chromium.launch(hardware?{channel,headless:false,args:['--disable-background-timer-throttling','--disable-renderer-backgrounding']}:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
 const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
 const errors=[],warnings=[];
 p.on('pageerror',e=>errors.push(e.stack||e.message));
 p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-const report={schema:'ktk-opt09-spike-v2',source:process.env.GITHUB_SHA,map,width,height,quality:'medium',backend:'SwiftShader',errors,warnings};
+const report={schema:'ktk-opt09-spike-v2',source:process.env.GITHUB_SHA,map,width,height,quality,backend:hardware?'hardware-requested':'SwiftShader',errors,warnings};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const cdp=await p.context().newCDPSession(p);
 let prof;
 try{
+  const pageStarted=Date.now();
   await p.goto(pathToFileURL(resolve('index.html')).href);
   await p.waitForFunction(()=>window.ktkUI32Status?.().ready==='true',null,{timeout:30000});
+  report.menuReadyMs=Date.now()-pageStarted;
+  report.environment=await p.evaluate(()=>{const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');return {renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null,vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,webgl2:renderer.capabilities.isWebGL2,userAgent:navigator.userAgent,dpr:devicePixelRatio};});
+  if(hardware){assert.ok(report.environment.renderer,'unmasked GPU renderer unavailable');assert.doesNotMatch(report.environment.renderer,/swiftshader|llvmpipe|softpipe|software|microsoft basic render|warp|virtualbox|vmware/i,'software/virtual renderer cannot satisfy hardware request');}
   await p.locator('[data-focus-map="arena"]').click();
   await p.locator('#fm-toggle-settings').click();
   await p.locator('[data-focus-duration="120"]').click();
-  await p.locator('#fm-quality').selectOption('medium');
-  await p.locator('#ui32-back').click();
+  await p.locator('#fm-quality').selectOption(quality);
+  await p.locator('#fm-toggle-settings').click();
   await p.locator('[data-focus-map="'+map+'"]').click();
   await p.locator('[data-approved-class="0"]:visible').click();
   const beginWall=Date.now();
@@ -29,6 +37,8 @@ try{
   await p.waitForFunction(()=>arenaMatch.phase==='playing'&&document.pointerLockElement===canvas,null,{timeout:30000});
   report.startup={wallMs:Date.now()-beginWall,shaderWarmup:await p.evaluate(()=>window.ktkArenaShaderWarmupStatus?.()??null)};
   assert.equal(report.startup.shaderWarmup?.state,map==='arena'?'ready':'other-map');
+  report.startup.render=await p.evaluate(()=>window.krunkerPerformanceReport());
+  assert.equal(report.startup.render.match.map,map);assert.equal(report.startup.render.match.quality,quality);
   assert.equal(await p.evaluate(()=>nativeSiegeMode?'siege':meadowBattleMode?'meadow':'arena'),map);
   if(map==='siege')for(const key of ['F6','F7','F8'])await p.keyboard.press(key);
   if(map==='meadow')await p.keyboard.press('k');
@@ -130,6 +140,7 @@ try{
     const ext=renderer.capabilities.isWebGL2?gl.getExtension('EXT_disjoint_timer_query_webgl2'):null;
     q.gpuSupported=!!ext;
     const pending=[];
+    q.gpuDisjointEvents=0;q.gpuPendingDiscarded=0;
     const category=new WeakMap();
     // OPT10 ME: armyVisibility status also reports emptyRoleMeshes after frustum compaction.
     function mark(root,tag){if(root?.traverse)root.traverse(o=>{category.set(o,tag);});}
@@ -214,13 +225,14 @@ try{
       if(!q.active)return original.apply(this,args);
       const t=performance.now();let query=null;
       if(ext){
+        if(gl.getParameter(ext.GPU_DISJOINT_EXT)){q.gpuDisjointEvents++;q.gpuPendingDiscarded+=pending.length;for(const item of pending)gl.deleteQuery(item.query);pending.length=0;}
         while(pending.length&&gl.getQueryParameter(pending[0].query,gl.QUERY_RESULT_AVAILABLE)){
           const item=pending.shift();
           if(!gl.getParameter(ext.GPU_DISJOINT_EXT))q.gpu.push({phase:item.phase,ms:gl.getQueryParameter(item.query,gl.QUERY_RESULT)/1e6});
           gl.deleteQuery(item.query);
         }
         if(++frameNo%8===0&&pending.length<4&&!gl.getParameter(ext.GPU_DISJOINT_EXT)){
-          query=gl.createQuery();gl.beginQuery(ext.TIME_ELAPSED_EXT,query);
+          query=gl.createQuery();if(query)gl.beginQuery(ext.TIME_ELAPSED_EXT,query);
         }
       }
       try{return original.apply(this,args);}
@@ -246,7 +258,7 @@ try{
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    q.stop=()=>{q.active=false;longTaskObserver?.disconnect();for(const item of pending)gl.deleteQuery(item.query);for(const restore of shaderRestore)restore();};
+    q.stop=()=>{q.active=false;longTaskObserver?.disconnect();q.gpuPendingDiscarded+=pending.length;for(const item of pending)gl.deleteQuery(item.query);pending.length=0;for(const restore of shaderRestore)restore();};
   });
   await cdp.send('Performance.enable');
   const chromePerfStart=await cdp.send('Performance.getMetrics');
@@ -305,6 +317,7 @@ try{
     measuredGpuSamples:report.measurements.gpu.length,
     warning:'rAF gap is NOT GPU time. Callback work and CDP task time do not prove GPU, GC or driver stalls.'
   };
+  report.roundPerformance=await p.evaluate(()=>window.krunkerPerformanceReport());
   report.inactiveMapMatrices=await p.evaluate(()=>window.ktkInactiveMapMatrixStatus?.());
   assert.equal(report.inactiveMapMatrices?.supported,true);
   assert.ok(report.inactiveMapMatrices.skippedTotal>0,'no inactive map roots skipped');
@@ -314,7 +327,7 @@ try{
   if(map==='siege')assert.equal(totals.siege,0);
   else assert.ok(totals.siege>0);
   report.drawCategories=Object.entries(report.measurements.draws).sort((a,b)=>b[1].calls-a[1].calls);
-  console.log('OPT_PROFILE',JSON.stringify({map,width,startup:report.startup,inactiveMapMatrices:report.inactiveMapMatrices,summary:report.summary,cpuTop:report.cpuTop,drawCategories:report.drawCategories,samples:report.measurements.samples,armySightline:report.armySightline,siegeSightline:report.siegeSightline,gpuSupported:report.measurements.gpuSupported,stall:report.stallDiagnostics,shaderCalls:report.measurements.shaderCalls,shaderSlow:report.measurements.shaderSlow,shaderHookErrors:report.measurements.shaderHookErrors,chromeTasks:report.chromeTaskMetrics,errors}));
+  console.log('OPT_PROFILE',JSON.stringify({map,width,quality,environment:report.environment,menuReadyMs:report.menuReadyMs,roundPerformance:report.roundPerformance,gpuDisjointEvents:report.measurements.gpuDisjointEvents,gpuPendingDiscarded:report.measurements.gpuPendingDiscarded,startup:report.startup,inactiveMapMatrices:report.inactiveMapMatrices,summary:report.summary,cpuTop:report.cpuTop,drawCategories:report.drawCategories,samples:report.measurements.samples,armySightline:report.armySightline,siegeSightline:report.siegeSightline,gpuSupported:report.measurements.gpuSupported,stall:report.stallDiagnostics,shaderCalls:report.measurements.shaderCalls,shaderSlow:report.measurements.shaderSlow,shaderHookErrors:report.measurements.shaderHookErrors,chromeTasks:report.chromeTaskMetrics,errors}));
 }catch(e){report.failure=e.stack||String(e);console.error(report.failure);}
 finally{writeFileSync('opt-profile-report.json',JSON.stringify(report,null,2));await browser.close();}
 assert.ok(!report.failure,report.failure);assert.deepEqual(errors,[]);assert.ok(report.summary?.frame?.n>0,'no measured frames');
