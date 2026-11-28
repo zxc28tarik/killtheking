@@ -12868,6 +12868,10 @@ const KTKCalmUIV25=(()=>{
             setTimeout(() => medal.remove(), 1800);
         }
 
+        function showFriendlyLaneBlocked(){
+            addScorePopup('DOST ATEŞ HATTINDA', 'text-sky-300');
+        }
+
         function addScorePopup(text, colorClass = 'text-amber-300') {
             const container = document.getElementById('score-popup-container');
             const el = document.createElement('div');
@@ -12922,7 +12926,10 @@ const KTKCalmUIV25=(()=>{
         function damageBot(bot, dmg, isHeadshot, weaponName, prefixTag = '', impactPoint = null) {
             if (!bot || bot.dead) return;
             // In team matches player's blue teammates cannot be harmed by friendly fire.
-            if (!ArenaTeams.canDamage(arenaMode,ArenaTeams.PLAYER_TEAM,botTeam(bot))) return;
+            if (!ArenaTeams.canDamage(arenaMode,ArenaTeams.PLAYER_TEAM,botTeam(bot))) {
+                if(weaponName!=='Barut Fıçısı')showFriendlyLaneBlocked();
+                return;
+            }
             // The player's REAL melee sweep can also meet a prepared knight
             // shield. Guard must have been raised earlier by a visible windup.
             if(bot.role==='knight'&&bot.guardTime>0&&
@@ -13567,8 +13574,11 @@ const KTKCalmUIV25=(()=>{
                 bots.forEach(bot => {
                     if (bot.dead) return;
                     if (shieldBashPoint(bot.mesh.position,forward,.5)) {
+                        if(!ArenaTeams.canDamage(arenaMode,ArenaTeams.PLAYER_TEAM,botTeam(bot)))showFriendlyLaneBlocked();
+                        else {
                         damageBot(bot, 85, false, 'Kalkan Çarpması', '🛡️ ');
                         applyBotWorldKnockback(bot, forward, 4.5);
+                        }
                     }
                 });
                 updateHUD();
@@ -13675,6 +13685,8 @@ const KTKCalmUIV25=(()=>{
                 if(impact?.kind==='barrel'){
                     triggerHitmarker(false);
                     triggerBarrelExplosion(impact.barrel);
+                }else if(impact?.kind==='friendly'){
+                    showFriendlyLaneBlocked();
                 }else if(impact?.kind==='army'){
                     playerHitArmySoldier(impact.hit,
                         ArenaWeaponBalance.damage('musket',impact.hit.zone),cls.weaponName);
@@ -15999,6 +16011,7 @@ const KTKRoundPerformance = (() => {
                     } else if(impact.type==='army-friendly'){
                         // Friendly body absorbs the arrow. No friendly damage and
                         // no phasing through the ally to hit an enemy behind.
+                        showFriendlyLaneBlocked();
                         releaseArrow(arr.mesh);
                     } else if(impact.type==='army'){
                         playerHitArmySoldier(impact.battleHit,
@@ -16572,6 +16585,10 @@ const KTKRoundPerformance = (() => {
                         ArenaArmyBattle.setPlayerPosition(meadowBattleState,player.pos.x,player.pos.z,
                     player.pos.y-player.currentHeight,player.currentHeight);
                         ArenaArmyBattle.setPlayerHealth(meadowBattleState,player.hp);
+                        // The drained batch was generated for the previous life.
+                        // Do not transfer its remaining contacts to the new spawn.
+                        updateHUD();
+                        break;
                     }
                     updateHUD();
                 }

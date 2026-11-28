@@ -1,0 +1,32 @@
+name: YT-02 twelve class-map encounters
+on:
+  push:
+    branches: [main]
+    paths: ['qa/yt02_encounter.mjs','.github/workflows/yt02_encounters.yml']
+  workflow_dispatch:
+jobs:
+  encounters:
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [arena, meadow, siege]
+        cls: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      KTK_MAP: ${{ matrix.map }}
+      KTK_CLASS: ${{ matrix.cls }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node --check qa/yt02_encounter.mjs && node qa/yt02_encounter.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yt02-${{ matrix.map }}-${{ matrix.cls }}
+          path: yt02-encounter.json
+          if-no-files-found: warn
