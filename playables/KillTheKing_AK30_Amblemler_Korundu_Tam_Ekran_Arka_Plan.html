@@ -265,6 +265,19 @@ body:not(.ktk-native-battle-ui) #hud-class-tip{font-size:10px!important}
 #kiss-meadow-map-hint{font-size:11px;color:#a5c6b4}
 body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim{max-height:none!important;width:min(310px,calc(100vw - 24px))!important}
 </style>
+<style id="ktk-kiss-c06-c10">
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim{top:122px!important;left:12px!important;width:min(286px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;padding:7px 9px!important;max-height:none!important;line-height:1.3;backdrop-filter:none}
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim #meadow-army-own-status{max-height:none!important;overflow:visible!important}
+#kiss-army-tabs{flex-wrap:wrap}
+#kiss-army-legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:11px;margin:6px 0;color:#e2e8f0}
+#kiss-army-legend b{font-size:14px;display:inline-block;width:16px;text-align:center}
+#kiss-army-intel-view #meadow-army-hud-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+#kiss-army-intel-view #meadow-army-hud-rows>div{padding:6px 8px;border:1px solid #54685c;border-radius:5px}
+#kiss-army-return-message{color:#fcd68b;font-size:12px;margin:5px 0}
+#kiss-army-intel-view #kiss-army-intel>summary{display:none}
+@media(max-width:740px){body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim{top:110px!important;left:8px!important;width:min(270px,calc(100vw - 16px))!important;font-size:11px}}
+@media(max-height:450px){body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim{top:104px!important;width:min(245px,calc(100vw - 16px))!important;padding:4px 7px!important}#army-tactical-overlay.ktk-kiss-meadow #army-tactical-canvas{max-width:min(460px,42vh)!important}}
+</style>
 </head>
 <body class="relative w-full h-full overflow-hidden text-white">
     <div id="ktk-ui32-loading" role="status"><strong>KILL THE KING</strong><span>Oyun hazırlanıyor…</span></div>
@@ -330,7 +343,7 @@ window.addEventListener('error', function(event) {
     </style>
     <!-- Full symmetrical meadow battle: one player-led squad plus seven AI commanders. -->
     <div id="meadow-army-hud" class="hidden fixed left-3 bottom-12 z-30 rounded-lg border border-amber-400/60 bg-slate-950/90 px-3 py-2 text-xs shadow-lg" style="position:fixed;left:12px;bottom:112px;z-index:34;max-width:min(530px,96vw);max-height:min(52vh,490px);overflow:auto;pointer-events:auto">
-        <div class="font-black text-amber-300 tracking-wide">⚔️ G5.4 • MEYDAN / KALE • AYNI OYUN MOTORU</div>
+        <div class="font-black text-amber-300 tracking-wide"><span id="kiss-army-hud-title">⚔️ G5.4 • MEYDAN / KALE • AYNI OYUN MOTORU</span></div>
         <div class="mt-1 font-black"><span class="text-sky-300">MAVİ <span id="meadow-army-blue-count">70</span></span> — <span class="text-rose-300">KIRMIZI <span id="meadow-army-red-count">70</span></span></div>
         <div id="meadow-army-own-name" class="mt-1 font-bold text-yellow-200"></div>
         <div id="meadow-army-own-status" class="text-emerald-300"></div>
@@ -370,8 +383,8 @@ window.addEventListener('error', function(event) {
     <div id="army-tactical-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(3,9,22,.88);pointer-events:auto">
       <div id="kiss-army-dialog" class="rounded-xl border border-amber-400 bg-slate-900 p-3" style="width:min(540px,96vw);max-height:96vh;overflow:auto;color:#e2e8f0">
         <div class="flex justify-between items-center gap-2"><strong id="kiss-army-dialog-title" class="text-amber-300">Taktik harita · Senin birliğin</strong><button id="army-map-close" class="army-map-control">Oyuna dön (Esc)</button></div>
-        <div id="kiss-army-tabs" hidden><button type="button" id="kiss-army-tab-orders" class="army-map-control" aria-pressed="false">F10 · Emirler</button><button type="button" id="kiss-army-tab-map" class="army-map-control" aria-pressed="true">T · Harita</button></div>
-        <div id="kiss-army-command-view" hidden></div><div id="kiss-army-map-view">
+        <div id="kiss-army-tabs" hidden><button type="button" id="kiss-army-tab-orders" class="army-map-control" aria-pressed="false">F10 · Emirler</button><button type="button" id="kiss-army-tab-map" class="army-map-control" aria-pressed="true">T · Harita</button><button type="button" id="kiss-army-tab-intel" class="army-map-control" aria-pressed="false">Birlikler</button></div><div id="kiss-army-return-message" role="status" hidden></div>
+        <div id="kiss-army-command-view" hidden></div><div id="kiss-army-intel-view" hidden></div><div id="kiss-army-map-view">
         <p class="text-xs my-2">Hedef seç ve haritaya tıkla. Emir yalnızca kendi birliğine verilir.</p>
         <div class="army-commands my-2"><button data-army-map-action="destination" class="selected">Hedef nokta</button>
         <button data-army-map-zoom="240">Yakın</button><button data-army-map-zoom="420">Orta</button><button data-army-map-zoom="785">Tüm meydan</button></div>
@@ -389,7 +402,7 @@ window.addEventListener('error', function(event) {
           <button data-army-depth="1.4">Derin</button>
         </div></details>
         <canvas id="army-tactical-canvas" width="460" height="460" role="img" aria-label="Meydan savaşı taktik haritası, çoklu yol noktaları ve birlik yönü seçimi" style="display:block;width:100%;max-width:460px;aspect-ratio:1;margin:auto;background:#1d3929;border:1px solid #7a995c;cursor:crosshair"></canvas>
-        <div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div></div>
+        <div id="kiss-army-legend" hidden aria-label="Harita simgeleri"><span><b style="color:white">▲</b> Sen</span><span><b style="color:#fbbf24">◆</b> Birliğin</span><span><b style="color:#60a5fa">■</b> Dost</span><span><b style="color:#fb7185">●</b> Düşman</span><span><b style="color:#fde047">⊕</b> Hedef</span></div><div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div></div>
       </div>
     </div>
 
@@ -13754,7 +13767,10 @@ const KTKCalmUIV25=(()=>{
         const armyMapProgress=document.getElementById('army-command-progress');
         const mapActionButtons=[...document.querySelectorAll('[data-army-map-action]')];
         let armyTacticalOpen=false,armyMapAction='destination',armyMapZoom=240;
-        let kissArmyView='map';
+        let kissArmyView='map',kissArmyReturning=false;
+        const kissArmyBlockedKeys=new Set();
+        const kissArmyIntelView=document.getElementById('kiss-army-intel-view');
+        const kissArmyReturnMessage=document.getElementById('kiss-army-return-message');
         const kissArmyOrders=document.getElementById('kiss-army-orders');
         const kissArmyIntel=document.getElementById('kiss-army-intel');
         const kissArmyDiagnostics=document.getElementById('kiss-army-diagnostics');
@@ -13768,11 +13784,16 @@ const KTKCalmUIV25=(()=>{
             armyTacticalOverlay.classList.toggle('ktk-kiss-meadow',meadow);
             armyBattleHud.classList.toggle('ktk-kiss-meadow-hud',meadow);
             kissArmyTabs.hidden=!meadow;
+            document.getElementById('kiss-army-legend').hidden=!meadow;
+            setHudText(document.getElementById('kiss-army-hud-title'),meadow?'MEYDAN · BİRLİĞİN':'⚔️ G5.4 • MEYDAN / KALE • AYNI OYUN MOTORU');
+            kissArmyReturning=false;kissArmyReturnMessage.hidden=true;kissArmyBlockedKeys.clear();
             document.getElementById('kiss-meadow-map-hint').hidden=!meadow;
             const mount=meadow?kissArmyCommandView:armyBattleHud;
             if(kissArmyOrders.parentNode!==mount)mount.append(kissArmyOrders,kissArmyIntel);
+            const intelMount=meadow?kissArmyIntelView:armyBattleHud;
+            if(kissArmyIntel.parentNode!==intelMount)intelMount.append(kissArmyIntel);
             kissArmyOrders.open=meadow;
-            kissArmyIntel.open=false;
+            kissArmyIntel.open=meadow;
             kissMapAdvanced.open=!meadow;
             kissMapFormation.open=!meadow;
             setKissArmyView('map');
@@ -13781,10 +13802,13 @@ const KTKCalmUIV25=(()=>{
             kissArmyView=view;
             kissArmyCommandView.hidden=view!=='commands';
             kissArmyMapView.hidden=view!=='map';
-            document.getElementById('kiss-army-dialog-title').textContent=view==='commands'?'Birliğine emir ver':'Taktik harita · Senin birliğin';
+            kissArmyIntelView.hidden=view!=='intel';
+            document.getElementById('kiss-army-dialog-title').textContent=view==='commands'?'Birliğine emir ver':view==='intel'?'Birlik durumu':'Taktik harita · Senin birliğin';
+            document.getElementById('kiss-army-tab-intel').setAttribute('aria-pressed',String(view==='intel'));
             document.getElementById('kiss-army-tab-orders').setAttribute('aria-pressed',String(view==='commands'));
             document.getElementById('kiss-army-tab-map').setAttribute('aria-pressed',String(view==='map'));
             if(view==='commands'){kissArmyOrders.open=true;refreshMeadowArmyHud();}
+            else if(view==='intel'){kissArmyIntel.open=true;refreshMeadowArmyHud();}
             else if(armyTacticalOpen)drawArmyTacticalMap();
         }
         function openMeadowCommandMenu(){
@@ -13793,7 +13817,8 @@ const KTKCalmUIV25=(()=>{
         }
         document.getElementById('kiss-army-tab-orders').addEventListener('click',()=>setKissArmyView('commands'));
         document.getElementById('kiss-army-tab-map').addEventListener('click',()=>setKissArmyView('map'));
-        kissArmyIntel.addEventListener('toggle',()=>{if(kissArmyIntel.open&&armyTacticalOpen)refreshMeadowArmyHud();});
+        document.getElementById('kiss-army-tab-intel').addEventListener('click',()=>setKissArmyView('intel'));
+        kissArmyIntel.addEventListener('toggle',()=>{if(kissArmyIntel.open&&armyTacticalOpen&&kissArmyView==='intel')refreshMeadowArmyHud();});
         kissMapAdvanced.addEventListener('toggle',()=>{
             if(!nativeSiegeMode&&!kissMapAdvanced.open&&armyMapAction!=='destination'){
                 armyMapAction='destination';mapActionButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyMapAction==='destination'));
@@ -13853,7 +13878,7 @@ const KTKCalmUIV25=(()=>{
             return {x:size/2+x*scale,y:size/2+z*scale};
         }
         function drawArmyTacticalMap(){
-            if(!armyTacticalOpen||!meadowBattleState)return;
+            if(!armyTacticalOpen||!meadowBattleState||kissArmyView!=='map')return;
             const g=armyTacticalCanvas.getContext('2d');
             if(!g)return;
             const w=armyTacticalCanvas.width,h=armyTacticalCanvas.height;
@@ -13894,7 +13919,10 @@ const KTKCalmUIV25=(()=>{
             for(const q of meadowBattleState.squads){
                 if(q.alive<=0)continue;
                 const pos=armyMapCanvas(q.x,q.z);
-                g.beginPath();g.arc(pos.x,pos.y,q.playerControlled?8:5,0,Math.PI*2);
+                g.beginPath();
+                if(!nativeSiegeMode&&q.playerControlled){g.moveTo(pos.x,pos.y-9);g.lineTo(pos.x+9,pos.y);g.lineTo(pos.x,pos.y+9);g.lineTo(pos.x-9,pos.y);g.closePath();}
+                else if(!nativeSiegeMode&&q.team==='blue'){g.rect(pos.x-5,pos.y-5,10,10);}
+                else g.arc(pos.x,pos.y,q.playerControlled?8:5,0,Math.PI*2);
                 g.fillStyle=q.playerControlled?'#fbbf24':q.team==='blue'?'#60a5fa':'#fb7185';g.fill();
                 g.lineWidth=q.playerControlled?2:1;g.strokeStyle='#0f172a';g.stroke();
                 if(own&&own.targetSquadId===q.id&&q.team!==own.team){
@@ -13905,15 +13933,40 @@ const KTKCalmUIV25=(()=>{
                 g.lineTo(pos.x+Math.sin(face)*16,pos.y+Math.cos(face)*16);g.stroke();
             }
             const playerMarker=armyMapCanvas(player.pos.x,player.pos.z);
-            g.fillStyle='#ffffff';g.beginPath();g.arc(playerMarker.x,playerMarker.y,3,0,Math.PI*2);g.fill();
+            g.fillStyle='#ffffff';g.beginPath();
+            if(!nativeSiegeMode){const angle=-player.yaw-Math.PI/2;g.moveTo(playerMarker.x+Math.cos(angle)*7,playerMarker.y+Math.sin(angle)*7);g.lineTo(playerMarker.x+Math.cos(angle+2.4)*5,playerMarker.y+Math.sin(angle+2.4)*5);g.lineTo(playerMarker.x+Math.cos(angle-2.4)*5,playerMarker.y+Math.sin(angle-2.4)*5);g.closePath();g.strokeStyle='#111827';g.lineWidth=2;g.stroke();}
+            else g.arc(playerMarker.x,playerMarker.y,3,0,Math.PI*2);
+            g.fill();
             g.fillStyle='#f8fafc';g.font='12px sans-serif';
-            g.fillText('GÖRÜŞ ±'+armyMapZoom+' • Mavi / Kırmızı birlikler',10,17);
+            g.fillText('Görüş ±'+armyMapZoom+' m',10,17);
+        }
+        function finishArmyTacticalReturn(){
+            if(!armyTacticalOpen)return;
+            clearPlayerCombatInput();
+            kissArmyReturning=false;kissArmyReturnMessage.hidden=true;
+            armyTacticalOpen=false;armyTacticalOverlay.classList.add('hidden');
+        }
+        function failArmyTacticalReturn(){
+            if(!armyTacticalOpen||!kissArmyReturning)return;
+            kissArmyReturning=false;
+            setHudText(kissArmyReturnMessage,'Fare kontrolü alınamadı. Oyuna dön düğmesine tekrar tıkla.');
+            kissArmyReturnMessage.hidden=false;
         }
         function closeArmyTacticalMap(){
-            armyTacticalOpen=false;armyTacticalOverlay.classList.add('hidden');
-            if(meadowBattleMode&&arenaMatch.phase==='playing'&&canvas.requestPointerLock)
-                canvas.requestPointerLock();
+            if(!armyTacticalOpen||kissArmyReturning)return;
+            if(!meadowBattleMode||arenaMatch.phase!=='playing'){finishArmyTacticalReturn();return;}
+            clearPlayerCombatInput();
+            if(document.pointerLockElement===canvas){finishArmyTacticalReturn();return;}
+            kissArmyReturning=true;
+            setHudText(kissArmyReturnMessage,'Fare kontrolü geri alınıyor…');
+            kissArmyReturnMessage.hidden=false;
+            try{
+                if(!canvas.requestPointerLock){failArmyTacticalReturn();return;}
+                const result=canvas.requestPointerLock();
+                if(result&&typeof result.catch==='function')result.catch(failArmyTacticalReturn);
+            }catch(error){failArmyTacticalReturn();}
         }
+        document.addEventListener('pointerlockerror',failArmyTacticalReturn);
         function openArmyTacticalMap(view='map'){
             if(!meadowBattleMode||!meadowBattleState||arenaMatch.phase!=='playing')return;
             if(view!=='commands'||nativeSiegeMode)view='map';
@@ -13922,7 +13975,10 @@ const KTKCalmUIV25=(()=>{
                 mapActionButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyMapAction==='destination'));
             }
             armyTacticalOpen=true;armyTacticalOverlay.classList.remove('hidden');
+            kissArmyReturning=false;kissArmyReturnMessage.hidden=true;
+            for(const code in keys)if(keys[code])kissArmyBlockedKeys.add(code);
             clearPlayerCombatInput();
+            activeWeaponSwing=null;
             armyMapMessage.textContent='Hedef noktası, bakış yönü veya düşman bölüğü seç.';
             if(document.pointerLockElement===canvas&&document.exitPointerLock)
                 document.exitPointerLock();
@@ -14122,9 +14178,11 @@ const KTKCalmUIV25=(()=>{
             setHudText(armyBattleOwnLabel,meadowOnly?own.name:'SENİN BİRLİĞİN: '+own.name);
             if(meadowOnly){
                 const warning=own.alive===0?' · Birlik kalmadı':own.alive<=own.total/4?' · Ağır kayıp':'';
-                setHudText(armyBattleOwnStatus,own.alive+'/'+own.total+' asker · '+(orderNames[squad.order]||own.order)+' · '+(formationNames[squad.formation]||own.formation)+warning);
+                const fireNames={free:'Serbest atış',volley:'Toplu ateş',hold:'Ateşi kes'};
+                const fire=own.fireMode?' · '+(fireNames[squad.fireMode]||own.fireMode):'';
+                setHudText(armyBattleOwnStatus,own.alive+'/'+own.total+' asker · '+(orderNames[squad.order]||own.order)+' · '+(formationNames[squad.formation]||own.formation)+fire+warning);
             }
-            const showIntel=!meadowOnly||(armyTacticalOpen&&kissArmyView==='commands'&&kissArmyIntel.open);
+            const showIntel=!meadowOnly||(armyTacticalOpen&&kissArmyView==='intel');
             if(showIntel){
             const blueOp=score.teamPlans.blue.operation;
             const redOp=score.teamPlans.red.operation;
@@ -14188,6 +14246,7 @@ const KTKCalmUIV25=(()=>{
                     return (team==='blue'?'Mavi':'Kırmızı')+' '+status;
                 }).join(' / ');
             setHudText(meadowOnly?kissArmyDiagnostics:armyBattleOwnStatus,detailedStatus);
+            if(meadowOnly)kissArmyDiagnostics.hidden=!document.body.classList.contains('ktk-kiss-debug');
             }
             armyOrderButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyOrder===currentSquad().order));
             armyFormationButtons.forEach(b=>b.classList.toggle('selected',b.dataset.armyFormation===currentSquad().formation));
@@ -14214,7 +14273,8 @@ const KTKCalmUIV25=(()=>{
             for(const squad of score.squads){
                 const line=document.createElement('div');
                 line.style.color=squad.team==='blue'?'#93c5fd':'#fda4af';
-                line.textContent=(squad.playerControlled?'★ ':'')+squad.name+' — '+squad.alive+'/'+squad.total+
+                const raw=meadowBattleState.squads[squad.id];
+                line.textContent=meadowOnly&&!document.body.classList.contains('ktk-kiss-debug')?(squad.playerControlled?'★ ':'')+squad.name+' — '+squad.alive+'/'+squad.total+' asker · '+(orderNames[raw.order]||squad.order)+' · '+(formationNames[raw.formation]||squad.formation)+' · Moral %'+squad.morale:(squad.playerControlled?'★ ':'')+squad.name+' — '+squad.alive+'/'+squad.total+
                     ' • '+squad.order+' • '+squad.formation+
                     (squad.playerControlled?'':' • DİZİLİŞ: '+squad.combatPostureName)+
                     (squad.playerControlled?'':' • '+squad.tacticalReason+
@@ -14730,6 +14790,7 @@ const KTKCalmUIV25=(()=>{
         }
         document.addEventListener('pointerlockchange', () => {
             if (document.pointerLockElement === canvas) {
+                if(armyTacticalOpen&&kissArmyReturning)finishArmyTacticalReturn();
                 if (arenaMatch.phase === 'paused') {ArenaMatch.resume(arenaMatch);lastTime=performance.now();}
                 isGameActive = arenaMatch.phase === 'playing';
                 if (isGameActive) menuOverlay.classList.add('hidden');
@@ -14834,11 +14895,13 @@ const KTKCalmUIV25=(()=>{
         }
         window.addEventListener('keydown', (e) => {
             if(armyTacticalOpen){
+                if(!['Tab','Enter','Escape','KeyT','F10'].includes(e.code))kissArmyBlockedKeys.add(e.code);
                 if(e.code==='Escape'){e.preventDefault();closeArmyTacticalMap();}
-                else if(e.code==='KeyT'&&!e.repeat){e.preventDefault();if(kissArmyView==='commands')setKissArmyView('map');else closeArmyTacticalMap();}
-                else if(e.code==='F10'&&!e.repeat&&!nativeSiegeMode){e.preventDefault();if(kissArmyView==='map')setKissArmyView('commands');else closeArmyTacticalMap();}
+                else if(e.code==='KeyT'&&!e.repeat){e.preventDefault();if(kissArmyView!=='map')setKissArmyView('map');else closeArmyTacticalMap();}
+                else if(e.code==='F10'&&!e.repeat&&!nativeSiegeMode){e.preventDefault();if(kissArmyView!=='commands')setKissArmyView('commands');else closeArmyTacticalMap();}
                 return;
             }
+            if(kissArmyBlockedKeys.has(e.code)){if(e.repeat){e.preventDefault();return;}kissArmyBlockedKeys.delete(e.code);}
             if(meadowBattleMode&&isGameActive&&document.pointerLockElement===canvas&&arenaMatch.phase==='playing'&&!e.repeat){
                 if(e.code==='F10'){e.preventDefault();if(nativeSiegeMode)KTKNativeSiegeHud.flip();else openMeadowCommandMenu();return;}
                 if(nativeSiegeMode){
@@ -14891,6 +14954,7 @@ const KTKCalmUIV25=(()=>{
         });
 
         window.addEventListener('keyup', (e) => {
+            kissArmyBlockedKeys.delete(e.code);
             if (e.code === 'Tab') {
                 if (tabScoreboardHeld) e.preventDefault();
                 hideLiveScoreboard();
@@ -14900,6 +14964,7 @@ const KTKCalmUIV25=(()=>{
         });
         function suspendUnfocusedGame(){
             clearPlayerCombatInput();
+            kissArmyBlockedKeys.clear();kissArmyReturning=false;kissArmyReturnMessage.hidden=true;
             if (arenaMatch.phase !== 'playing') return;
             armyTacticalOpen=false;
             armyTacticalOverlay.classList.add('hidden');

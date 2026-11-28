@@ -121,6 +121,36 @@ jobs:
                       });
                     }
                     if(map==='meadow'){
+                      check('KISS-C command/map/intel and pointer-lock return',()=>{
+                        const request=canvas.requestPointerLock;
+                        try{
+                          key('keydown','F10');
+                          must(armyTacticalOpen&&kissArmyView==='commands','command menu not open');
+                          must(kissArmyOrders.parentNode===kissArmyCommandView,'command mount');
+                          document.getElementById('kiss-army-tab-intel').click();
+                          must(kissArmyView==='intel'&&armyBattleHudRows.children.length===8,'intel rows');
+                          key('keydown','KeyT');
+                          must(kissArmyView==='map'&&!kissArmyMapView.hidden,'map transition');
+                          drawArmyTacticalMap();
+                          key('keydown','KeyW');
+                          must(!keys.KeyW,'movement leaked');
+                          canvas.requestPointerLock=()=>{document.dispatchEvent(new Event('pointerlockerror'));};
+                          closeArmyTacticalMap();
+                          must(armyTacticalOpen&&!kissArmyReturning&&!kissArmyReturnMessage.hidden,'failed return must keep overlay');
+                          canvas.requestPointerLock=()=>{simulatedLock=canvas;document.dispatchEvent(new Event('pointerlockchange'));};
+                          closeArmyTacticalMap();
+                          must(!armyTacticalOpen&&!kissArmyReturning,'successful return must close');
+                          window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',repeat:true,bubbles:true,cancelable:true}));
+                          must(!keys.KeyW,'held key leaked on return');
+                          key('keyup','KeyW');
+                          key('keydown','KeyW');
+                          must(keys.KeyW,'fresh movement lost');
+                          key('keyup','KeyW');
+                        }finally{
+                          canvas.requestPointerLock=request;
+                          armyTacticalOpen=false;kissArmyReturning=false;armyTacticalOverlay.classList.add('hidden');simulatedLock=canvas;
+                        }
+                      });
                       check('BUG23 airborne meadow boundary',()=>{
                         const limit=meadowSpec.half-.75-player.radius;
                         player.pos.set(limit+2,20,0);player.vel.set(12,0,3);

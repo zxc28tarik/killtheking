@@ -68,3 +68,7 @@ B01 radar Arena'da etiketsiz ve küçük; oyuncu yön oku, takım arkadaşı kar
 
 ## KISS-C01–C05 Meydan
 F10 komuta ekranı mevcut butonları aynı olay dinleyicileriyle taşıyor; T harita ve iki sekme, Esc dönüş. Eski hızlı tuşlar korunur. Ordu özeti canlı asker/emir/diziliş ve ağır kayıp uyarısı; eski detaylar açılır bölümde. Yakın dövüş sınıflarında ateş grubu gizli; haritada hedef ve zoom birincil, rota/yön/düşman ve diziliş ayarları açılır. Kuşatma için eski F10 ve tüm harita araçları korunur. Statik doğrulama; gerçek Chromium ve FPS kabulü bekliyor.
+
+
+## KISS-C06–C10 Meydan
+C06 kendi birlik elmas, dost kare, düşman daire, oyuncu yön oku, hedef halkası ve açıklama. C07 ayrı Birlikler sekmesi; teknik planlar isteğe bağlı teknik göstergelerde. TAB skor tablosu korunur. C08 daha küçük komuta şeridi ve dar ekran CSS; gerçek örtüşme testi bekliyor. C09 kısa Türkçe emir/diziliş/ateş etiketleri. C10 fare kilidi alınmadan overlay kapanmaz, hata tekrar denenebilir; basılı hareket tuşu ve devam eden yakın dövüş salınımı temizlenir. Fare kilidi başarı/başarısızlık ve sekmeler için Chromium senaryosu eklendi; bu tur gerçek tarayıcı/FPS sonucu doğrulanmadı. Kuşatma için ortak dönüş güvenliği dışında mevcut emir ve HUD davranışı korunur.
