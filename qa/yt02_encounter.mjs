@@ -41,7 +41,11 @@ try{
   assert.equal(state.phase,'playing');
   if(step===0&&map==='siege')for(const key of ['F6','F7','F8'])await p.keyboard.press(key);
   if(step===0&&map==='meadow')await p.keyboard.press('k');
-  if(step%12===0)await p.keyboard.press('c');
+  if(step%12===0){
+   const before=await p.evaluate(()=>player.isThirdPerson);
+   await p.keyboard.press('p');
+   await p.waitForFunction(old=>player.isThirdPerson!==old,before,{timeout:15000});
+  }
   const key=state.distance!==null&&state.distance>(cls===0?4:cls===1?6:18)?'w':step%2?'a':'d';
   await p.keyboard.down(key);
   try{
@@ -56,7 +60,8 @@ try{
  report.performance=await p.evaluate(()=>window.krunkerPerformanceReport());
  report.telemetry=await p.evaluate(()=>window.krunkerArenaStatus().telemetry);
  report.summary={samples:report.samples.length,actions:report.actions,last:report.samples.at(-1),cameras:[...new Set(report.samples.map(s=>s.camera))],observedBowStamps:[...new Set(report.samples.map(s=>s.bow).filter(x=>x!==null))],observedMusketStamps:[...new Set(report.samples.map(s=>s.musket).filter(x=>x!==null))]};
- assert.ok(report.actions>0&&report.samples.length>0,'no actual battle input');assert.deepEqual(report.errors,[]);
+ assert.ok(report.actions>0&&report.samples.length>0,'no actual battle input');
+ assert.ok(report.summary.cameras.includes('FPS')&&report.summary.cameras.includes('TPS'),'both camera perspectives must be sampled');assert.deepEqual(report.errors,[]);
 }catch(e){report.failure=e.stack||String(e);}
 finally{if(held)await p.mouse.up().catch(()=>{});writeFileSync('yt02-encounter.json',JSON.stringify(report,null,2));console.log('YT02_ENCOUNTER',JSON.stringify({map,cls,summary:report.summary,performance:report.performance,failure:report.failure,errors:report.errors}));await browser.close();}
 assert.ok(!report.failure,report.failure);
