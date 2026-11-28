@@ -80,3 +80,7 @@ D01 ve D02 mevcut F10 ortak komuta ekranı, ordu ve araç emirleri aynı ekranda
 
 ## KISS-D06–D10 Kuşatma
 D06 üç gerçek araç için ikon, HP barı, mürettebat ve görev durumları; kritik hasar işareti. D07 görev ve saldırı birliği ayrı kompakt şeritler. D08 mevcut engeller, gerçek kapı/araç konumları ve mevcut x±28,z>4 hâkimiyet kuralından harita işaretleri, kuşatmaya özel zoom; ortak birlik simgeleri. D09 gerçek oyuncu mavi saldırı tarafı, savunmacı modu eklenmedi. D10 gerçek captureHeld üzerinden ilerleme barı, kapı/kule/araç yıkımı, hâkimiyet ve zafer geçici bildirimleri. Savaş kuralları değişmedi. Statik kontrol ve Chromium kabul senaryosu eklendi; gerçek tarayıcı/FPS kabul sonucu henüz doğrulanmadı.
+
+
+## UI35 — Harita/sınıf ekranı ayrımı
+Kullanıcı ekran görüntüsündeki arka planda dört sınıf görseli ve metinleri görünüyordu. Kök neden UI32 denetleyicisinin sınıf resmini ikinci bir img olarak klonlaması ve harita ekranında %45 opaklıkla göstermesiydi. Klon oluşturma ve iki CSS kuralı kaldırıldı; harita ve pause arka planı tek CSS gradyanı, sınıf görseli yalnız kendi galerisi. Üç harita amblemi, sınıf görseli ve olay dinleyicileri korundu. Statik regresyon testi eklendi; gerçek ekran görüntüsü doğrulaması bekliyor.

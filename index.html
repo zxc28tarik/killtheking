@@ -17753,8 +17753,10 @@ body #menu-overlay#menu-overlay#menu-overlay:not(.hidden)[data-ui32-ready]{visib
 body #menu-overlay#menu-overlay#menu-overlay::before,body #menu-overlay#menu-overlay#menu-overlay::after{display:none!important;content:none!important}
 body #menu-overlay#menu-overlay#menu-overlay>#focus-menu{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;max-width:none!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
 
-body #menu-overlay #focus-menu .ui32-backdrop{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;filter:none;opacity:.45}
-body #menu-overlay #focus-menu[data-stage=class] .ui32-backdrop{opacity:0}
+/* UI35: the map screen never reuses the class-selection artwork. */
+body #menu-overlay#menu-overlay#menu-overlay>#focus-menu[data-stage=map],
+body #menu-overlay#menu-overlay#menu-overlay>#focus-menu[data-stage=pause]{background:radial-gradient(ellipse at 50% 42%,#35433f 0%,#222e2e 42%,#10191d 100%)!important}
+body #menu-overlay#menu-overlay#menu-overlay>#focus-menu[data-stage=class]{background:#172125!important}
 body:has(#menu-overlay[data-ui32-ready=true]:not(.hidden)) canvas{visibility:hidden!important}
 body #menu-overlay #focus-menu #fm-mode-opt[hidden]{display:none!important}
 body #menu-overlay #focus-menu .ui32-header{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(18px,4vw,64px);background:linear-gradient(#10191ce8,#10191c00);color:#fff0d5;font:700 clamp(18px,2.2vw,32px) Georgia,serif;letter-spacing:.04em}
@@ -17791,7 +17793,6 @@ body #menu-overlay #focus-menu button:focus-visible{outline:2px solid #ffe0a0!im
 function install(){
 const overlay=document.getElementById('menu-overlay'),panel=document.getElementById('focus-menu'),art=panel?.querySelector('.approved-gallery-picture');
 if(!overlay||!panel||!art){if(overlay){const message=document.createElement('div');message.setAttribute('role','alert');message.style.cssText='position:relative;margin:auto;padding:24px;color:white;background:#172125;font:16px system-ui';message.textContent='Oyun menüsü başlatılamadı (UI32). Dosyayı yeniden açın.';overlay.append(message);overlay.dataset.ui32Ready='error';console.error('UI32 initialization failed: original controls preserved');}return;}
-const bg=document.createElement('img');bg.className='ui32-backdrop';bg.src=art.src;bg.alt='';bg.setAttribute('aria-hidden','true');panel.prepend(bg);
 const header=document.createElement('header');header.className='ui32-header';header.innerHTML='<span>KILL THE KING</span><span class="ui32-stage-label" id="ui32-stage-label">Harita seçimi</span>';panel.insertBefore(header,panel.querySelector('.fm-main'));
 const back=document.createElement('button');back.type='button';back.id='ui32-back';back.className='ui32-back';back.textContent='‹ Haritalar';panel.querySelector('.fm-more-links').prepend(back);
 panel.querySelector('#kiss-return-menu').addEventListener('click',()=>{if(arenaMatch.phase==='menu')stage('map');});
