@@ -8,37 +8,42 @@ html,body{background:#15191c;margin:0;width:100%;height:100%;overflow:hidden}
 #menu-overlay:not([data-menu-ready]),#menu-overlay.hidden{display:none!important}
 #ktk-start-loading{position:fixed;inset:0;z-index:999998;display:grid;place-items:center;background:#15191c;color:#e9e8e1;font:16px system-ui}
 body:has(#menu-overlay[data-menu-ready]) #ktk-start-loading{display:none}
-#menu-overlay{position:fixed;inset:0;z-index:1000;overflow:auto;background:#15191c;color:#e9e8e1;font:15px/1.5 system-ui,sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:clamp(20px,5vh,56px) 18px;box-sizing:border-box}
-#ktk-start-panel{width:min(640px,100%);margin:auto 0;display:grid;gap:18px}
-#ktk-start-panel h1{font-size:clamp(30px,6vw,48px);font-weight:750;letter-spacing:-.04em;line-height:1.1}
-#ktk-start-panel h2,#ktk-start-panel legend{font-size:13px;font-weight:650;color:#adb4b8;margin-bottom:7px}
+#menu-overlay{position:fixed;inset:0;z-index:1000;overflow:auto;background:#15191c;color:#e9e8e1;font:15px/1.5 system-ui,sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:clamp(18px,4vh,48px) 18px;box-sizing:border-box}
+#ktk-start-panel{--menu-gold:#e2c58d;--menu-muted:#a4aaa7;--menu-rule:#353a3a;width:min(800px,100%);margin:auto 0;display:grid;gap:clamp(12px,2vh,24px)}
+#ktk-start-panel h1{font:700 clamp(30px,5vw,57px)/1.06 Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.075em;color:#ece4d2;text-align:center;margin:0}
+#ktk-start-panel h2,#ktk-start-panel legend{font-size:11px;line-height:1.3;font-weight:650;letter-spacing:.18em;text-transform:uppercase;color:#b4b9b5;margin:0 auto 8px;text-align:center}
 #ktk-start-panel fieldset{border:0;padding:0;margin:0;min-width:0}
-#ktk-start-panel .start-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+#ktk-start-panel .start-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 #ktk-start-panel button,#ktk-start-panel select{background:#22282c;color:#e9e8e1;border:1px solid #485158;border-radius:5px;padding:9px 12px;min-height:40px;font:inherit;cursor:pointer;box-shadow:none;text-shadow:none}
 #ktk-start-panel button[aria-pressed=true],#ktk-start-panel button.bg-amber-500{border-color:#d2ba83;background:#353025;color:#f5dfaf}
 #ktk-start-panel button:disabled{opacity:.45;cursor:not-allowed}
 #ktk-start-panel :is(button,summary,input,select):focus-visible{outline:2px solid #e4c98e;outline-offset:3px}
-#ktk-start-panel details{border-top:1px solid #384047;padding-top:10px}
-#ktk-start-panel summary{cursor:pointer;color:#c2c8ca;font-weight:600}
-#ktk-start-panel .start-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-#ktk-start-panel label{display:block;font-size:13px;color:#c2c8ca}
-#ktk-start-panel input[type=range]{width:100%;accent-color:#d2ba83}
-#ktk-start-panel #play-btn{background:#d2ba83;color:#1c211e;font-size:16px;font-weight:750;width:100%;border:0}
-#ktk-start-panel [hidden]{display:none!important}
-#ktk-start-panel .start-note{font-size:12px;color:#adb4b8}
-body:has(#menu-overlay[data-menu-ready]:not(.hidden)) :is(#game-canvas,#speed-lines-canvas,#hud,#meadow-army-hud,#native-siege-panel,#world-labels-container,#damage-numbers-container){visibility:hidden!important}
-@media(max-width:460px){#ktk-start-panel .start-settings{grid-template-columns:1fr}#ktk-start-panel .start-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-#ktk-start-selection{display:grid;gap:19px}
+#ktk-start-selection{display:grid;gap:clamp(12px,2.7vh,28px)}
+#ktk-start-selection>fieldset+fieldset{border-top:1px solid var(--menu-rule);padding-top:12px}
 #ktk-start-panel #arena-map-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #ktk-start-panel #ktk-start-classes{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;border:0;border-radius:0;background:none;padding:7px 2px 9px;min-width:0;color:#a9b0b1;font-size:13px;line-height:1.25;position:relative}
+#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;border:0;border-radius:0;background:none;padding:5px 2px 13px;min-width:0;color:var(--menu-muted);font-size:14px;font-weight:550;line-height:1.25;position:relative;text-align:center}
 #ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button:hover{color:#e9e8e1}
-#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button[aria-pressed=true]{color:#e3c98f;background:none;border:0}
-#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button[aria-pressed=true]::after{content:"";width:20px;height:2px;position:absolute;bottom:0;background:currentColor}
-#ktk-start-panel .start-emblem{width:52px;height:52px;display:block;flex:none}
-#ktk-start-panel #arena-map-controls .start-emblem{width:66px;height:66px}
-@media(max-width:460px){#ktk-start-panel #arena-map-controls .start-emblem{width:52px;height:52px}#ktk-start-panel .start-emblem{width:42px;height:42px}#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button{font-size:12px}}
+#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button[aria-pressed=true]{color:var(--menu-gold);background:none;border:0;font-weight:700}
+#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button[aria-pressed=true]::after{content:"";width:6px;height:6px;position:absolute;bottom:0;background:currentColor;transform:rotate(45deg)}
+#ktk-start-panel .start-emblem{width:clamp(47px,7vh,69px);height:auto;aspect-ratio:1;display:block;flex:none}
+#ktk-start-panel #arena-map-controls .start-emblem{width:clamp(68px,12vh,108px)}
+#ktk-start-panel #arena-map-controls button{font-size:clamp(13px,1.8vw,18px);font-family:Georgia,'Times New Roman',serif}
+#ktk-start-panel #match-mode-controls .start-options{display:flex;justify-content:center;gap:24px}
+#ktk-start-panel #match-mode-controls button{border:0;border-radius:0;background:none;color:var(--menu-muted);padding:3px 8px;min-height:32px;font-size:13px}
+#ktk-start-panel #match-mode-controls button[aria-pressed=true]{color:var(--menu-gold);text-decoration:underline;text-underline-offset:6px}
+#ktk-start-panel #play-btn{justify-self:center;width:min(290px,100%);background:var(--menu-gold);color:#20211e;border:0;border-radius:2px;font-size:15px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;padding:13px}
+#ktk-start-panel #play-btn:hover{background:#f1d9a5}
+#ktk-start-panel #kiss-return-menu{justify-self:center;background:none;border:0;color:var(--menu-muted)}
+#ktk-start-panel details{border-top:1px solid var(--menu-rule);padding-top:9px}
+#ktk-start-panel summary{cursor:pointer;color:#b4b9b5;font-weight:550;font-size:13px;text-align:center}
+#ktk-start-panel .start-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;text-align:left}
+#ktk-start-panel label{display:block;font-size:13px;color:#c2c8ca}
+#ktk-start-panel input[type=range]{width:100%;accent-color:#d2ba83}
+#ktk-start-panel [hidden]{display:none!important}
+#ktk-start-panel .start-note{font-size:12px;color:#adb4b8;margin:6px 0}
+body:has(#menu-overlay[data-menu-ready]:not(.hidden)) :is(#game-canvas,#speed-lines-canvas,#hud,#meadow-army-hud,#native-siege-panel,#world-labels-container,#damage-numbers-container){visibility:hidden!important}
+@media(max-width:460px){#ktk-start-panel .start-settings{grid-template-columns:1fr}#ktk-start-panel .start-options{grid-template-columns:repeat(2,minmax(0,1fr))}#ktk-start-panel #arena-map-controls .start-emblem{width:66px}#ktk-start-panel .start-emblem{width:46px}#ktk-start-panel :is(#arena-map-controls,#ktk-start-classes)>button{font-size:12px;gap:5px}#ktk-start-panel h1{letter-spacing:.035em}}
 </style>
     
     <script>
@@ -641,15 +646,15 @@ window.addEventListener('error', function(event) {
 <h1 id="ktk-start-title">Kill the King</h1>
 <div id="ktk-start-selection">
 <fieldset><legend>Harita</legend><div id="arena-map-controls" class="start-options">
-<button type="button" data-arena-map="castle" aria-pressed="true"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 25l17 17m-2-19 17 17M10 25l-3-9 9 3 26 26M39 12l-27 27M39 12l3-5 5 5-5 3M8 34l10 10m16-6 10-10"/></svg><span>Arena</span></button>
-<button type="button" id="meadow-army-demo-btn" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 43V9m0 3h19l-4 7 4 7H12M35 43V14m0 2h11l-3 5 3 5H35M6 43h42"/></svg><span>Meydan Savaşı</span></button>
-<button type="button" id="native-siege-start" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 43V17h9v7h7V11h10v13h7v-7h9v26H6Zm16 0V32h10v11M6 28h16m10 0h16"/></svg><span>Kale Kuşatması</span></button>
+<button type="button" data-arena-map="castle" aria-pressed="true"><svg class="start-emblem" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="rotate(43 40 40)"><path fill="currentColor" stroke="none" d="M40 5 46 18 43 47 37 47 34 18Z"/><path d="M40 18v23" stroke="#15191c" stroke-width="1.5" opacity=".65"/><path fill="currentColor" stroke="none" d="M27 46h26v5H43v14h-6V51H27z"/><circle cx="40" cy="67" r="4" fill="currentColor" stroke="none"/></g><g transform="rotate(-43 40 40)"><path fill="currentColor" stroke="none" d="M40 5 46 18 43 47 37 47 34 18Z"/><path d="M40 18v23" stroke="#15191c" stroke-width="1.5" opacity=".65"/><path fill="currentColor" stroke="none" d="M27 46h26v5H43v14h-6V51H27z"/><circle cx="40" cy="67" r="4" fill="currentColor" stroke="none"/></g></svg><span>Arena</span></button>
+<button type="button" id="meadow-army-demo-btn" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><path d="M18 16h3v47h-3zM21 18h23l-7 10 7 10H21z"/><path d="M49 9h3v54h-3zM52 12h23l-7 10 7 10H52z"/><path d="M9 67q12-11 27-5 14-10 35 5v4H9z"/></g><path d="M27 23h7m25-6h7" stroke="#15191c" stroke-width="1.8"/></svg><span>Meydan Savaşı</span></button>
+<button type="button" id="native-siege-start" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M8 23h7v8h7v-8h8v17h20V23h8v8h7v-8h7v44H8zm22 44V52a10 10 0 0 1 20 0v15zm-14-20h4v8h-4zm44 0h4v8h-4z"/><path fill="currentColor" stroke="none" d="M31 13h6v7h6v-7h6v23H31zM38 6h3v8h-3zm3 1h13l-4 4 4 4H41z"/><path d="M9 72h62" stroke-width="2.5"/></svg><span>Kale Kuşatması</span></button>
 </div><output id="arena-map-hint" hidden></output></fieldset>
 <fieldset><legend>Sınıf</legend><div id="ktk-start-classes" class="start-options">
-<button type="button" data-start-class="0" aria-pressed="true"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M27 7 43 13v13c0 10-7 17-16 22-9-5-16-12-16-22V13l16-6Zm0 9v22M18 25h18"/></svg><span>Şövalye</span></button>
-<button type="button" data-start-class="1" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 44 40 16m-5-5 12-5-5 12-7-7ZM9 39l6 6"/></svg><span>Mızrakçı</span></button>
-<button type="button" data-start-class="2" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 8c26 3 26 35 0 38L16 8Zm-7 19h35m-7-6 7 6-7 6"/></svg><span>Okçu</span></button>
-<button type="button" data-start-class="3" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 34l9-7 23-8 9-3 2 4-27 12-7 10-5-2 4-8-6 5-2-3Zm17-2 2 5 5-2-2-6"/></svg><span>Tüfekçi</span></button>
+<button type="button" data-start-class="0" aria-pressed="true"><svg class="start-emblem" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M40 8 63 17v22c0 15-10 25-23 33-13-8-23-18-23-33V17zm0 7-17 7v17c0 12 7 20 17 26 10-6 17-14 17-26V22z"/><path fill="currentColor" stroke="none" d="M37 25h6v10h12v6H43v15h-6V41H25v-6h12z"/></svg><span>Şövalye</span></button>
+<button type="button" data-start-class="1" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="rotate(36 40 40)"><path fill="currentColor" stroke="none" d="M40 5 48 20 43 29 41.6 67h-3.2L37 29l-5-9z"/><path d="M40 10v14" stroke="#15191c" stroke-width="1.6"/><path d="M35 29h10" stroke-width="3"/></g><g transform="rotate(-36 40 40)" opacity=".78"><path fill="currentColor" stroke="none" d="M40 5 48 20 43 29 41.6 67h-3.2L37 29l-5-9z"/><path d="M40 10v14" stroke="#15191c" stroke-width="1.6"/></g></svg><span>Mızrakçı</span></button>
+<button type="button" data-start-class="2" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 9Q65 15 65 40T20 71" stroke-width="5"/><path d="M20 9 34 40 20 71" stroke-width="1.8"/><path fill="currentColor" stroke="none" d="M10 38h48v-5l13 7-13 7v-5H10l-5 4v-12z"/><path d="M62 32v16" stroke-width="2.2"/></svg><span>Okçu</span></button>
+<button type="button" data-start-class="3" aria-pressed="false"><svg class="start-emblem" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="rotate(-22 40 40)"><path fill="currentColor" stroke="none" d="M8 34h49v-3h15v4h-4v6H42l-8 6H21l-5 13H7l3-21H8z"/><path d="M43 41v7h-9l-3-4M34 34l-2-6 5-3" stroke-width="2.5"/><path d="M18 38h18m9-1h19" stroke="#15191c" stroke-width="1.4"/></g></svg><span>Tüfekçi</span></button>
 </div><div id="meadow-army-controls" hidden><output id="meadow-army-selected-class"></output></div></fieldset>
 <fieldset id="match-mode-controls"><legend>Arena modu</legend><div class="start-options">
 <button type="button" data-arena-mode="ffa" aria-pressed="true">Herkes tek</button>
