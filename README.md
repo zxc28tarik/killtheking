@@ -4,9 +4,9 @@
 
 ## 24 November 2026 — Current game / mainline policy
 
-**Current playable:** the root [index.html](index.html) on `main` (UI32 native three-map FPS). The only current downloadable artifact is **KillTheKing-CURRENT-PLAYABLE** from a successful **Browser game checks** run on `main`. It is byte-identical to the root and the current standalone candidate. Do not use the older canonical-builder artifacts, isolated launchers or historic feature-branch HTMLs as the current game.
+**Current playable:** the root [index.html](index.html) on `main` (text-only native three-map FPS). The only current downloadable artifact is **KillTheKing-CURRENT-PLAYABLE** from a successful **Browser game checks** run on `main`. It is byte-identical to the root and the current standalone candidate. Do not use the older canonical-builder artifacts, isolated launchers or historic feature-branch HTMLs as the current game.
 
-All new feature branches start from the latest `main`; target `main` directly, test the actual current HTML, and merge after checks pass. Never overwrite the new menu with an old standalone file. See [branch audit and integration rules](docs/MAINLINE_BRANCH_AUDIT_TR.md).
+All new feature branches start from the latest `main`; target `main` directly, test the actual current HTML, and merge after checks pass. Never overwrite the text-only menu with an old standalone file. The current start menu contains three map buttons, four text class buttons, native settings and start/resume; no art or legacy menu layers. See [branch audit and integration rules](docs/MAINLINE_BRANCH_AUDIT_TR.md).
 
 ## Historical baseline — 22 November 2026 — Canonical ONE original FPS with THREE battle maps (development baseline)
 

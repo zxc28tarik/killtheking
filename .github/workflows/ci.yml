@@ -38,7 +38,7 @@ jobs:
             const s=readFileSync("dist/KillTheKing_Oyna.html","utf8");
             if(!s.includes("id=\"native-siege-start\"")||
                !s.includes("ktkNativeSiegeMapStatus")||
-               !s.includes("id=\"ktk-ui32-controller\"")||
+               !s.includes("id=\"ktk-start-menu-controller\"")||
                s.includes("ktk-source-siege")||
                s.includes("data-ktk-launch="))
               throw Error("Old isolated S3D1 game accidentally exported");

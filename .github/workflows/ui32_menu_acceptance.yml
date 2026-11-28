@@ -1,7 +1,7 @@
-name: UI32 full-screen menu acceptance
+name: Text-only start menu and native gameplay acceptance
 on:
   push:
-    branches: [main, 'codex/fit*', codex/ui32-native-fullscreen-menu-flow]
+    branches: [main, 'codex/fit*', 'codex/start-menu-*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -34,10 +34,10 @@ jobs:
               await cold.goto(pathToFileURL(resolve('index.html')).href);
               assert.equal(await cold.locator('#menu-overlay').isVisible(),false,'pre-JS legacy overlay must not paint');
               assert.equal(await cold.locator('#ktk-original-menu').count(),0,'legacy source menu must not exist');
-              assert.equal(await cold.locator('#menu-overlay').locator('*').count(),0,'no old menu children before JS');
-              assert.equal(await cold.locator('#ktk-engine-menu-bindings').isVisible(),false,'engine compatibility controls are not a menu');
-              assert.equal(await cold.locator('#ktk-ui32-loading').isVisible(),true,'static boot screen must cover startup');
-              const bootBox=await cold.locator('#ktk-ui32-loading').boundingBox();
+              assert.equal(await cold.locator('#ktk-start-panel').count(),1,'one new static menu');
+              assert.equal(await cold.locator('#ktk-engine-menu-bindings').count(),0,'no duplicate engine menu');
+              assert.equal(await cold.locator('#ktk-start-loading').isVisible(),true,'static boot screen must cover startup');
+              const bootBox=await cold.locator('#ktk-start-loading').boundingBox();
               assert.equal(bootBox.width,1366);assert.equal(bootBox.height,768);
               await cold.screenshot({path:'ui32-cold-boot.png',timeout:90000});
               console.log('PASS UI33 no legacy menu before JavaScript');
@@ -46,28 +46,28 @@ jobs:
               const p=await b.newPage({viewport}); const errors=[]; p.on('pageerror',e=>errors.push(e.message));
               await p.goto(pathToFileURL(resolve('index.html')).href);
               try {
-                await p.waitForFunction(()=>window.ktkUI32Status?.().ready==='true',null,{timeout:30000});
+                await p.waitForFunction(()=>window.ktkStartMenuStatus?.().ready===true,null,{timeout:30000});
               } catch(error) {
-                console.error('REC03_BOOT_DIAGNOSTICS',JSON.stringify({errors,state:await p.evaluate(()=>({ready:document.readyState,three:typeof THREE,ui:typeof window.ktkUI32Status,overlay:document.getElementById('menu-overlay')?.dataset.ui32Ready??null,scripts:document.scripts.length}))}));
+                console.error('REC03_BOOT_DIAGNOSTICS',JSON.stringify({errors,state:await p.evaluate(()=>({ready:document.readyState,three:typeof THREE,ui:typeof window.ktkStartMenuStatus,overlay:document.getElementById('menu-overlay')?.dataset.menuReady??null,scripts:document.scripts.length}))}));
                 await p.screenshot({path:'ui32-boot-failure-'+viewport.width+'.png',timeout:90000}).catch(()=>{});
                 throw error;
               }
-              const status=await p.evaluate(()=>window.ktkUI32Status());
-              assert.equal(await p.locator('#ktk-ui32-loading').count(),0,'boot cover must retire when new menu is ready');
-              assert.equal(await p.locator('[data-focus-class]').count(),0,'obsolete duplicate class controls');
-              assert.equal(status.legacyRemoved,true);assert.equal(status.engineBindingsHidden,true);assert.equal(status.stage,'main');assert.equal(status.mapEmblems,3);assert.equal(status.classes,4);
-              assert.equal(await p.locator('.approved-class-gallery').isVisible(),true,'class artwork visible at startup');
-              assert.equal(await p.locator('[data-focus-map]:visible').count(),3,'maps visible at startup');
+              const status=await p.evaluate(()=>window.ktkStartMenuStatus());
+              assert.equal(await p.locator('#ktk-start-loading').count(),0,'boot cover must retire when new menu is ready');
+              assert.equal(await p.locator('#menu-overlay img,#menu-overlay svg,#focus-menu,.approved-class-gallery').count(),0,'no old art or menu');
+              assert.equal(status.phase,'menu');assert.equal(await p.locator('[data-start-class]').count(),4);
+              assert.equal(await p.locator('#ktk-start-classes').isVisible(),true);
+              assert.equal(await p.locator('#arena-map-controls button:visible').count(),3);
               assert.equal(await p.locator('#play-btn').isVisible(),true,'start button visible at startup');
-              const classBox=await p.locator('.approved-class-gallery').boundingBox(),mapBox=await p.locator('.fm-main').boundingBox();
-              assert.ok(classBox.y+classBox.height<=mapBox.y+2,'class and map areas overlap');
+              const classBox=await p.locator('#ktk-start-classes').boundingBox(),mapBox=await p.locator('#arena-map-controls').boundingBox();
+              assert.ok(mapBox.y+mapBox.height<=classBox.y+2,'class and map areas overlap');
               const box=await p.locator('#menu-overlay').boundingBox();assert.ok(Math.abs(box.width-viewport.width)<2);
-              await p.screenshot({path:'ui32-map-'+viewport.width+'.png',timeout:90000});
+              const mapSelector={arena:'[data-arena-map="castle"]',meadow:'#meadow-army-demo-btn',siege:'#native-siege-start'}; await p.screenshot({path:'ui32-map-'+viewport.width+'.png',timeout:90000});
               for(const map of ['arena','meadow','siege','meadow','arena']){
-                await p.locator('[data-focus-map="'+map+'"]').click();
-                assert.equal(await p.evaluate(()=>window.ktkUI32Status().stage),'main');
-                const selected=await p.evaluate(()=>window.ktkUI32Status());
-                assert.equal(selected.selectedMap,map);assert.equal(selected.engineSiege,map==='siege');assert.equal(selected.engineArmy,map!=='arena');assert.equal(selected.engineMap,map==='meadow'?'meadow':'castle');
+                await p.locator(mapSelector[map]).click(); await p.locator(mapSelector[map]).click();
+                assert.equal(await p.evaluate(()=>arenaMatch.phase),'menu');
+                const selected=await p.evaluate(()=>({map:window.ktkStartMenuStatus().map,engineSiege:nativeSiegeMode,engineArmy:meadowBattleMode,engineMap:arenaMap}));
+                assert.equal(selected.map,map);assert.equal(selected.engineSiege,map==='siege');assert.equal(selected.engineArmy,map!=='arena');assert.equal(selected.engineMap,map==='meadow'?'meadow':'castle');
                 console.log('PASS actual map state',viewport.width,map);
                 // REC02: actual atmosphere transitions preserve exact gradient and release old maps.
                 const skyCheck=await p.evaluate(()=>{
@@ -107,8 +107,8 @@ jobs:
                 if(map==='siege')
                   assert.ok(Object.values(siegeInterior.corridors).every(Boolean),'AK31 breached a real assault lane');
                 for(const id of [0,1,2,3]){
-                  await p.locator('[data-approved-class="'+id+'"]:visible').click();
-                  assert.equal(await p.evaluate(()=>window.ktkApprovedArtworkStatus().currentClass),String(id));
+                  await p.locator('[data-start-class="'+id+'"]').click();
+                  assert.equal(await p.evaluate(()=>window.ktkStartMenuStatus().classIndex),id);
                 }
                 await p.screenshot({path:'ui32-class-'+viewport.width+'-'+map+'.png',timeout:90000});
                 assert.equal(await p.locator('#ui32-back').count(),0,'no separate class selection page');
@@ -119,11 +119,11 @@ jobs:
               for(const id of [0,1,2,3]){
                 await p.evaluate(id=>window.selectClass(id),id);
                 const state=await p.evaluate(()=>{
-                  const buttons=[...document.querySelectorAll('#focus-menu [data-approved-class]')];
-                  return {total:buttons.length,selected:buttons.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>Number(b.dataset.approvedClass))};
+                  const buttons=[...document.querySelectorAll('#ktk-start-panel [data-start-class]')];
+                  return {total:buttons.length,selected:buttons.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>Number(b.dataset.startClass))};
                 });
-                assert.equal(state.total,8,'four desktop and four mobile class buttons');
-                assert.deepEqual(state.selected,[id,id],'both layouts reflect exactly the same selected class');
+                assert.equal(state.total,4,'one class control each');
+                assert.deepEqual(state.selected,[id]);
               }
               console.log('PASS direct engine class sync without old cards',viewport.width);
               // FIT03a: stable HUD values must not cause DOM mutations or replace the weapon SVG.
@@ -278,39 +278,39 @@ jobs:
               assert.deepEqual(mapPerfCheck,{compared:2401,mismatches:0,independent:true,reused:true,refreshed:true,idleClears:0,transitionClears:1,grassSkipped:true});
               console.log('PASS FIT04 batch geometry, pose reuse and idle canvas',viewport.width);
               // FIT02b: settings must still reach the original engine controls.
-              await p.locator('[data-focus-map="arena"]').click();
-              await p.locator('#fm-toggle-help').click();
-              assert.equal(await p.locator('[data-kiss-help="arena"]').first().isVisible(),true);
-              assert.equal(await p.locator('[data-kiss-help="siege"]').isVisible(),false);
-              await p.locator('#fm-toggle-settings').click();
+              await p.locator(mapSelector.arena).click();
+              await p.locator('#ktk-start-help summary').click();
+              assert.equal(await p.locator('#ktk-start-class-help').isVisible(),true);
+              assert.equal(await p.locator('#ktk-start-siege-help').isVisible(),false);
+              await p.locator('#ktk-start-settings summary').click();
               assert.equal(await p.locator('#kiss-debug-toggle').isChecked(),false);
               await p.locator('#kiss-debug-toggle').check();
               assert.equal(await p.evaluate(()=>document.body.classList.contains('ktk-kiss-debug')),true);
               await p.locator('#kiss-debug-toggle').uncheck();
               assert.equal(await p.evaluate(()=>document.body.classList.contains('ktk-kiss-debug')),false);
-              await p.locator('[data-focus-mode="tdm"]').click();
+              await p.locator('[data-arena-mode="tdm"]').click();
               assert.equal(await p.locator('[data-arena-mode="tdm"]').getAttribute('aria-pressed'),'true');
-              await p.locator('[data-focus-mode="ffa"]').click();
-              await p.locator('[data-focus-duration="120"]').click();
+              await p.locator('[data-arena-mode="ffa"]').click();
+              await p.locator('[data-duration-seconds="120"]').click();
               assert.equal(await p.locator('[data-duration-seconds="120"]').getAttribute('aria-pressed'),'true');
-              await p.locator('#fm-quality').selectOption('low');
+              await p.locator('#arena-quality-select').selectOption('low');
               assert.equal(await p.locator('#arena-quality-select').inputValue(),'low');
-              await p.locator('#fm-low-motion').check();
+              await p.locator('#arena-low-motion').check();
               assert.equal(await p.locator('#arena-low-motion').isChecked(),true);
               const writes=await p.evaluate(()=>{
                 const obs=new MutationObserver(()=>{});
-                obs.observe(document.getElementById('focus-menu'),{attributes:true,childList:true,characterData:true,subtree:true});
-                for(let i=0;i<5;i++)window.ktkSyncFocusMenu();
+                obs.observe(document.getElementById('ktk-start-panel'),{attributes:true,childList:true,characterData:true,subtree:true});
+                for(let i=0;i<5;i++)window.ktkSyncStartMenu();
                 const count=obs.takeRecords().length;obs.disconnect();return count;
               });
               assert.equal(writes,0,'unchanged menu sync must not mutate the DOM');
               assert.equal(await p.locator('#ui32-back').count(),0,'no separate class selection page');
               console.log('PASS settings bridge and idempotent sync',viewport.width);
               const startMap=viewport.width===1920?'arena':viewport.width===1366?'meadow':'siege';
-              await p.locator('[data-focus-map="'+startMap+'"]').click();
+              await p.locator(mapSelector[startMap]).click();
               await p.locator('#play-btn').click();
-              await p.waitForFunction(()=>window.ktkUI32Status().menuHidden);
-              const started=await p.evaluate(()=>window.ktkUI32Status());
+              await p.waitForFunction(()=>window.ktkStartMenuStatus().menuHidden);
+              const started=await p.evaluate(()=>({phase:arenaMatch.phase,engineSiege:nativeSiegeMode,engineArmy:meadowBattleMode}));
               assert.equal(started.phase,'playing');assert.equal(started.engineSiege,startMap==='siege');assert.equal(started.engineArmy,startMap!=='arena');
               console.log('PASS actual match start',startMap);
               assert.equal(await p.locator('#chat-messages').count(),0);
@@ -379,14 +379,14 @@ jobs:
                 if(document.pointerLockElement===canvas)document.exitPointerLock();
                 ArenaMatch.pause(arenaMatch);isGameActive=false;menuOverlay.classList.remove('hidden');
               });
-              await p.waitForFunction(()=>window.ktkUI32Status().stage==='pause');
+              await p.waitForFunction(()=>window.ktkStartMenuStatus().phase==='paused');
               p.once('dialog',d=>d.dismiss());
               await p.locator('#kiss-return-menu').click();
               assert.equal(await p.evaluate(()=>arenaMatch.phase),'paused');
               p.once('dialog',d=>d.accept());
               await p.locator('#kiss-return-menu').click();
               assert.equal(await p.evaluate(()=>arenaMatch.phase),'menu');
-              assert.equal(await p.evaluate(()=>window.ktkUI32Status().stage),'map');
+              assert.equal(await p.evaluate(()=>window.ktkStartMenuStatus().phase),'menu');
               assert.equal(await p.locator('#kiss-return-menu').isVisible(),false);
               assert.deepEqual(errors,[]);
               console.log('PASS KISS-A pause return',viewport.width,startMap);
