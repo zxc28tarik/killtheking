@@ -56,6 +56,9 @@ jobs:
               assert.equal(await p.locator('#ktk-start-loading').count(),0,'boot cover must retire when new menu is ready');
               assert.equal(await p.locator('#menu-overlay img,#focus-menu,.approved-class-gallery').count(),0,'no old art or menu');
               assert.equal(status.phase,'menu');assert.equal(await p.locator('[data-start-class]').count(),4);assert.equal(await p.locator('#menu-overlay svg.start-emblem').count(),7);
+              assert.equal(await p.locator('#ktk-start-map-description').innerText(),'Yakın mesafe çatışması.');
+              assert.equal(await p.locator('#ktk-start-class-description').innerText(),'Kalkanlı yakın dövüş.');
+              assert.equal(await p.locator('#menu-overlay svg.start-emblem[viewBox="0 0 24 24"]').count(),7);
               assert.equal(await p.locator('#ktk-start-classes').isVisible(),true);
               assert.equal(await p.locator('#arena-map-controls button:visible').count(),3);
               assert.equal(await p.locator('#play-btn').isVisible(),true,'start button visible at startup');
