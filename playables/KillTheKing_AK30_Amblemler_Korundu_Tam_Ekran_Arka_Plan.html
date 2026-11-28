@@ -12994,17 +12994,17 @@ const KTKCalmUIV25=(()=>{
 
                 const isAirborneKill = !player.onGround && player.pos.y > 4.2;
                 if (isHeadshot) {
-                    addScorePopup('+150 KAFADAN VURUŞ!', 'text-rose-400');
-                    showMedal('🎯 KAFADAN İNFAZ!', '+50 MİĞFER UÇURULDU', 'bg-rose-600 border-amber-300');
+                    addScorePopup('KAFADAN VURUŞ!', 'text-rose-400');
+                    showMedal('🎯 KAFADAN İNFAZ!', 'MİĞFER UÇURULDU', 'bg-rose-600 border-amber-300');
                 } else if (isAirborneKill) {
-                    addScorePopup('+140 HAVADAN İNFAZ!', 'text-sky-300');
-                    showMedal('🦅 HAVADAN İNFAZ!', '+75 AKROBATİK LEŞ', 'bg-sky-600 border-sky-200');
+                    addScorePopup('HAVADAN İNFAZ!', 'text-sky-300');
+                    showMedal('🦅 HAVADAN İNFAZ!', 'AKROBATİK VURUŞ', 'bg-sky-600 border-sky-200');
                 } else {
-                    addScorePopup('+100 DÜŞMAN DEVİRİLDİ', 'text-amber-300');
+                    addScorePopup('DÜŞMAN DEVİRİLDİ', 'text-amber-300');
                 }
 
                 if (player.streak > 0 && player.streak % 3 === 0) {
-                    showMedal(`🔥 ${player.streak}x SERİ KATİL!`, 'DURDURULAMAZ KUŞATMACI', 'bg-purple-700 border-amber-300');
+                    showMedal(`🔥 ${player.streak}x SERİ KATİL!`, 'KESİNTİSİZ GALİBİYET SERİSİ', 'bg-purple-700 border-amber-300');
                 }
 
                 addKillFeed('Sen_1600', weaponName, bot.name, true);
@@ -14775,7 +14775,7 @@ const KTKCalmUIV25=(()=>{
             if (teamResult) Object.assign(result,teamResult);
             matchDurationLabel.textContent = ArenaMatch.clock(result.seconds);
             document.getElementById('match-results-mode-label').textContent =
-                (arenaMode === 'tdm' ? 'TAKIM SAVAŞI • 4v3' : 'SERBEST ARENA')+
+                (arenaMode === 'tdm' ? 'TAKIM SAVAŞI • 4v3 • TAKIM ÖLDÜRME TOPLAMI' : 'SERBEST ARENA • ÖLDÜRME, EŞİTLİKTE AZ ÖLÜM')+
                 (arenaMap==='meadow' ? ' • ÇİMENLİK MEYDAN' : ' • KALE');
             teamResults.classList.toggle('hidden',arenaMode !== 'tdm');
             if (teamResult) {
@@ -14791,7 +14791,7 @@ const KTKCalmUIV25=(()=>{
                 ? (teamResult.winner === 'draw' ? '🤝 TAKIMLAR BERABERE!'
                     : teamResult.playerWon ? '🏆 MAVİ TAKIM KAZANDI!'
                     : '🏆 KIRMIZI TAKIM KAZANDI!')
-                : result.playerWon ? '🏆 KUŞATMAYI KAZANDIN!'
+                : result.playerWon ? '🏆 ARENAYI KAZANDIN!'
                 : '🏆 KAZANAN: ' + result.winnerName;
             result.standings.forEach(entry => {
                 const line = document.createElement('div');
