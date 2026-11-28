@@ -57,8 +57,12 @@ jobs:
               assert.equal(await p.locator('#menu-overlay img,#focus-menu,.approved-class-gallery').count(),0,'no old art or menu');
               assert.equal(status.phase,'menu');assert.equal(await p.locator('[data-start-class]').count(),4);assert.equal(await p.locator('#menu-overlay svg.start-emblem').count(),7);
               assert.equal(await p.locator('#ktk-start-map-description').innerText(),'Yakın mesafe çatışması.');
-              assert.equal(await p.locator('#ktk-start-class-description').innerText(),'Kalkanlı yakın dövüş.');
-              assert.equal(await p.locator('#menu-overlay svg.start-emblem[viewBox="0 0 24 24"]').count(),7);
+              const classDescriptions=['Kalkanlı yakın dövüş.','Uzun erişim ve kargı hücumu.','Yay ile uzak mesafe saldırısı.','Tüfek ile menzilli saldırı ve barut doldurma.'];
+              assert.equal(await p.locator('#ktk-start-class-description').innerText(),classDescriptions[status.classIndex]);
+              assert.equal(await p.locator('#menu-overlay svg.start-emblem[viewBox="0 0 48 48"]').count(),7);
+              const emblemBounds=await p.locator('#menu-overlay svg.start-emblem').evaluateAll(nodes=>nodes.map(svg=>{const b=svg.getBBox();return {x:b.x,y:b.y,w:b.width,h:b.height};}));
+              assert.ok(emblemBounds.every(b=>b.w>12&&b.h>12&&b.x>=0&&b.y>=0&&b.x+b.w<=48&&b.y+b.h<=48),'all emblems have visible in-bounds geometry');
+              assert.equal(await p.locator('[data-start-class="2"] svg path').count(),5,'archer retains bow, string, arrow and grip detail');
               assert.equal(await p.locator('#ktk-start-classes').isVisible(),true);
               assert.equal(await p.locator('#arena-map-controls button:visible').count(),3);
               assert.equal(await p.locator('#play-btn').isVisible(),true,'start button visible at startup');
@@ -70,7 +74,8 @@ jobs:
                 await p.locator(mapSelector[map]).click(); await p.locator(mapSelector[map]).click();
                 assert.equal(await p.evaluate(()=>arenaMatch.phase),'menu');
                 const selected=await p.evaluate(()=>({map:window.ktkStartMenuStatus().map,engineSiege:nativeSiegeMode,engineArmy:meadowBattleMode,engineMap:arenaMap}));
-                assert.equal(selected.map,map);assert.equal(selected.engineSiege,map==='siege');assert.equal(selected.engineArmy,map!=='arena');assert.equal(selected.engineMap,map==='meadow'?'meadow':'castle');
+                assert.equal(selected.map,map);
+                assert.equal(await p.locator('#ktk-start-map-description').innerText(),{arena:'Yakın mesafe çatışması.',meadow:'Geniş alanda orduların savaşı.',siege:'Kale surları ve kuşatma araçları.'}[map]);assert.equal(selected.engineSiege,map==='siege');assert.equal(selected.engineArmy,map!=='arena');assert.equal(selected.engineMap,map==='meadow'?'meadow':'castle');
                 console.log('PASS actual map state',viewport.width,map);
                 // REC02: actual atmosphere transitions preserve exact gradient and release old maps.
                 const skyCheck=await p.evaluate(()=>{
@@ -112,6 +117,7 @@ jobs:
                 for(const id of [0,1,2,3]){
                   await p.locator('[data-start-class="'+id+'"]').click();
                   assert.equal(await p.evaluate(()=>window.ktkStartMenuStatus().classIndex),id);
+                  assert.equal(await p.locator('#ktk-start-class-description').innerText(),classDescriptions[id]);
                 }
                 await p.screenshot({path:'ui32-class-'+viewport.width+'-'+map+'.png',timeout:90000});
                 assert.equal(await p.locator('#ui32-back').count(),0,'no separate class selection page');
