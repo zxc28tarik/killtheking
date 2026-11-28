@@ -49,7 +49,7 @@ test('YT01B actual quality scaling differs on standard screens, high unchanged',
 test('YT01C actual frame splitter accounts for normal, stalled, hit-stop and final partial frames',()=>{
  const a=html.indexOf('function runActiveFrame('),b=html.indexOf('        // OPT-04 ME3:',a);
  assert.ok(a>=0&&b>a);
- const frame=runInNewContext(html.slice(a,b)+'\\nrunActiveFrame;',{});
+ const frame=runInNewContext(html.slice(a,b)+'\nrunActiveFrame;',{});
  const s=p.create();p.begin(s,{map:'siege'});
  let remaining=1.4,hold=.025,steps=0;
  for(const dt of [.016,.016,.6,.1,2]){

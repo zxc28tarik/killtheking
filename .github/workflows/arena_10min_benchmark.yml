@@ -46,7 +46,7 @@ jobs:
             await p.locator('[data-focus-mode="ffa"]').click();
             await p.locator('[data-focus-duration="'+duration+'"]').click();
             await p.locator('#fm-quality').selectOption('medium');
-            await p.locator('#ui32-back').click();
+            await p.locator('#fm-toggle-settings').click();
             await p.locator('[data-focus-map="arena"]').click();
             await p.locator('[data-approved-class="0"]:visible').click();
             await p.locator('#play-btn').click();
@@ -129,11 +129,11 @@ jobs:
               if(mouseHeld)await p.mouse.up().catch(()=>{});
               const raw=await p.evaluate(()=>{
                 const r=window.__arenaBenchmark;r.stop();
-                return {frames:r.frames,samples:r.samples,longTasks:r.longTasks,invariants:r.invariants,actions:r.actions,phase:arenaMatch.phase,remaining:arenaMatch.remaining,result:arenaMatch.result,elapsedWallMs:performance.now()-r.started};
+                return {frames:r.frames,samples:r.samples,longTasks:r.longTasks,invariants:r.invariants,actions:r.actions,phase:arenaMatch.phase,remaining:arenaMatch.remaining,result:arenaMatch.result,elapsedWallMs:performance.now()-r.started,performanceReport:window.krunkerPerformanceReport()};
               });
               const result={duration,...raw,summary:stats(raw.frames)};
               rounds.push(result);
-              console.log('ARENA_ROUND_SUMMARY',JSON.stringify({duration,phase:raw.phase,remaining:raw.remaining,wallSeconds:raw.elapsedWallMs/1000,actions:raw.actions,summary:result.summary,matchResult:raw.result}));
+              console.log('ARENA_ROUND_SUMMARY',JSON.stringify({duration,phase:raw.phase,remaining:raw.remaining,wallSeconds:raw.elapsedWallMs/1000,actions:raw.actions,summary:result.summary,performanceReport:raw.performanceReport,matchResult:raw.result}));
             }
             assert.equal(rounds.at(-1).phase,'results','round did not finish naturally');
             assert.equal(rounds.at(-1).remaining,0,'clock did not reach zero');
@@ -150,7 +150,7 @@ jobs:
             await monitor(480);
             await p.screenshot({path:'arena-round-8min.png',timeout:10000}).catch(e=>captureWarnings.push(String(e)));
             await p.locator('#match-menu-btn').click();
-            await p.waitForFunction(()=>window.ktkUI32Status().stage==='map');
+            await p.waitForFunction(()=>window.ktkUI32Status().stage==='main');
             await start(120);
             await monitor(120);
             await p.screenshot({path:'arena-round-2min.png',timeout:10000}).catch(e=>captureWarnings.push(String(e)));

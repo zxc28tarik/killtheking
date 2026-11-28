@@ -59,13 +59,9 @@ jobs:
               await p.locator('#fm-toggle-settings').click();
               await p.locator('[data-focus-duration="480"]').click();
               await p.locator('#fm-quality').selectOption('medium');
-              await p.locator('#ui32-back').click();
+              await p.locator('#fm-toggle-settings').click();
             }
-            if(await p.locator('[data-focus-map="'+map+'"]').isVisible())await p.locator('[data-focus-map="'+map+'"]').click();
-            else {
-              await p.locator('#ui32-back').click();
-              await p.locator('[data-focus-map="'+map+'"]').click();
-            }
+            await p.locator('[data-focus-map="'+map+'"]:visible').click();
             const classIdx=[0,2,3,1][round%4];
             await p.locator('[data-approved-class="'+classIdx+'"]:visible').click();
             await p.locator('#play-btn').click();
@@ -165,7 +161,7 @@ jobs:
               if(held)await p.mouse.up().catch(()=>{});
               const raw=await p.evaluate(()=>{
                 const r=window.__armyBench;r.stop();
-                return {activeMs:r.activeMs,frames:r.frames,samples:r.samples,longTasks:r.longTasks,invariants:r.invariants,actions:r.actions,phase:arenaMatch.phase,remaining:arenaMatch.remaining,result:arenaMatch.result,armyTick:meadowBattleState.tick,armyElapsed:meadowBattleState.elapsed,wallMs:performance.now()-r.start};
+                return {activeMs:r.activeMs,frames:r.frames,samples:r.samples,longTasks:r.longTasks,invariants:r.invariants,actions:r.actions,phase:arenaMatch.phase,remaining:arenaMatch.remaining,result:arenaMatch.result,armyTick:meadowBattleState.tick,armyElapsed:meadowBattleState.elapsed,wallMs:performance.now()-r.start,performanceReport:window.krunkerPerformanceReport()};
               });
               for(const f of raw.frames)frames.push({...f,activeT:activeMs+f.t});
               for(const x of raw.samples)samples.push({...x,round,activeT:activeMs+x.t});
