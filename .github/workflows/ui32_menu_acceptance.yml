@@ -287,6 +287,11 @@ jobs:
               for(const item of await siegeHelp.all())assert.equal(await item.isVisible(),false);
               console.log('PASS FINAL context help: both siege items hidden in Arena',viewport.width);
               await p.locator('#fm-toggle-settings').click();
+              const technical=p.locator('#fm-settings-drawer details.yt08-advanced');
+              assert.equal(await technical.count(),1);
+              assert.equal(await p.locator('#kiss-debug-toggle').isVisible(),false);
+              await technical.locator('summary').click();
+              assert.equal(await p.locator('#kiss-debug-toggle').isVisible(),true);
               assert.equal(await p.locator('#kiss-debug-toggle').isChecked(),false);
               await p.locator('#kiss-debug-toggle').check();
               assert.equal(await p.evaluate(()=>document.body.classList.contains('ktk-kiss-debug')),true);

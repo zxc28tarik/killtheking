@@ -120,7 +120,7 @@ test('OPT07 keeps canonical HTML equal and profiles army simulation, rendering a
  assert.match(html,/nativeSiegeTowerRenderSoldiers\(\)/);
 });
 
-test('OPT07 exact approved render module identity is verified independently; live battle pin remains unchanged',()=>{
+test('OPT07 exact approved render module identity is verified independently; all four reviewed module pins are exact',()=>{
  const sync=readFileSync(new URL('../tools/sync_canonical_entrypoint.mjs',import.meta.url),'utf8');
  const pin=sync.match(/const approvedArmyRenderBlob='([0-9a-f]{40})'/);
  assert.ok(pin);
@@ -130,7 +130,7 @@ test('OPT07 exact approved render module identity is verified independently; liv
  for(const [i,name] of [[10,'approvedMotionBlob'],[12,'approvedMatchBlob'],[26,'approvedArmyBlob']]){
   const approved=sync.match(new RegExp("const "+name+"='([0-9a-f]{40})'"));
   assert.ok(approved,name);
-  assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(scripts[i])+'\\0').update(scripts[i]).digest('hex'),approved[1]);
+  assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(scripts[i])+'\0').update(scripts[i]).digest('hex'),approved[1]);
  }
  assert.match(sync,/else if\(!reviewedModulePins\.has\(i\)\)throw Error/);
  assert.match(sync,/manifest\.unchangedOriginalScriptCount!==24/);
