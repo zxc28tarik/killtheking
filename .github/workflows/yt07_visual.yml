@@ -2,7 +2,7 @@ name: YT-07 Visual comparison evidence
 on:
   push:
     branches: [main]
-    paths: ['qa/yt07_visual.mjs','.github/workflows/yt07_visual.yml']
+    paths: ['docs/KTK_FINAL_RECHECK.md','qa/yt07_visual.mjs','.github/workflows/yt07_visual.yml']
   workflow_dispatch:
 jobs:
   visual:

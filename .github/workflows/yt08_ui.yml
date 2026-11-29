@@ -2,7 +2,7 @@ name: YT-08 Menu and HUD acceptance evidence
 on:
   push:
     branches: [main]
-    paths: ['qa/yt08_ui.mjs','.github/workflows/yt08_ui.yml']
+    paths: ['docs/KTK_FINAL_RECHECK.md','qa/yt08_ui.mjs','.github/workflows/yt08_ui.yml']
   workflow_dispatch:
 jobs:
   ui:

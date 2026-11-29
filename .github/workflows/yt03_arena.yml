@@ -2,7 +2,7 @@ name: YT-03 Arena region and mode comparison
 on:
   push:
     branches: [main]
-    paths: ['qa/yt03_arena.mjs','qa/yt03_arena_regions.mjs','.github/workflows/yt03_arena.yml']
+    paths: ['docs/KTK_FINAL_RECHECK.md','qa/yt03_arena.mjs','qa/yt03_arena_regions.mjs','.github/workflows/yt03_arena.yml']
   workflow_dispatch:
 jobs:
   arena:

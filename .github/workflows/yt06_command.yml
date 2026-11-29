@@ -2,7 +2,7 @@ name: YT-06 Command and decision evidence
 on:
   push:
     branches: [main]
-    paths: ['qa/yt06_command.mjs','qa/yt06_arena.mjs','.github/workflows/yt06_command.yml']
+    paths: ['docs/KTK_FINAL_RECHECK.md','qa/yt06_command.mjs','qa/yt06_arena.mjs','.github/workflows/yt06_command.yml']
   workflow_dispatch:
 jobs:
   army:

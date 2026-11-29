@@ -2,7 +2,7 @@ name: Arena 10-minute live benchmark
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/arena_10min_benchmark.yml','qa/yt01_arena_10min.mjs','qa/yt01_benchmark_backend.mjs']
+    paths: ['docs/KTK_FINAL_RECHECK.md','.github/workflows/arena_10min_benchmark.yml','qa/yt01_arena_10min.mjs','qa/yt01_benchmark_backend.mjs']
   workflow_dispatch:
 jobs:
   arena:

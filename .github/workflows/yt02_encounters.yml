@@ -2,7 +2,7 @@ name: YT-02 twelve class-map encounters
 on:
   push:
     branches: [main]
-    paths: ['qa/yt02_encounter.mjs','.github/workflows/yt02_encounters.yml']
+    paths: ['docs/KTK_FINAL_RECHECK.md','qa/yt02_encounter.mjs','.github/workflows/yt02_encounters.yml']
   workflow_dispatch:
 jobs:
   encounters:

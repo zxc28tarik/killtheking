@@ -2,7 +2,7 @@ name: YT-04 Meadow tactics terrain and duration
 on:
   push:
     branches: [main]
-    paths: ['qa/yt04_meadow.mjs','qa/yt04_meadow_model.mjs','.github/workflows/yt04_meadow.yml']
+    paths: ['docs/KTK_FINAL_RECHECK.md','qa/yt04_meadow.mjs','qa/yt04_meadow_model.mjs','.github/workflows/yt04_meadow.yml']
   workflow_dispatch:
 jobs:
   compare:

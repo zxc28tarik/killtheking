@@ -2,7 +2,7 @@ name: OPT-A map-specific bottleneck profiles
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/opt_map_profiles.yml','qa/opt_map_profile.mjs']
+    paths: ['docs/KTK_FINAL_RECHECK.md','.github/workflows/opt_map_profiles.yml','qa/opt_map_profile.mjs']
   workflow_dispatch:
 jobs:
   profile:

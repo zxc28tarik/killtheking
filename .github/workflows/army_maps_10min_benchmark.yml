@@ -2,7 +2,7 @@ name: Army maps 10-minute live benchmark
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/army_maps_10min_benchmark.yml','qa/yt01_army_10min.mjs','qa/yt01_benchmark_backend.mjs']
+    paths: ['docs/KTK_FINAL_RECHECK.md','.github/workflows/army_maps_10min_benchmark.yml','qa/yt01_army_10min.mjs','qa/yt01_benchmark_backend.mjs']
   workflow_dispatch:
 jobs:
   benchmark:

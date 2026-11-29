@@ -2,7 +2,7 @@ name: YT-05 Siege access and defense depth
 on:
   push:
     branches: [main]
-    paths: ['qa/yt05_siege.mjs','.github/workflows/yt05_siege.yml']
+    paths: ['docs/KTK_FINAL_RECHECK.md','qa/yt05_siege.mjs','.github/workflows/yt05_siege.yml']
   workflow_dispatch:
 jobs:
   siege:

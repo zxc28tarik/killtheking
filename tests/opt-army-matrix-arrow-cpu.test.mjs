@@ -126,7 +126,12 @@ test('OPT07 exact approved render module identity is verified independently; liv
  assert.ok(pin);
  const script=scripts[27],id=createHash('sha1').update('blob '+Buffer.byteLength(script)+'\0').update(script).digest('hex');
  assert.equal(id,pin[1]);
- assert.match(sync,/approvedArmyBlob='7936fa83981fb4ed0beb1900e5224da816c653d7'/);
- assert.match(sync,/else if\(i!==26&&i!==27\)throw Error/);
- assert.match(sync,/manifest\.unchangedOriginalScriptCount!==26/);
+ assert.match(sync,/historicalArmyBlob='7936fa83981fb4ed0beb1900e5224da816c653d7'/);
+ for(const [i,name] of [[10,'approvedMotionBlob'],[12,'approvedMatchBlob'],[26,'approvedArmyBlob']]){
+  const approved=sync.match(new RegExp("const "+name+"='([0-9a-f]{40})'"));
+  assert.ok(approved,name);
+  assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(scripts[i])+'\\0').update(scripts[i]).digest('hex'),approved[1]);
+ }
+ assert.match(sync,/else if\(!reviewedModulePins\.has\(i\)\)throw Error/);
+ assert.match(sync,/manifest\.unchangedOriginalScriptCount!==24/);
 });
