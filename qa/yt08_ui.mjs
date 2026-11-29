@@ -4,13 +4,16 @@ import {pathToFileURL} from 'node:url';
 import {writeFileSync,mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
+import {installCaptureGate,withStableFrame,capturePng} from './final_capture.mjs';
 const map=process.env.KTK_MAP||'arena',mode=process.env.KTK_MODE||'ffa',compact=process.env.KTK_VIEW==='compact';
 const viewport=compact?{width:760,height:480}:{width:1440,height:900};
 const browser=await yt01Launch(chromium,process.env),p=await browser.newPage({viewport,deviceScaleFactor:1});
 const out='yt08-evidence';mkdirSync(out,{recursive:true});
 const report={source:process.env.GITHUB_SHA,map,mode,viewport,errors:[],checks:[],method:'real menu selection, keyboard activation, play/pause/resume and return; result fixture explicitly simulated to test presentation, not natural outcome or human acceptance'};
 p.on('pageerror',e=>report.errors.push(e.message));
-const record=async(name)=>{report.checks.push(name);await p.screenshot({path:out+'/'+name+'.png'});};
+report.captures=[];
+await installCaptureGate(p);
+const record=async(name,stable=false)=>{const shot=()=>capturePng(p,out+'/'+name+'.png');report.captures.push(await (stable?withStableFrame(p,shot):shot()));report.checks.push(name);};
 try{
  await p.goto(pathToFileURL(resolve('index.html')).href);
  await p.waitForFunction(()=>window.ktkUI32Status?.().ready==='true',null,{timeout:30000});
@@ -34,6 +37,10 @@ try{
  if(map==='arena')assert.ok(summary.includes(mode==='tdm'?'4v3':'7 savaşçı'));
  else assert.ok(summary.includes('70 / 70')&&!summary.includes('4v3'));
  await p.locator('#fm-toggle-help').click();
+ for(const [kind,count,visible] of [['arena',1,map==='arena'],['army',2,map!=='arena'],['meadow',1,map==='meadow'],['siege',2,map==='siege']]){
+  const items=p.locator('[data-kiss-help="'+kind+'"]');assert.equal(await items.count(),count);
+  for(const item of await items.all())assert.equal(await item.isVisible(),visible);
+ }
  await p.locator('#fm-help-drawer details summary').click();
  await record('03-context-help');
  await p.locator('#fm-toggle-help').click();
@@ -43,7 +50,7 @@ try{
  const live=await p.evaluate(()=>({map:nativeSiegeMode?'siege':meadowBattleMode?'meadow':'arena',mode:arenaMode,cls:player.classIdx,seconds:arenaMatch.durationSeconds,hidden:ktkUI32Status().menuHidden}));
  assert.equal(live.map,map);assert.equal(live.cls,2);assert.equal(live.seconds,120);assert.equal(live.hidden,true);
  if(map==='arena')assert.equal(live.mode,mode);
- await record('05-live-hud');
+ await record('05-live-hud',true);
  await p.evaluate(()=>document.exitPointerLock());
  await p.waitForFunction(()=>arenaMatch.phase==='paused',null,{timeout:15000});
  await p.locator('#fm-toggle-settings').click();

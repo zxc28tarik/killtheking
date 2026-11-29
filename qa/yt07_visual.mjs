@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {writeFileSync,mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
+import {installCaptureGate,withStableFrame,capturePng} from './final_capture.mjs';
 const map=process.env.KTK_MAP||'meadow',variant=process.env.KTK_VARIANT||'after';
 assert.ok(['arena','meadow','siege'].includes(map));assert.ok(['before','after'].includes(variant));
 const out='yt07-evidence';mkdirSync(out,{recursive:true});
@@ -12,6 +13,7 @@ const report={map,variant,source:process.env.GITHUB_SHA,method:'actual WebGL sce
 try{
  const p=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});
  p.on('pageerror',e=>report.errors.push(e.message));
+ await installCaptureGate(p);
  await p.goto(pathToFileURL(resolve(process.env.KTK_HTML||'index.html')).href);
  await p.waitForFunction(()=>window.ktkUI32Status?.().ready==='true',null,{timeout:30000});
  report.environment=await yt01Environment(p,process.env);
@@ -19,7 +21,10 @@ try{
  await p.locator('[data-approved-class="3"]:visible').click();
  await p.locator('#play-btn').click();
  await p.waitForFunction(()=>arenaMatch.phase==='playing'&&document.pointerLockElement===canvas,null,{timeout:30000});
- await p.screenshot({path:out+'/normal-play.png'});
+ // Fixed-camera visual evidence, not live performance. Hold the actual frame
+ // while capturing so continuous SwiftShader rendering cannot starve screenshots.
+ await withStableFrame(p,async()=>{
+ report.normalCapture=await capturePng(p,out+'/normal-play.png');
  const targets=await p.evaluate(()=>{
   if(meadowBattleMode)return meadowBattleState.squads.map(q=>({id:q.id,type:q.type,team:q.team,army:true}));
   return bots.map(b=>({id:b.id,type:b.role,team:'arena',army:false}));
@@ -44,6 +49,7 @@ try{
   const {png,...metrics}=sample;const name=target.team+'-'+target.type+'-'+target.id+'-'+distance+'m.png';
   writeFileSync(out+'/'+name,Buffer.from(png.split(',')[1],'base64'));report.frames.push({...metrics,file:name});
  }
+ });
  report.performance=await p.evaluate(()=>window.krunkerPerformanceReport());
  assert.ok(report.frames.length>0);assert.deepEqual(report.errors,[]);
 }catch(e){report.failure=e.stack||String(e);}

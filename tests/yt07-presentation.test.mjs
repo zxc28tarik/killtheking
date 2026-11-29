@@ -32,6 +32,17 @@ test('YT07 real Three.js instancing: bounded visual fall, team color, dead slot 
  for(let i=0;i<12;i++)visual.update(state,.04);
  band.getMatrixAt(u.id,x);assert.ok(!visual.isFalling(u.id));assert.equal(Math.hypot(x.elements[0],x.elements[1],x.elements[2]),0);
  assert.ok(visual.performance().hiddenSoldiersSkipped>=1);
+ // FINAL: the global band is included in the real matrix batch counters.
+ for(const soldier of state.soldiers)soldier.alive=false;
+ delete state.playerPosition;visual.update(state,.04);visual.update(state,.04);
+ const bandVersion=band.instanceMatrix.version;
+ visual.update(state,.04);
+ assert.equal(visual.performance().uploadedBatches,0);
+ assert.equal(visual.performance().skippedBatchUploads,visual.drawBatches-1);
+ assert.equal(band.instanceMatrix.version,bandVersion);
+ u.alive=true;visual.update(state,.04);
+ assert.ok(band.instanceMatrix.version>bandVersion);
+ assert.equal(visual.performance().uploadedBatches,visual.roles[u.type].batches+1);
  assert.equal(R.canShowFall({x:0,z:0},{x:33,z:0}),false);assert.equal(R.fallProgress(0),1);
  visual.dispose();assert.equal(scene.children.length,0);
 });

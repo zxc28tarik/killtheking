@@ -280,8 +280,12 @@ jobs:
               // FIT02b: settings must still reach the original engine controls.
               await p.locator('[data-focus-map="arena"]').click();
               await p.locator('#fm-toggle-help').click();
-              assert.equal(await p.locator('[data-kiss-help="arena"]').first().isVisible(),true);
-              assert.equal(await p.locator('[data-kiss-help="siege"]').isVisible(),false);
+              const arenaHelp=p.locator('[data-kiss-help="arena"]');
+              assert.equal(await arenaHelp.count(),1);assert.equal(await arenaHelp.isVisible(),true);
+              const siegeHelp=p.locator('[data-kiss-help="siege"]');
+              assert.equal(await siegeHelp.count(),2);
+              for(const item of await siegeHelp.all())assert.equal(await item.isVisible(),false);
+              console.log('PASS FINAL context help: both siege items hidden in Arena',viewport.width);
               await p.locator('#fm-toggle-settings').click();
               assert.equal(await p.locator('#kiss-debug-toggle').isChecked(),false);
               await p.locator('#kiss-debug-toggle').check();

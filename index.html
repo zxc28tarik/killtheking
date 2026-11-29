@@ -5960,7 +5960,6 @@ window.addEventListener('error', function(event) {
     const role=typeData[s.type],slot=role.slots.get(s.id);
     if(s.alive){wasAlive[s.id]=1;fallRemaining[s.id]=0;}
     else if(wasAlive[s.id]){wasAlive[s.id]=0;fallRemaining[s.id]=canShowFall(s,battle.playerPosition)?FALL_SECONDS:0;}
-    if(!s.alive&&hiddenLastFrame[s.id]&&fallRemaining[s.id]<=0){skipped++;continue;}
     const travel=Math.hypot(s.x-lastPos[s.id].x,s.z-lastPos[s.id].z);
     let pose=characterMotion.update(motionStates[s.id],delta,{
      travel:Math.min(travel,3),role:role.originalRole,
@@ -5971,6 +5970,8 @@ window.addEventListener('error', function(event) {
      stagger:0,hit:s.hitPose||0
     });
     lastPos[s.id].x=s.x;lastPos[s.id].z=s.z;
+    // Preserve OPT07 pose phase and travel on hidden slots; skip only matrix work.
+    if(!s.alive&&hiddenLastFrame[s.id]&&fallRemaining[s.id]<=0){skipped++;continue;}
     // No persistent corpses; one bounded fall, then the original zero-scale slot.
     const falling=!s.alive&&fallRemaining[s.id]>0;
     const progress=falling?fallProgress(fallRemaining[s.id]):0;
@@ -6003,7 +6004,8 @@ window.addEventListener('error', function(event) {
    // OPT07: unchanged soldier slots; only CPU transform work is skipped.
    updatePerf.hiddenSoldiersSkipped=skipped;
    updatePerf.alive=alive;
-   let uploadedBatches=0,skippedBatchUploads=0;
+   // The sleeve band is a real matrix batch; arrows have a separate counter.
+   let uploadedBatches=bandDirty?1:0,skippedBatchUploads=bandDirty?0:1;
    for(const role of Object.values(typeData))
     for(const part of Object.values(role.parts))
      for(const mesh of part.meshes){

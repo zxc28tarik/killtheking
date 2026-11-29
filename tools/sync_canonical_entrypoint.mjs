@@ -26,7 +26,7 @@ const oldScripts=scripts(baseline.html),candidateScripts=scripts(html);
 const approvedArmyBlob='7936fa83981fb4ed0beb1900e5224da816c653d7';
 // OPT07: isolated render-only module review (real r128 matrix, death/revive,
 // active arrow and canonical tests). The live battle/AI script 26 stays pinned.
-const approvedArmyRenderBlob='f891decb0f29d966675a3719f1776b2e2b384557'; // OPT10 role GPU buffer dirty flag; battle source unchanged
+const approvedArmyRenderBlob='d13295632aefdb8e66802915178ebc3ba4063e8d'; // FINAL-A: YT07 fall/team band + OPT07 pose continuity and OPT10 actual matrix accounting; 26 real r128 checks; full CI required
 const blobIdentity=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 if(oldScripts.length!==29||candidateScripts.length!==31)
  throw Error('Unexpected native script count');
