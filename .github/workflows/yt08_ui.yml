@@ -1,0 +1,33 @@
+name: YT-08 Menu and HUD acceptance evidence
+on:
+  push:
+    branches: [main]
+    paths: ['qa/yt08_ui.mjs','.github/workflows/yt08_ui.yml']
+  workflow_dispatch:
+jobs:
+  ui:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, compact]
+        scenario: [{map: arena, mode: ffa}, {map: arena, mode: tdm}, {map: meadow, mode: ffa}, {map: siege, mode: ffa}]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      KTK_MAP: ${{ matrix.scenario.map }}
+      KTK_MODE: ${{ matrix.scenario.mode }}
+      KTK_VIEW: ${{ matrix.view }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/yt08-ui.test.mjs && node --check qa/yt08_ui.mjs && node qa/yt08_ui.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yt08-${{ matrix.scenario.map }}-${{ matrix.scenario.mode }}-${{ matrix.view }}
+          path: yt08-evidence/
+          if-no-files-found: warn

@@ -602,7 +602,7 @@ window.addEventListener('error', function(event) {
                 <div class="text-xs font-black tracking-widest text-sky-300 krunker-text"><span id="match-results-mode-label">SERBEST ARENA</span> • <span id="match-duration-label">04:00</span> <span id="match-results-duration-description">DAKİKALIK MAÇ</span></div>
                 <h2 id="match-winner-title" class="text-2xl sm:text-4xl font-black text-amber-400 krunker-text mt-3">MAÇ SONUCU</h2>
                 <div id="match-team-results" class="hidden mt-3 p-2 rounded border border-sky-500/50 font-extrabold text-base text-sky-200 krunker-text"></div>
-                <p class="text-sm text-slate-300 mt-2">En fazla öldürme kazanır. Eşitlikte daha az ölüm öne geçer.</p>
+                <div id="yt08-result-reason" class="text-sm text-slate-300 mt-2"></div><div id="yt08-result-contribution" class="text-sm text-slate-200 mt-1"></div>
             </div>
             <div class="grid grid-cols-[2.5rem_1fr_3rem_3rem_3.5rem] gap-2 px-3 py-2 text-xs font-extrabold text-amber-300 krunker-text">
                 <span>#</span><span>OYUNCU</span><span>ÖLD.</span><span>ÖLÜM</span><span>K/D</span>
@@ -1816,7 +1816,17 @@ window.addEventListener('error', function(event) {
   const n=Math.max(0,Math.ceil(seconds));
   return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
  }
- return {DURATION,DURATIONS,create,configure,begin,pause,resume,tick,leaderboard,finish,clock};
+ // YT08: presentation only, based on authoritative engine state.
+ function describeSelection(map,mode,classIdx,seconds){
+  const names=['Kılıçlı','Mızraklı','Okçu','Tüfekçi'];
+  return [map==='siege'?'Kale Kuşatması':map==='meadow'?'Meydan Savaşı':'Arena',names[classIdx]||'Sınıf seçilmedi',map==='arena'?(mode==='tdm'?'Takımlar · 4v3':'Herkes tek · 7 savaşçı'):'70 / 70 asker',Math.round(seconds/60)+' dk'].join(' · ');
+ }
+ function describeOutcome(map,mode,result){
+  if(map==='siege')return result.battleReason==='castle-capture'?'Mavi ordu avludaki asker üstünlüğünü 15 saniye korudu.':result.battleReason==='elimination'?'Savaş, ordulardan biri tükendiği için sona erdi.':'Süre doldu; kale ele geçirilemedi. Savunma kazandı.';
+  if(map==='meadow')return result.battleReason==='elimination'?'Savaş, ordulardan biri tükendiği için sona erdi.':'Süre doldu; sonuç kalan asker sayısına göre belirlendi.';
+  return mode==='tdm'?'Takımların toplam öldürme sayısı sonucu belirledi.':'En fazla öldürme; eşitlikte daha az ölüm. Tam eşitlikte oyuncu, ardından isim sırası öne geçer.';
+ }
+ return {DURATION,DURATIONS,create,configure,begin,pause,resume,tick,leaderboard,finish,clock,describeSelection,describeOutcome};
 });
 
 </script>
@@ -14477,6 +14487,8 @@ const KTKCalmUIV25=(()=>{
             setHudText(armyBattleOwnLabel,meadowOnly?own.name:'SENİN BİRLİĞİN: '+own.name);
             {
                 const warning=own.alive<=own.total/4?' · Ağır kayıp':'';
+                const loss=own.alive===0?'lost':own.alive<=own.total/4?'critical':'normal';
+                if(armyBattleOwnStatus.dataset.yt08Loss!==loss)armyBattleOwnStatus.dataset.yt08Loss=loss;
                 const fireNames={free:'Serbest atış',volley:'Toplu ateş',hold:'Ateşi kes'};
                 const fire=own.fireMode?' · '+(fireNames[squad.fireMode]||own.fireMode):'';
                 setHudText(armyBattleOwnStatus,own.alive===0?'0/'+own.total+' asker · Bireysel savaş sürüyor':own.alive+'/'+own.total+' asker · '+(orderNames[squad.order]||own.order)+' · '+(formationNames[squad.formation]||own.formation)+fire+warning);
@@ -14910,9 +14922,12 @@ const KTKCalmUIV25=(()=>{
                 KTKNativeArmyMatchFinish.decorate(arenaMatch,result,summary,nativeSiegeMode,
                   !!(nativeSiegeMode&&nativeSiegeEquipment?.win));
                 if(nativeSiegeMode&&nativeSiegeEquipment)result.siegeDepth=siegeDepthSnapshot(meadowBattleState.soldiers,nativeSiegeEquipment,nativeSiegeGateOpen);
+                setHudText(document.getElementById('yt08-result-reason'),ArenaMatch.describeOutcome(nativeSiegeMode?'siege':'meadow',arenaMode,result));
+                const personal=summary.squads[summary.playerSquadId];
+                setHudText(document.getElementById('yt08-result-contribution'),'Sen: '+summary.playerKills+' etkisiz · Kendi bölüğün: '+personal.alive+'/'+personal.total+' asker, '+personal.kills+' etkisiz');
                 matchDurationLabel.textContent=ArenaMatch.clock(result.seconds);
                 document.getElementById('match-results-mode-label').textContent=
-                    (nativeSiegeMode?'KALE KUŞATMASI • AYNI OYUN / 140 ASKER':
+                    (nativeSiegeMode?'KALE KUŞATMASI • 140 ASKER':
                      'MEYDAN SAVAŞI • 140 ASKER • '+(result.battleReason==='elimination'?'ORDUNUN TÜKENMESİ':'SÜRE SONU · KALAN ASKER SAYISI'));
                 teamResults.classList.remove('hidden');
                 teamResults.textContent='MAVİ '+summary.blue+' asker — '+summary.red+' asker KIRMIZI';
@@ -14943,8 +14958,12 @@ const KTKCalmUIV25=(()=>{
                     document.exitPointerLock();
                 return;
             }
+            KTKNativeArmyMatchFinish.restoreHud(document);
             const teamResult = ArenaTeams.result(arenaMode,player,bots);
             if (teamResult) Object.assign(result,teamResult);
+            setHudText(document.getElementById('yt08-result-reason'),ArenaMatch.describeOutcome('arena',arenaMode,result));
+            const ownResult=result.standings.find(row=>row.isPlayer);
+            setHudText(document.getElementById('yt08-result-contribution'),'Sen: '+ownResult.kills+' öldürme · '+ownResult.deaths+' ölüm · Sıra '+ownResult.rank);
             matchDurationLabel.textContent = ArenaMatch.clock(result.seconds);
             document.getElementById('match-results-mode-label').textContent =
                 (arenaMode === 'tdm' ? 'TAKIM SAVAŞI • 4v3 • TAKIM ÖLDÜRME TOPLAMI' : 'SERBEST ARENA • ÖLDÜRME, EŞİTLİKTE AZ ÖLÜM')+
@@ -17489,9 +17508,9 @@ body.ktk-calm-ui #menu-overlay #focus-menu .fm-hint{font:500 11px/1.5 system-ui,
               <div class="fm-main">
                <section class="fm-section" aria-label="Harita seçimi">
                 <div class="fm-list" role="group" aria-label="Harita">
-                 <button class="fm-choice" type="button" data-focus-map="arena"><span class="fm-choice-text">Arena</span></button>
-                 <button class="fm-choice" type="button" data-focus-map="meadow"><span class="fm-choice-text">Meydan Savaşı</span></button>
-                 <button class="fm-choice" type="button" data-focus-map="siege"><span class="fm-choice-text">Kale Kuşatması</span></button>
+                 <button class="fm-choice" type="button" data-focus-map="arena"><span class="fm-choice-text">Arena</span><span class="yt08-map-desc">Bireysel savaş</span></button>
+                 <button class="fm-choice" type="button" data-focus-map="meadow"><span class="fm-choice-text">Meydan Savaşı</span><span class="yt08-map-desc">Ordu ve bölük komutası</span></button>
+                 <button class="fm-choice" type="button" data-focus-map="siege"><span class="fm-choice-text">Kale Kuşatması</span><span class="yt08-map-desc">Kale taarruzu</span></button>
                 </div>
                </section>
               </div>
@@ -17501,27 +17520,28 @@ body.ktk-calm-ui #menu-overlay #focus-menu .fm-hint{font:500 11px/1.5 system-ui,
                 <button id="fm-toggle-help" class="fm-text-link" type="button" aria-expanded="false" aria-controls="fm-help-drawer">Kontroller <span aria-hidden="true">⌄</span></button>
                 <button id="kiss-return-menu" class="fm-text-link" type="button">Ana menü</button>
                </div>
-               <div id="fm-start-wrap"></div>
+               <div id="fm-start-wrap"><div id="yt08-match-summary" role="status" aria-atomic="true"></div></div>
               </div>
               <div id="fm-settings-drawer" class="fm-drawer" hidden>
-               <h2 class="fm-drawer-head">MAÇ VE GÖRÜNTÜ</h2>
+               <h2 class="fm-drawer-head">BU MAÇ</h2><p id="yt08-match-lock" class="fm-hint" hidden>Mod ve süre yeni maçta değiştirilebilir.</p>
                <div class="fm-option-grid">
                 <div id="fm-mode-opt" class="fm-opt"><span class="fm-opt-label">Arena modu</span><div class="fm-opt-buttons"><button type="button" class="fm-pill" data-focus-mode="ffa">Herkes tek</button><button type="button" class="fm-pill" data-focus-mode="tdm">Takımlar</button></div></div>
                 <div class="fm-opt"><span class="fm-opt-label">Maç süresi</span><div class="fm-opt-buttons"><button type="button" class="fm-pill" data-focus-duration="120">2 dk</button><button type="button" class="fm-pill" data-focus-duration="240">4 dk</button><button type="button" class="fm-pill" data-focus-duration="480">8 dk</button></div></div>
                 <div class="fm-opt"><span class="fm-opt-label">Atmosfer</span><div class="fm-opt-buttons"><button type="button" class="fm-pill" data-focus-atmo="0">Akşam</button><button type="button" class="fm-pill" data-focus-atmo="1">Gündüz</button><button type="button" class="fm-pill" data-focus-atmo="2">Gece</button></div></div>
-                <div class="fm-opt"><label class="fm-opt-label" for="fm-sensitivity">Fare hassasiyeti <output id="fm-sensitivity-value">1.0×</output></label><input class="fm-range" id="fm-sensitivity" type="range" min="0.3" max="2.5" step="0.1"></div>
+                </div><h2 class="fm-drawer-head yt08-settings-heading">OYUN AYARLARI</h2><div class="fm-option-grid">
+                 <div class="fm-opt"><label class="fm-opt-label" for="fm-sensitivity">Fare hassasiyeti <output id="fm-sensitivity-value">1.0×</output></label><input class="fm-range" id="fm-sensitivity" type="range" min="0.3" max="2.5" step="0.1"></div>
                 <div class="fm-opt"><label class="fm-opt-label" for="fm-volume">Ses düzeyi <output id="fm-volume-value">80%</output></label><input class="fm-range" id="fm-volume" type="range" min="0" max="100" step="5"></div>
                 <div class="fm-opt"><label class="fm-opt-label" for="fm-quality">Grafik kalitesi</label><select class="fm-select" id="fm-quality"><option value="high">Yüksek</option><option value="medium">Orta</option><option value="low">Düşük</option></select></div>
                 <div class="fm-opt"><label class="fm-checkbox"><input id="fm-low-motion" type="checkbox"> Kamera sarsıntısını azalt</label></div>
                </div>
-               <label class="fm-checkbox"><input id="kiss-debug-toggle" type="checkbox"> Teknik göstergeler (FPS, hız, test raporu)</label>
+               <details class="yt08-advanced"><summary>Teknik ayrıntılar</summary><label class="fm-checkbox"><input id="kiss-debug-toggle" type="checkbox"> Teknik göstergeler (FPS, hız, test raporu)</label></details>
                <p class="fm-hint">Bütün ayarlar mevcut oyun sistemine uygulanır.</p>
                <p id="fm-meadow-duration-note" class="fm-hint" hidden>2 / 4 dk: kısa savaş. 8 dk: birliklere daha fazla manevra zamanı. Süre dolarsa kalan asker sayısı sonucu belirler.</p>
               </div>
               <div id="fm-help-drawer" class="fm-drawer" hidden>
                <h2 class="fm-drawer-head">KONTROLLER</h2>
-               <ul class="fm-help"><li><strong>WASD</strong> Hareket</li><li><strong>Space</strong> Zıplama</li><li><strong>Shift / C</strong> Kayma</li><li><strong>Sol tık</strong> Saldırı</li><li><strong>Sağ tık</strong> Özel kullanım</li><li><strong>F / V</strong> Yakın saldırı / yetenek</li><li><strong>R</strong> Tüfek doldur</li><li><strong>Tab</strong> Sıralama</li><li><strong>H</strong> Atmosfer</li><li data-kiss-help="arena"><strong>1–4</strong> Sınıf değiştir</li><li><strong>P</strong> Kamera değiştir</li><li data-kiss-help="army" hidden><strong>T</strong> Taktik harita</li><li data-kiss-help="army" hidden><strong>F10</strong> Emirler</li><li data-kiss-help="siege" hidden><strong>F6–F9</strong> Kuşatma araçları / hücum</li></ul>
-               <p id="kiss-class-help" class="fm-hint"></p>
+               <ul class="fm-help"><li><strong>WASD</strong> Hareket</li><li><strong>Space</strong> Zıplama</li><li><strong>Shift / C</strong> Kayma</li><li><strong>Sol tık</strong> Saldırı</li><li><strong>Sağ tık</strong> Özel kullanım</li><li><strong>F / V</strong> Sınıf yeteneği / yakın saldırı</li><li><strong>R</strong> Tüfek doldur</li><li><strong>Tab</strong> Sıralama</li><li><strong>H</strong> Atmosfer</li><li data-kiss-help="arena"><strong>1–4</strong> Sınıf değiştir</li><li><strong>P</strong> Kamera değiştir</li><li data-kiss-help="army" hidden><strong>T</strong> Taktik harita</li><li data-kiss-help="army" hidden><strong>F10</strong> Emirler</li><li data-kiss-help="siege" hidden><strong>F6–F9</strong> Kuşatma araçları / hücum</li></ul>
+               <p id="kiss-class-help" class="fm-hint"></p><details class="yt08-advanced"><summary>İlk maçta deneyebileceğin adımlar</summary><p id="yt08-practice" class="fm-hint"></p></details>
                <p data-kiss-help="meadow" class="fm-hint" hidden>Dış koruluklar dekoratif; taş siperler ve tekil kalın gövdeli ağaçlar fiziksel engeldir.</p>
                <p data-kiss-help="siege" class="fm-hint" hidden>Kapıyı aç veya kuleden iki asker geçir. Avluda 15 saniye canlı asker üstünlüğü kaleyi kazandırır; komutan doğrudan sayılmaz. Savunucular tamamen yenilirse savaş da biter.</p>
               </div>`;
@@ -17533,14 +17553,18 @@ body.ktk-calm-ui #menu-overlay #focus-menu .fm-hint{font:500 11px/1.5 system-ui,
             const style=document.createElement('style');style.id='ktk-focus-menu-style';style.textContent=styleSource;document.head.appendChild(style);
             const old=(selector)=>original.querySelector(selector);
             const isPressed=(el)=>!!el&&el.getAttribute('aria-pressed')==='true';
-            function mapChoice(){
-              if(isPressed(old('#native-siege-start')))return 'siege';
-              if(isPressed(old('#meadow-army-demo-btn')))return 'meadow';
-              return 'arena';
-            }
+            function mapChoice(){return nativeSiegeMode?'siege':meadowBattleMode?'meadow':'arena';}
             const setPressed=(button,pressed)=>{const value=String(pressed);if(button.getAttribute('aria-pressed')!==value)button.setAttribute('aria-pressed',value);};
             function sync(){
               const chosen=mapChoice();
+               const locked=arenaMatch.phase!=='menu';
+               setHudText(panel.querySelector('#yt08-match-summary'),ArenaMatch.describeSelection(chosen,arenaMode,player.classIdx,arenaMatch.durationSeconds));
+               panel.querySelector('#yt08-match-lock').hidden=!locked;
+               setHudText(panel.querySelector('#yt08-practice'),chosen==='arena'?
+                 'WASD ile bir siper seç, sınıfının saldırısını dene. Tab ile sıralamadaki yerini gör.':
+                 chosen==='meadow'?'G ile takip emri ver, J ile mevzi tut. T ile haritadan bir hedef seç ve birlik durumunun değişmesini izle.':
+                 'F6, F7 veya F8 ile uygun araç görevini başlat. T ile birliklerin konumunu izle; kapı açılırsa F9 ile iç avlu emrini ver.');
+               for(const b of panel.querySelectorAll('[data-focus-map],[data-approved-class]'))if(b.disabled!==locked)b.disabled=locked;
               for(const item of panel.querySelectorAll('[data-kiss-help]')){
                 const kind=item.dataset.kissHelp;
                 const hidden=kind==='arena'?chosen!=='arena':kind==='army'?chosen==='arena':kind==='meadow'?chosen!=='meadow':chosen!=='siege';
@@ -17572,7 +17596,8 @@ body.ktk-calm-ui #menu-overlay #focus-menu .fm-hint{font:500 11px/1.5 system-ui,
                if(nativePlay.textContent.trim()!==nativeLabel)nativePlay.textContent=nativeLabel;
             }
             for(const b of panel.querySelectorAll('[data-focus-map]'))b.addEventListener('click',()=>{
-              const where=b.dataset.focusMap;
+              if(arenaMatch.phase!=='menu')return;
+               const where=b.dataset.focusMap;
               if(where==='arena')old('[data-arena-map="castle"]')?.click();
               else if(where==='meadow'){
                 if(mapChoice()!=='meadow')old('#meadow-army-demo-btn')?.click();
@@ -18003,6 +18028,20 @@ body.ktk-approved-art:has(#menu-overlay:not(.hidden)) #damage-numbers-container{
 
 
 
+<style id="ktk-yt08-information">
+#focus-menu .yt08-map-desc{font:500 clamp(10px,1.1vw,13px)/1.3 system-ui,sans-serif;color:#e7dfcf;text-align:center;max-width:100%}
+#focus-menu #fm-start-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+#focus-menu #yt08-match-summary{font:600 12px/1.4 system-ui,sans-serif;color:#f4ebd7;max-width:310px;overflow-wrap:anywhere;text-align:right}
+#focus-menu .yt08-settings-heading{margin-top:20px!important}
+#focus-menu .yt08-advanced{margin:12px 0;color:#d1ddd4;font-size:12px}
+#focus-menu .yt08-advanced summary{cursor:pointer}
+#focus-menu .yt08-advanced>label{margin-top:7px}
+#focus-menu [data-focus-map][aria-pressed=true] .fm-choice-text::after{content:' ✓';font-family:system-ui,sans-serif}
+#focus-menu [hidden]{display:none!important}
+#meadow-army-own-status[data-yt08-loss=critical]{color:#f8c47e!important;font-weight:750}
+#meadow-army-own-status[data-yt08-loss=lost]{color:#f7d1c2!important;font-weight:750}
+@media(max-width:780px){#focus-menu #fm-start-wrap{width:100%;justify-content:center}#focus-menu #yt08-match-summary{width:100%;max-width:none;text-align:center}#focus-menu .yt08-map-desc{font-size:11px}}
+</style>
 <style id="ktk-ui32-native-screen">
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body #menu-overlay#menu-overlay#menu-overlay.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
@@ -18061,7 +18100,7 @@ if(!overlay||!panel||!art){if(overlay){const message=document.createElement('div
 const header=document.createElement('header');header.className='ui32-header';header.innerHTML='<span>KILL THE KING</span><span class="ui32-stage-label" id="ui32-stage-label">Harita seçimi</span>';panel.insertBefore(header,panel.querySelector('.fm-main'));panel.insertBefore(panel.querySelector('.approved-class-gallery'),panel.querySelector('.fm-main'));
 panel.querySelector('#kiss-return-menu').addEventListener('click',()=>{if(arenaMatch.phase==='menu')stage('main');});
 const shapes={arena:'<path d="M24 74V43h12V30h11v13h16V30h11v13h12v31z"/><path d="M48 74V57h14v17"/>',meadow:'<path d="M19 73Q35 48 55 69Q74 46 91 73M27 65l20-38m-10 0 10 0 6 8m25 30L63 27m-6 8 6-8 10 0"/>',siege:'<path d="M19 76V35h13v10h10V35h26v10h10V35h13v41zM46 76V61h18v15M19 48h72"/><path d="M55 21v14m0-14 20 4-20 6"/>'};
-function stage(s){panel.dataset.stage=s;panel.querySelector('#ui32-stage-label').textContent=s==='pause'?'Oyun duraklatıldı':'';for(const d of panel.querySelectorAll('.fm-drawer'))d.hidden=true;for(const b of panel.querySelectorAll('[aria-controls]'))b.setAttribute('aria-expanded','false');overlay.scrollTop=0;}
+function stage(s){panel.dataset.stage=s;window.ktkSyncFocusMenu?.();panel.querySelector('#ui32-stage-label').textContent=s==='pause'?'Oyun duraklatıldı':'';for(const d of panel.querySelectorAll('.fm-drawer'))d.hidden=true;for(const b of panel.querySelectorAll('[aria-controls]'))b.setAttribute('aria-expanded','false');overlay.scrollTop=0;}
 for(const b of panel.querySelectorAll('[data-focus-map]')){const name=b.dataset.focusMap;const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('class','ui32-emblem');e.setAttribute('viewBox','0 0 110 126');e.setAttribute('aria-hidden','true');e.innerHTML='<path d="M55 5 101 23v55Q101 103 55 121Q9 103 9 78V23Z" fill="#222c2d" stroke="#d7bd8a" stroke-width="3"/><path d="M55 13 93 28v49Q93 96 55 112Q17 96 17 77V28Z" fill="none" stroke="#907951" stroke-width="1.5"/><g fill="none" stroke="#e4cc9d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+shapes[name]+'</g>';b.prepend(e);}
 let wasHidden=overlay.classList.contains('hidden');
 new MutationObserver(()=>{const hidden=overlay.classList.contains('hidden');if(wasHidden&&!hidden)stage(arenaMatch.phase==='paused'?'pause':'main');wasHidden=hidden;}).observe(overlay,{attributes:true,attributeFilter:['class']});
