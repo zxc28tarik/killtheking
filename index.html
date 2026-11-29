@@ -5799,6 +5799,19 @@ window.addEventListener('error', function(event) {
  const ROLE_COLORS={musket:0x78350f,pike:0x1d4ed8,bow:0x15803d,sword:0xb91c1c};
  const PART_NAMES=['leftLeg','rightLeg','torso','head','helmetGroup','leftArm','rightArm'];
  const ZERO=new Array(16).fill(0);
+ // YT-07: short local presentation, never a surviving combatant.
+ const FALL_SECONDS=.32,FALL_DISTANCE=32;
+ function fallProgress(remaining){return Math.max(0,Math.min(1,1-remaining/FALL_SECONDS));}
+ function canShowFall(unit,player){return !!player&&Math.hypot(unit.x-player.x,unit.z-player.z)<=FALL_DISTANCE;}
+ function contactMix(event,attacker,listener,yaw){
+  if(event.source==='player'||!attacker||!listener)return null;
+  const dx=event.x-listener.x,dz=event.z-listener.z,d=Math.hypot(dx,dz);
+  if(!Number.isFinite(d)||d>155)return null;
+  const pan=d>.001?Math.max(-1,Math.min(1,(dx*Math.cos(yaw)-dz*Math.sin(yaw))/d)):0;
+  const kind=event.kind==='shield'?'shield':attacker.type;
+  if(!TYPES.includes(kind)&&kind!=='shield')return null;
+  return {kind,distance:d,pan,gain:.12/(1+d/22),cutoff:Math.max(280,2500/(1+d/38))};
+ }
  function renderGeometry(THREE,fragments){
   let total=0;
   for(const f of fragments)total+=f.geometry.attributes.position.count;
@@ -5883,6 +5896,14 @@ window.addEventListener('error', function(event) {
    const marker=new THREE.Mesh(new THREE.ConeGeometry(.45,.7,5),new THREE.MeshBasicMaterial({color:0xf8d65b}));
    marker.position.y=5.25;banner.add(pole,flag,marker);group.add(banner);return banner;
   });
+  // One extra low-poly instance batch, not 140 new scene nodes.
+  const teamBands=new THREE.InstancedMesh(new THREE.CylinderGeometry(.194,.194,.115,8,1,true),
+   new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),state.soldiers.length);
+  teamBands.name='YT07 individual team sleeve band';teamBands.frustumCulled=false;teamBands.castShadow=false;
+  const teamBlue=new THREE.Color(0x4bbafa),teamRed=new THREE.Color(0xfc5c65);
+  for(const u of state.soldiers)teamBands.setColorAt(u.id,u.team==='blue'?teamBlue:teamRed);
+  group.add(teamBands);
+  const bandLocal=new THREE.Matrix4().makeTranslation(0,-.23,0),bandMatrix=new THREE.Matrix4();
   scene.add(group);
   // Arrow flight graphics: one bounded draw call, no per-arrow object churn.
   const arrowCapacity=96;
@@ -5905,6 +5926,9 @@ window.addEventListener('error', function(event) {
   const motionStates=state.soldiers.map((_,i)=>characterMotion.createState(i*.35));
   const lastPos=state.soldiers.map(s=>({x:s.x,z:s.z}));
   const hiddenLastFrame=new Uint8Array(state.soldiers.length);
+  const wasAlive=new Uint8Array(state.soldiers.length),fallRemaining=new Float32Array(state.soldiers.length);
+  const fallRotation=new THREE.Quaternion(),fallAxis=new THREE.Vector3(1,0,0);
+  for(const u of state.soldiers)wasAlive[u.id]=u.alive?1:0;
   const updatePerf={hiddenSoldiersSkipped:0,arrowMatricesWritten:0,alive:0,uploadedBatches:0,skippedBatchUploads:0};
   let previousBattle=state;
   function update(battle,dt=1/60){
@@ -5916,14 +5940,19 @@ window.addEventListener('error', function(event) {
     }
     previousBattle=battle;
     hiddenLastFrame.fill(0); // new game: all army slots must be painted once
+    fallRemaining.fill(0);for(const u of battle.soldiers){wasAlive[u.id]=u.alive?1:0;teamBands.setColorAt(u.id,u.team==='blue'?teamBlue:teamRed);}
+    teamBands.instanceColor.needsUpdate=true;
    }
    const delta=Math.min(.05,Math.max(0,Number.isFinite(dt)?dt:0));
    for(const role of Object.values(typeData))role.frameDirty=false;
-   let skipped=0,alive=0;
+   let skipped=0,alive=0,bandDirty=false;
    for(const s of battle.soldiers){
     const role=typeData[s.type],slot=role.slots.get(s.id);
+    if(s.alive){wasAlive[s.id]=1;fallRemaining[s.id]=0;}
+    else if(wasAlive[s.id]){wasAlive[s.id]=0;fallRemaining[s.id]=canShowFall(s,battle.playerPosition)?FALL_SECONDS:0;}
+    if(!s.alive&&hiddenLastFrame[s.id]&&fallRemaining[s.id]<=0){skipped++;continue;}
     const travel=Math.hypot(s.x-lastPos[s.id].x,s.z-lastPos[s.id].z);
-    const pose=characterMotion.update(motionStates[s.id],delta,{
+    let pose=characterMotion.update(motionStates[s.id],delta,{
      travel:Math.min(travel,3),role:role.originalRole,
      // Cooldown is not a mechanical bow windup.
      rangedWindup:0,
@@ -5932,15 +5961,17 @@ window.addEventListener('error', function(event) {
      stagger:0,hit:s.hitPose||0
     });
     lastPos[s.id].x=s.x;lastPos[s.id].z=s.z;
-    // Pose state advances exactly as before. Only the invisible zero-scale
-    // matrices need no repeat writes after the soldier's first death frame.
-    if(!s.alive&&hiddenLastFrame[s.id]){skipped++;continue;}
-    hiddenLastFrame[s.id]=s.alive?0:1;
+    // No persistent corpses; one bounded fall, then the original zero-scale slot.
+    const falling=!s.alive&&fallRemaining[s.id]>0;
+    const progress=falling?fallProgress(fallRemaining[s.id]):0;
+    if(falling)pose=characterMotion.deathPose(progress);
+    hiddenLastFrame[s.id]=s.alive||falling?0:1;
     if(s.alive)alive++;
     role.frameDirty=true; // OPT10: only fresh matrices require GPU buffer upload
     rootPosition.set(s.x,0,s.z);
     rootRotation.setFromAxisAngle(turnAxis,s.facing);
-    rootScale.copy(s.alive?normalScale:hidden);
+    if(falling){fallRotation.setFromAxisAngle(fallAxis,-progress*Math.PI*.49);rootRotation.multiply(fallRotation);}
+    rootScale.copy(s.alive||falling?normalScale:hidden);
     rootTransform.compose(rootPosition,rootRotation,rootScale);
     for(const name of PART_NAMES){
      const part=role.parts[name];
@@ -5955,9 +5986,11 @@ window.addEventListener('error', function(event) {
      jointTransform.compose(part.position,jointRotation,part.scale);
      worldJoint.multiplyMatrices(rootTransform,jointTransform);
      for(const mesh of part.meshes)mesh.setMatrixAt(slot,worldJoint);
+     if(name==='leftArm'){bandMatrix.multiplyMatrices(worldJoint,bandLocal);teamBands.setMatrixAt(s.id,bandMatrix);bandDirty=true;}
     }
    }
-   // OPT07: unchanged batches and soldier slots; only CPU transform work is skipped.
+   if(bandDirty)teamBands.instanceMatrix.needsUpdate=true;
+   // OPT07: unchanged soldier slots; only CPU transform work is skipped.
    updatePerf.hiddenSoldiersSkipped=skipped;
    updatePerf.alive=alive;
    let uploadedBatches=0,skippedBatchUploads=0;
@@ -5993,18 +6026,19 @@ window.addEventListener('error', function(event) {
     flightArrows.setMatrixAt(index,flightMatrix);
    }
    if(arrowCount)flightArrows.instanceMatrix.needsUpdate=true;
+   for(const u of battle.soldiers)if(fallRemaining[u.id]>0)fallRemaining[u.id]=Math.max(0,fallRemaining[u.id]-delta);
   }
   update(state,0);
   function dispose(){
    scene.remove(group);
    group.traverse(o=>{if(o.geometry)o.geometry.dispose();});
-   for(const banner of banners)banner.traverse(o=>{if(o.material)o.material.dispose();});
+   for(const banner of banners)banner.traverse(o=>{if(o.material)o.material.dispose();});teamBands.material.dispose();
   }
-  return {group,update,dispose,roles:typeData,banners,flightArrows,
+  return {group,update,dispose,roles:typeData,banners,flightArrows,teamBands,isFalling:id=>fallRemaining[id]>0||(!wasAlive[id]&&!hiddenLastFrame[id]),
    performance:()=>({...updatePerf}),
-   drawBatches:1+Object.values(typeData).reduce((sum,x)=>sum+x.batches,0)};
+   drawBatches:2+Object.values(typeData).reduce((sum,x)=>sum+x.batches,0)};
  }
- return {create,ORIGINAL_ROLES,PART_NAMES};
+ return {create,ORIGINAL_ROLES,PART_NAMES,fallProgress,canShowFall,contactMix};
 });
 
 </script>
@@ -6028,7 +6062,7 @@ window.addEventListener('error', function(event) {
             constructor() {
                 this.ctx = null;
                 this.master = null;
-                this.volume = .8;
+                this.volume = .8;this.battleContactAt=-Infinity;this.battleNoise=null;
             }
             setVolume(value) {
                 this.volume = ArenaSettings.normalize({volume:value}).volume;
@@ -6278,20 +6312,45 @@ window.addEventListener('error', function(event) {
                 osc.start(now);
                 osc.stop(now + 0.28);
             }
+            // Actual non-player contact sounds, limited independently of personal hit feedback.
+            playBattleContacts(events,state,listener,yaw){
+                if(!this.ctx||this.ctx.state!=='running'||!this.volume||!events.length)return;
+                const now=this.ctx.currentTime;
+                if(now-this.battleContactAt<.16)return;
+                let nearest=null;
+                for(const e of events){
+                    const mix=ArenaArmyRender.contactMix(e,state.soldiers[e.attackerId],listener,yaw);
+                    if(mix&&(!nearest||mix.distance<nearest.distance))nearest=mix;
+                }
+                if(!nearest)return;
+                this.battleContactAt=now;
+                if(!this.battleNoise){
+                    const n=Math.floor(this.ctx.sampleRate*.18);this.battleNoise=this.ctx.createBuffer(1,n,this.ctx.sampleRate);
+                    const data=this.battleNoise.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);
+                }
+                const src=this.ctx.createBufferSource(),filter=this.ctx.createBiquadFilter(),gain=this.ctx.createGain();
+                const profile={shield:[2100,.11,1.5],sword:[1300,.09,1.3],pike:[700,.10,.9],bow:[900,.065,.8],musket:[400,.16,.65]}[nearest.kind];
+                src.buffer=this.battleNoise;filter.type='bandpass';filter.Q.value=profile[2];
+                filter.frequency.value=Math.min(profile[0],nearest.cutoff);
+                gain.gain.setValueAtTime(nearest.gain,now);gain.gain.exponentialRampToValueAtTime(.0001,now+profile[1]);
+                src.connect(filter);filter.connect(gain);
+                if(this.ctx.createStereoPanner){const pan=this.ctx.createStereoPanner();pan.pan.value=nearest.pan;gain.connect(pan);pan.connect(this.master||this.ctx.destination);}
+                else gain.connect(this.master||this.ctx.destination);
+                src.start(now);src.stop(now+profile[1]);
+            }
             playReloadStep(step = 1) {
                 if (!this.ctx) return;
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(360 + step * 140, now);
-                osc.frequency.setValueAtTime(520 + step * 160, now + 0.04);
-                gain.gain.setValueAtTime(0.16, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
-                osc.connect(gain);
-                gain.connect((this.master || this.ctx.destination));
-                osc.start(now);
-                osc.stop(now + 0.09);
+                // Different timbres for the existing three UI stages; no timing changes.
+                const profile=step===1?['triangle',260,125,.13,.08]:step===2?['triangle',180,68,.17,.12]:['square',880,420,.055,.09];
+                osc.type=profile[0];osc.frequency.setValueAtTime(profile[1],now);
+                osc.frequency.exponentialRampToValueAtTime(profile[2],now+profile[3]);
+                gain.gain.setValueAtTime(profile[4],now);
+                gain.gain.exponentialRampToValueAtTime(.001,now+profile[3]);
+                osc.connect(gain);gain.connect(this.master||this.ctx.destination);
+                osc.start(now);osc.stop(now+profile[3]);
             }
         }
         const sfx = new SoundFX();
@@ -9557,7 +9616,7 @@ const KTKCalmUIV25=(()=>{
             bumpScale: 0.03,
             color: 0xffffff,
             metalness: 0.92,
-            roughness: 0.16
+            roughness: 0.23
         });
         const gunmetalMat = new THREE.MeshStandardMaterial({
             map: armorPlateBundle.map,
@@ -9662,7 +9721,7 @@ const KTKCalmUIV25=(()=>{
             bumpMap: armorPlateBundle.bumpMap,
             bumpScale: 0.06,
             metalness: 0.90,
-            roughness: 0.20
+            roughness: 0.28
         });
         const chainmailMat = new THREE.MeshStandardMaterial({
             map: chainmailTex,
@@ -11139,6 +11198,10 @@ const KTKCalmUIV25=(()=>{
             if(!group)continue;
             const slot=group.slots.get(u.id);
             if(slot===undefined)continue;
+            if(meadowBattleVisual.teamBands){
+              const bands=meadowBattleVisual.teamBands;bands.getMatrixAt(u.id,nativeSiegeTowerMatrix);
+              nativeSiegeTowerMatrix.elements[13]+=walk.y;bands.setMatrixAt(u.id,nativeSiegeTowerMatrix);bands.instanceMatrix.needsUpdate=true;
+            }
             for(const part of Object.values(group.parts)){
               for(const inst of part.meshes){
                 inst.getMatrixAt(slot,nativeSiegeTowerMatrix);
@@ -12905,8 +12968,8 @@ const KTKCalmUIV25=(()=>{
             showImpactScreen(isHeadshot, lethal, melee);
         }
 
-        function triggerHitmarker(isHeadshot = false, lethal = false) {
-            sfx.playHitmarker(isHeadshot);
+        function triggerHitmarker(isHeadshot = false, lethal = false, playTone = true) {
+            if(playTone)sfx.playHitmarker(isHeadshot);
             const hm = document.getElementById('hitmarker');
             hm.classList.toggle('hitmarker-head', isHeadshot);
             hm.classList.toggle('hitmarker-kill', lethal);
@@ -13035,7 +13098,7 @@ const KTKCalmUIV25=(()=>{
             const knock = bot.mesh.position.clone().sub(player.pos);
             knock.y = 0;
             if (knock.lengthSq() > 0.0001) applyBotWorldKnockback(bot, knock, lethal ? 0.35 : 0.16);
-            triggerHitmarker(isHeadshot, lethal);
+            triggerHitmarker(isHeadshot, lethal, false);
             registerConfirmedHit(weaponName, isHeadshot, lethal, dmg);
 
             const hitPos = impactPoint ? impactPoint.clone() : bot.mesh.position.clone().add(new THREE.Vector3(0, isHeadshot ? 2.6 : 1.6, 0));
@@ -13586,7 +13649,7 @@ const KTKCalmUIV25=(()=>{
             }
             const pos=new THREE.Vector3(hit.point?.x??hit.soldier.x,
                 hit.point?.y??1.7,hit.point?.z??hit.soldier.z);
-            triggerHitmarker(hit.zone==='head',result.killed);
+            triggerHitmarker(hit.zone==='head',result.killed,false);
             registerConfirmedHit(weaponName,hit.zone==='head',result.killed,result.damage);
             spawnFloatingDamage(pos,result.damage,hit.zone==='head');
             if(result.killed){
@@ -16659,6 +16722,7 @@ const KTKRoundPerformance = (() => {
                 // Make actual soldier-vs-soldier casualties visible, without
                 // spawning hundreds of DOM labels or 3D particle meshes/frame.
                 const recentHits=ArenaArmyBattle.drainCombatEvents(meadowBattleState);
+                sfx.playBattleContacts(recentHits,meadowBattleState,player.pos,player.yaw);
                 let visibleHits=0;
                 for(const h of recentHits){
                     if(h.source==='player'||visibleHits>=3)continue;
@@ -16971,15 +17035,15 @@ const KTKRoundPerformance = (() => {
                     if(matrixPolicy)matrixPolicy.begin();
                     for(const entry of roles){
                         const {role,radius,triangles,meshes,slots}=entry;
-                        slots.length=0;
+                        slots.length=0;let visibleAlive=0;
                         stats.fullTriangles+=triangles*role.slots.size;
                         for(const [id,slot] of role.slots){
                             const unit=battle.soldiers[id];
-                            if(!unit?.alive){stats.dead++;continue;}
-                            stats.alive++;
+                            if(!unit?.alive){stats.dead++;if(!unit||!visual.isFalling?.(id))continue;}
+                            else stats.alive++;
                             if(matrixPolicy){
-                                if(matrixPolicy.visible(role,slot,frustum))slots.push(slot);
-                                else stats.culledAlive++;
+                                if(matrixPolicy.visible(role,slot,frustum)){slots.push(slot);if(unit.alive)visibleAlive++;}
+                                else if(unit.alive)stats.culledAlive++;
                                 continue;
                             }
                             sphere.center.set(unit.x,0,unit.z);sphere.radius=radius;
@@ -16987,11 +17051,11 @@ const KTKRoundPerformance = (() => {
                             // Invalid bounds must never make a living soldier disappear.
                             const finite=Number.isFinite(sphere.radius)&&Number.isFinite(sphere.center.x)&&
                                 Number.isFinite(sphere.center.y)&&Number.isFinite(sphere.center.z);
-                            if(!finite||frustum.intersectsSphere(sphere))slots.push(slot);
-                            else stats.culledAlive++;
+                            if(!finite||frustum.intersectsSphere(sphere)){slots.push(slot);if(unit.alive)visibleAlive++;}
+                            else if(unit.alive)stats.culledAlive++;
                         }
                         slots.sort((a,b)=>a-b);
-                        stats.visible+=slots.length;
+                        stats.visible+=visibleAlive;
                         stats.submittedTriangles+=triangles*slots.length;
                         if(slots.length===role.slots.size)continue;
                         // OPT19: sorted unique slots always satisfy slots[i] >= i.

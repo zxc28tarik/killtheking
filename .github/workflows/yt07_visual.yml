@@ -1,0 +1,38 @@
+name: YT-07 Visual comparison evidence
+on:
+  push:
+    branches: [main]
+    paths: ['qa/yt07_visual.mjs','.github/workflows/yt07_visual.yml']
+  workflow_dispatch:
+jobs:
+  visual:
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [arena, meadow, siege]
+        variant: [before, after]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      KTK_MAP: ${{ matrix.map }}
+      KTK_VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - if: matrix.variant == 'before'
+        run: |
+          git show 8b6e223d9d88edd041582af1f1f323ea2218e3f4:index.html > yt07-before.html
+          echo "KTK_HTML=yt07-before.html" >> "$GITHUB_ENV"
+      - run: node --check qa/yt07_visual.mjs && node qa/yt07_visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yt07-${{ matrix.map }}-${{ matrix.variant }}
+          path: yt07-evidence/
+          if-no-files-found: warn
