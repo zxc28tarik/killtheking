@@ -14,7 +14,7 @@ test('OPT08 historic 140-army render baseline is pinned, not a synthetic rewrite
  assert.doesNotMatch(historic,/hiddenLastFrame/);
  assert.match(scripts[27],/root\.ArenaArmyRender=api;/);
  assert.match(scripts[27],/hiddenLastFrame/);
- assert.equal(scripts.length,31);
+ assert.equal(scripts.length,29);
 });
 test('OPT08 CPU fixture exercises death density, projectile saturation and exact matrix parity',()=>{
  for(const code of ['dead:0,arrows:0','dead:35,arrows:0','dead:70,arrows:0',

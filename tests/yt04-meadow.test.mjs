@@ -14,10 +14,10 @@ test('YT04 cover experiment is symmetric, off deployment and uses genuine solid 
  assert.equal(fieldRegion(-150,0,'blue'),'rear');assert.equal(fieldRegion(150,0,'red'),'rear');assert.equal(fieldRegion(0,130,'blue'),'flank');assert.equal(fieldRegion(0,0,'blue'),'center');
  const snap=measureField(state);assert.equal(Object.values(snap.units.blue).reduce((a,b)=>a+b,0),70);assert.equal(Object.values(snap.units.red).reduce((a,b)=>a+b,0),70);
 });
-test('YT04 production preserves fixed seed, map scale, duration options and communicates actual outcome',()=>{
+test('YT04 production preserves fixed seed, map scale, menu-free duration control and communicates actual outcome',()=>{
  assert.match(html,/MEYDAN SAVAŞI • 140 ASKER • '\+\(result\.battleReason==='elimination'\?'ORDUNUN TÜKENMESİ':'SÜRE SONU · KALAN ASKER SAYISI'/);
- assert.match(html,/id="fm-meadow-duration-note"/);assert.match(html,/Dış koruluklar dekoratif/);
+ assert.doesNotMatch(html,/id="fm-meadow-duration-note"/);
  assert.match(html,/ArenaArmyBattle\.create\(1600,armyTypeByClass\[player\.classIdx\]\)/);
- for(const n of [120,240,480])assert.ok(html.includes('data-focus-duration="'+n+'"'));
+ assert.doesNotMatch(html,/data-focus-duration=/);
  assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
 });

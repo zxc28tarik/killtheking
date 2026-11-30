@@ -21,26 +21,8 @@ test('YT08 result communication follows existing mode and outcome',()=>{
  assert.match(A.describeOutcome('siege','ffa',{battleReason:'castle-capture'}),/15 saniye/);
  assert.match(A.describeOutcome('siege','ffa',{battleReason:'time-limit'}),/Savunma kazandı/);
 });
-test('YT08 single visible menu, native button and real state remain wired',()=>{
- assert.match(h,/function mapChoice\(\)\{return nativeSiegeMode\?'siege':meadowBattleMode\?'meadow':'arena';\}/);
- assert.match(h,/ArenaMatch\.describeSelection\(chosen,arenaMode,player\.classIdx,arenaMatch\.durationSeconds\)/);
- assert.match(h,/appendChild\(nativePlay\)/);
- assert.match(h,/id="ktk-engine-menu-bindings" hidden inert aria-hidden="true"/);
+test('MENU-DELETE01 removes startup UI while keeping real match result nodes',()=>{
+ for(const token of ['menu-overlay','focus-menu','ktk-engine-menu-bindings','data-focus-map','data-approved-class','yt08-practice','ktk-ui32-controller','yt08-match-lock'])assert.equal(h.includes(token),false,token);
  assert.match(h,/id="yt08-result-contribution"/);
- assert.match(h,/id="yt08-practice"/);
  assert.equal(h,fs.readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
-});
-
-test('YT08 match lock reflects transitions without unchanged DOM writes',()=>{
- const code=h.match(/const matchLock=panel\.querySelector\('#yt08-match-lock'\);\s*if\(matchLock\.hidden===locked\)matchLock\.hidden=!locked;/)?.[0];
- assert.ok(code);
- let hidden=true,writes=0;
- const el={get hidden(){return hidden;},set hidden(value){hidden=value;writes++;}};
- const sync=locked=>vm.runInNewContext(code,{locked,panel:{querySelector:()=>el}});
- for(let i=0;i<5;i++)sync(false);
- assert.equal(writes,0);assert.equal(hidden,true);
- for(let i=0;i<5;i++)sync(true);
- assert.equal(writes,1);assert.equal(hidden,false);
- for(let i=0;i<5;i++)sync(false);
- assert.equal(writes,2);assert.equal(hidden,true);
 });

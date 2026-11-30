@@ -16,11 +16,11 @@ class Geometry {
 class Attribute {
     constructor(array,itemSize){this.array=array;this.itemSize=itemSize;}
 }
-test('GR01 31 scripts preserved and HTML main game script remains valid',()=>{
-    assert.equal(scripts.length,31);
+test('GR01 29 scripts preserved and HTML main game script remains valid',()=>{
+    assert.equal(scripts.length,29);
     assert.doesNotThrow(()=>new Script(main));
-    assert.match(html,/id="ktk-ui32-controller"/);
-    assert.match(html,/id="native-siege-start"/);
+    assert.doesNotMatch(html,/id="ktk-ui32-controller"/);
+    assert.doesNotMatch(html,/id="native-siege-start"/);
 });
 test('GR01 original Meshy model decodes with 178 vertices, 156 faces and ground pivot',()=>{
     const start=main.indexOf('        const KTK_MESHY_GRASS_DATA=');

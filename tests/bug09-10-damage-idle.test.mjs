@@ -80,7 +80,7 @@ test('BUG10 resize, quality, camera, atmosphere and scene changes invalidate fro
  assert.match(wrapper,/renderer\.render\(scene,camera\);return;/);
  assert.match(wrapper,/try\{\s*meadowArmyVisibility\.prepare\(meadowBattleState,camera\);\s*renderer\.render\(scene,camera\);\s*\}finally\{meadowArmyVisibility\.restore\(\);\}/);
 });
-test('BUG09/10 canonical HTML identical, all original 31 script boundaries retained',()=>{
+test('BUG09/10 canonical HTML identical, all original 29 script boundaries retained',()=>{
  assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
- assert.equal(scripts.length,31);
+ assert.equal(scripts.length,29);
 });

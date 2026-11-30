@@ -76,5 +76,5 @@ test('BUG06 pending invisible buffer updates union and reset after upload',()=>{
 });
 test('BUG05/06 identical canonical HTML and original engine scripts preserved',()=>{
  assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
- assert.equal(scripts.length,31);assert.match(main,/cullGrassChunks\(meadowDenseGrass,camera\)/);
+ assert.equal(scripts.length,29);assert.match(main,/cullGrassChunks\(meadowDenseGrass,camera\)/);
 });

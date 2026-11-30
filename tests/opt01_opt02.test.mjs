@@ -52,7 +52,7 @@ const THREE={
 };
 
 test('OPT: all 31 original HTML script boundaries remain and main JS parses',()=>{
- assert.equal(scripts.length,31);
+ assert.equal(scripts.length,29);
  assert.doesNotThrow(()=>new Script(main,{filename:'ktk-runtime.js'}));
 });
 

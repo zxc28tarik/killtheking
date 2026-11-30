@@ -208,7 +208,7 @@ body.ktk-kiss-debug #kiss-motion-row{display:flex}
 #kiss-health-panel{width:clamp(120px,23vw,270px)}
 #kiss-weapon-panel{min-width:0!important;width:clamp(125px,24vw,260px);max-width:42vw;overflow-wrap:anywhere}
 #kiss-weapon-panel #hud-ability-badge{white-space:normal}
-#kiss-debug-toggle{accent-color:#97b3a7}
+
 #kiss-class-notice[hidden]{display:none!important}
 #kiss-class-notice{font:600 12px system-ui;padding:6px 10px;text-align:center}
 #medal-container .medal-anim,#kill-feed>div{border-width:1px!important;box-shadow:none!important;font-size:11px!important}
@@ -8408,7 +8408,6 @@ const KTKNativeUiV23=(()=>{
  function status(doc){
   return {installed:!!doc?.getElementById(STYLE_ID)&&!!doc?.body?.classList?.contains('ktk-ui-v23'),
    roleCards:[...cards].filter(c=>!!c.getAttribute('data-ktk-v23-role')).length,
-   classCards:cards.length,originalMaps:doc?.getElementById('arena-map-controls')?.querySelectorAll('button').length||0,
    originalSiegeControls:doc?.getElementById('native-siege-panel')?.querySelectorAll('button').length||0,
    v21Retained:!!doc?.body?.classList?.contains('ktk-ui-v21'),v22Retained:!!doc?.body?.classList?.contains('ktk-ui-v22'),
    sameOriginalCanvas:!!doc?.getElementById('game-canvas'),cosmeticOnly:true,noAdditionalInputs:true};
@@ -14779,7 +14778,11 @@ const KTKCalmUIV25=(()=>{
         // Apply saved engine settings without startup controls.
         mouseSensitivity=gameSettings.sensitivity;
         sfx.setVolume(gameSettings.volume);
-        renderer.setPixelRatio(ktkQualityPixelRatio(gameSettings.quality,window.devicePixelRatio));
+        const targetRatio=ktkQualityPixelRatio(gameSettings.quality,window.devicePixelRatio);
+        if(Math.abs(renderer.getPixelRatio()-targetRatio)>.001){
+            renderer.setPixelRatio(targetRatio);
+            invalidateIdleScene();
+        }
         // Direct canvas click starts or resumes the existing default match.
         canvas.addEventListener('click',()=>{
             if(armyTacticalOpen||arenaMatch.phase==='results'||document.pointerLockElement===canvas)return;
@@ -17225,9 +17228,9 @@ const KTKRoundPerformance = (() => {
             const now = performance.now();
             const rawDt = (now - lastTime) / 1000;
             lastTime = now;
-            // BUG09/10: cleanup continues even under the opaque menu; GPU work does not.
+            // BUG09/10: bounded cleanup and frozen-frame rendering.
             if(damageNumberActive.length)expireDamageNumbers(now);
-            const hidden=false;
+            const hidden=false; // No startup overlay remains.
             const playing=isGameActive&&arenaMatch.phase==='playing';
             if(!shouldRenderScene(idleSceneState,playing,hidden))return;
             if(playing){

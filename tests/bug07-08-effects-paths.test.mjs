@@ -75,7 +75,7 @@ test('BUG08 genuine routes stay clear; tangent, invalid and zero length handled'
  assert.equal(v.pathClear([pt(0,130)],1),true);
  assert.equal(d.pathClear([pt(0,-70),pt(0,-70)],1),true);
 });
-test('BUG08 canonical HTML identical and all original 31 script boundaries retained',()=>{
+test('BUG08 canonical HTML identical and all original 29 script boundaries retained',()=>{
  assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
- assert.equal(scripts.length,31);
+ assert.equal(scripts.length,29);
 });
