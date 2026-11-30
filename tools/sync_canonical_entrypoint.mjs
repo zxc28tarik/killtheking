@@ -15,7 +15,7 @@ if(!['--check','--write'].includes(mode))throw Error('Expected --check or --writ
 // UI32 review branch: the self-contained native menu candidate is the release source.
 // Keep the archived builder available without letting it silently replace this menu.
 const html=readFileSync(resolve(root,'playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html'),'utf8');
-if(html.includes('id="ktk-ui32-controller"')||html.includes('id="native-siege-start"')||!html.includes('ktkNativeSiegeMapStatus')||html.includes('ktk-source-siege')||html.includes('data-ktk-launch='))throw Error('Incorrect menu-free native candidate');
+if(html.includes('id="ktk-ui32-controller"')||html.includes('id="native-siege-start"')||!html.includes('ktkNativeSiegeMapStatus')||html.includes('ktk-source-siege')||html.includes('data-ktk-launch='))throw Error('Incorrect native entry candidate');
 const baseline=buildCanonical(readFileSync(resolve(root,'recovered/native-siege/KillTheKing_AK_NATIVE_09_original_game_siege_map.html'),'utf8'));
 const scripts=s=>Array.from(s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi),m=>m[1]);
 const oldScripts=scripts(baseline.html),candidateScripts=scripts(html);
@@ -26,7 +26,7 @@ const oldScripts=scripts(baseline.html),candidateScripts=scripts(html);
 const historicalArmyBlob='7936fa83981fb4ed0beb1900e5224da816c653d7'; // BUG13/14 historical approval
 const approvedArmyBlob='9a2affa47964e015e1201d1eb8b2b5c9194f6ea3'; // YT06 read-only feedback, exact reversal == historical pin
 const approvedMotionBlob='3ece1139a14334b73a052d5d306d6b6db0a6d998'; // YT07 reload/draw presentation
-const approvedMatchBlob='c5d61b1c5a5f922916061bdcf340d2de24a4177f'; // YT08 presentation-only helpers
+const approvedMatchBlob='e406e254562da5edd9671c975b0bc7a2413159ac'; // YT08 presentation-only helpers
 // OPT07: isolated render-only module review (real r128 matrix, death/revive,
 // active arrow and canonical tests). Script 26 remains separately pinned.
 const approvedArmyRenderBlob='d13295632aefdb8e66802915178ebc3ba4063e8d'; // FINAL-A: YT07 fall/team band + OPT07 pose continuity and OPT10 actual matrix accounting; 26 real r128 checks; full CI required

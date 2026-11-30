@@ -5,13 +5,14 @@ import vm from 'node:vm';
 const h=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const script=[...h.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).find(s=>s.includes('root.ArenaMatch=api'));
 const ctx=vm.createContext({});vm.runInContext(script,ctx);const A=ctx.ArenaMatch;
-test('YT08 authoritative summary of all map, class, mode and duration inputs',()=>{
- for(const map of ['arena','meadow','siege'])for(const mode of ['ffa','tdm'])for(let cls=0;cls<4;cls++)for(const sec of [120,240,480]){
-  const desc=A.describeSelection(map,mode,cls,sec);
-  assert.ok(desc.endsWith(sec/60+' dk'));assert.ok(desc.includes(['Kılıçlı','Mızraklı','Okçu','Tüfekçi'][cls]));
-  if(map==='arena')assert.ok(desc.includes(mode==='tdm'?'4v3':'7 savaşçı'));
-  else{assert.ok(desc.includes('70 / 70'));assert.doesNotMatch(desc,/4v3|Herkes tek/);}
- }
+test('New entry has one menu, three map and four role values, and real summary wiring',()=>{
+ assert.equal((h.match(/id="ktk-entry"/g)||[]).length,1);
+ assert.deepEqual([...h.matchAll(/name="map" value="([^"]+)"/g)].map(m=>m[1]),['arena','meadow','siege']);
+ assert.deepEqual([...h.matchAll(/name="role" value="([^"]+)"/g)].map(m=>m[1]),['0','1','2','3']);
+ assert.match(h,/id="ktk-entry-summary"/);
+ assert.match(h,/ArenaMatch\.configure\(arenaMatch,q\.duration\)/);
+ assert.match(h,/selectClass\(q\.role\)/);
+ assert.match(h,/switchArenaMap\(q\.map==='meadow'\?'meadow':'castle'\)/);
 });
 test('YT08 result communication follows existing mode and outcome',()=>{
  assert.match(A.describeOutcome('arena','ffa',{}),/daha az ölüm/);

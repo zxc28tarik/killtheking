@@ -6897,7 +6897,8 @@ window.addEventListener('error', function(event) {
         // ============================================================================
         const idleSceneState={dirty:true,rendered:0,skipped:0,wasPlaying:false};
         function invalidateIdleScene(){idleSceneState.dirty=true;}
-        function shouldRenderScene(state,playing){
+        function shouldRenderScene(state,playing,hidden){
+            if(hidden){state.dirty=true;state.wasPlaying=false;state.skipped++;return false;}
             const needed=playing||state.dirty||state.wasPlaying;
             state.wasPlaying=playing;
             if(!needed)state.skipped++;
@@ -17280,7 +17281,8 @@ const KTKRoundPerformance = (() => {
             // BUG09/10: bounded cleanup and frozen-frame rendering.
             if(damageNumberActive.length)expireDamageNumbers(now);
             const playing=isGameActive&&arenaMatch.phase==='playing';
-            if(!shouldRenderScene(idleSceneState,playing))return;
+            const hidden=!document.getElementById('ktk-entry').hidden;
+            if(!shouldRenderScene(idleSceneState,playing,hidden))return;
             if(playing){
                 KTKRoundPerformance.record(performanceSamples,rawDt);
                 fpsFrames++;fpsTimer+=Math.max(0,rawDt);
@@ -17377,7 +17379,7 @@ const KTKRoundPerformance = (() => {
                 const q=selection();
                 document.getElementById('ktk-entry-mode-row').hidden=q.map!=='arena';
                 document.getElementById('ktk-entry-summary').textContent=
-                    [mapNames[q.map],classNames[q.role],q.map==='arena'?(q.mode==='tdm'?'4 / 3':'7 savaşçı'):'70 / 70',q.duration/60+' dk'].join(' · ');
+                    [mapNames[q.map],classNames[q.role],q.map==='arena'?(q.mode==='tdm'?'4v3':'7 savaşçı'):'70 / 70',q.duration/60+' dk'].join(' · ');
             }
             function applySettings(){
                 gameSettings=ArenaSettings.normalize({sensitivity:Number(fields.sensitivity.value),volume:Number(fields.volume.value),quality:fields.quality.value,lowMotion:fields.lowMotion.checked});
@@ -17414,6 +17416,7 @@ const KTKRoundPerformance = (() => {
                     resetFreeForAllRound();
                     screen.hidden=true;
                     screen.inert=true;
+                    invalidateIdleScene();
                     requestGamePointer();
                 }catch(e){
                     isGameActive=false;
