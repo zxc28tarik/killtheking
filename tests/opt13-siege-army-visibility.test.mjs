@@ -67,3 +67,27 @@ test('OPT13 siege and meadow routing keep original army code and canonical files
  assert.match(html,/nativeSiegeTowerMatrix\.elements\[13\]\+=walk\.y/);
  assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
 });
+
+test('OPT27 affine bound retains rotation, nonuniform stretch and shear conservatively',()=>{
+ const bound=runInNewContext(html.slice(html.indexOf('function siegeAffineRadiusScale('),html.indexOf('        function createSiegeArmyVisibility('))+'\nsiegeAffineRadiusScale;',ctx);
+ assert.ok(Math.abs(bound(new T.Matrix4().makeRotationY(.71).elements)-1)<1e-10);
+ assert.ok(Math.abs(bound(new T.Matrix4().makeScale(2,3,4).elements)-4)<1e-10);
+ const e=[1,2,0,0,3,1,0,0,0,0,2,0,0,0,0,1],r=bound(e);
+ for(let i=0;i<360;i++){
+  const a=i*Math.PI/180,x=Math.cos(a),y=Math.sin(a);
+  assert.ok(Math.hypot(x+3*y,2*x+y)<=r+1e-10);
+ }
+ assert.equal(bound([1,0,0,1,0,1,0,0,0,0,1,0,0,0,0,1]),Infinity);
+ assert.equal(bound([NaN,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),Infinity);
+});
+test('OPT27 tighter rigid joint bounds reject only off-frustum slots in controlled fixture',()=>{
+ const group=new T.Group(),mesh=new T.InstancedMesh(new T.BoxGeometry(1,2,1),new T.MeshBasicMaterial(),140);
+ group.add(mesh);
+ const soldiers=Array.from({length:140},(_,i)=>({alive:true,x:(i%35-17)*1.5,z:-10-Math.floor(i/35)*8}));
+ for(let i=0;i<140;i++)mesh.setMatrixAt(i,new T.Matrix4().makeTranslation(soldiers[i].x,1,soldiers[i].z));
+ const visual={group,roles:{sword:{slots:new Map(soldiers.map((s,i)=>[i,i])),parts:{body:{position:new T.Vector3(0,1,0),scale:new T.Vector3(1,1,1),meshes:[mesh]}}}}};
+ const camera=new T.PerspectiveCamera(30,1,.1,200);camera.position.set(0,1,0);camera.lookAt(0,1,-15);
+ const saved=matrices(mesh),c=create(T,visual),stats=c.prepare({soldiers},camera);
+ assert.equal(stats.alive,140);assert.equal(stats.visible,38);assert.equal(stats.submittedTriangles,456);
+ c.restore();assert.equal(mesh.count,140);assert.deepEqual(matrices(mesh),saved);
+});
