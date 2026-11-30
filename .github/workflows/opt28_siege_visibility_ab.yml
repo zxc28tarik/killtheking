@@ -1,4 +1,4 @@
-name: OPT-28/29/30 real siege visibility A-B-A
+name: OPT-28/29/30/31 real siege visibility comparison
 on:
   push:
     branches: [main]
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [bounds, matrix, box]
+        variant: [bounds, matrix, box, joint]
     env:
       KTK_VISIBILITY_AB: ${{ matrix.variant }}
     runs-on: ubuntu-24.04

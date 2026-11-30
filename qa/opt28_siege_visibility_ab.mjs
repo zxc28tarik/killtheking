@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
 import {installCaptureGate,withStableFrame} from './final_capture.mjs';
 const variant=process.env.KTK_VISIBILITY_AB||'bounds';
-assert.ok(['bounds','matrix','box'].includes(variant));
-const report={source:process.env.GITHUB_SHA??null,variant,method:variant==='bounds'?'frozen actual Siege scene, original Frobenius radius vs current OPT27 radius, A/B/A raw WebGL pixel equality and draw submission; not natural FPS':variant==='matrix'?'frozen actual Siege scene, OPT19 in-place vs OPT29 adaptive scratch compaction, same bounds, A/B/A raw WebGL pixel equality; not natural FPS':'frozen actual Siege scene, OPT27 sphere vs OPT30 sphere plus affine box, A/B/A raw WebGL pixel equality; not natural FPS',samples:[],errors:[]};
+assert.ok(['bounds','matrix','box','joint'].includes(variant));
+const report={source:process.env.GITHUB_SHA??null,variant,method:variant==='bounds'?'frozen actual Siege scene, original Frobenius radius vs current OPT27 radius, A/B/A raw WebGL pixel equality and draw submission; not natural FPS':variant==='matrix'?'frozen actual Siege scene, OPT19 in-place vs OPT29 adaptive scratch compaction, same bounds, A/B/A raw WebGL pixel equality; not natural FPS':variant==='box'?'frozen actual Siege scene, OPT27 sphere vs OPT30 sphere plus affine box, A/B/A raw WebGL pixel equality; not natural FPS':'QA-only OPT31 joint-group compaction vs current soldier-group compaction, warm A/B/B/A identical frozen state; no production change or FPS claim',samples:[],errors:[]};
 const browser=await yt01Launch(chromium,process.env);
 try{
  const p=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
@@ -40,6 +40,35 @@ try{
     }finally{createMeadowArmyVisibility=factory;}
     newCompactor=createSiegeArmyVisibility(THREE,meadowBattleVisual);
    }
+   // OPT31: same existing conservative policy, but one role entry per rig joint.
+   // A part group shares the original slots and all of its original meshes.
+   // No new models, material changes, shadow changes, or simulation changes.
+   const matrixSnapshots=[];
+   if(variant==='joint'){
+    const visual=meadowBattleVisual,roles={},seen=new Set();
+    for(const [type,role] of Object.entries(visual.roles)){
+     for(const [name,part] of Object.entries(role.parts)){
+      if(!part.meshes.length)continue;
+      roles[type+'/'+name]={slots:role.slots,parts:{[name]:part}};
+      for(const mesh of part.meshes){
+       if(seen.has(mesh))throw Error('joint prototype: duplicate mesh');
+       seen.add(mesh);
+       const attr=mesh.instanceMatrix,array=attr.array;
+       matrixSnapshots.push({mesh,attr,array,count:mesh.count,visible:mesh.visible,bits:new Uint32Array(array.buffer,array.byteOffset,array.length).slice()});
+      }
+     }
+    }
+    if(!seen.size)throw Error('joint prototype: no source meshes');
+    oldCompactor=createSiegeArmyVisibility(THREE,visual);
+    newCompactor=createSiegeArmyVisibility(THREE,{group:visual.group,roles,isFalling:id=>visual.isFalling?.(id)});
+   }
+   const verifyRestore=()=>{
+    for(const r of matrixSnapshots){
+     if(r.mesh.instanceMatrix!==r.attr||r.attr.array!==r.array||r.mesh.count!==r.count||r.mesh.visible!==r.visible)throw Error('joint prototype changed source identity/count/visibility');
+     const bits=new Uint32Array(r.array.buffer,r.array.byteOffset,r.array.length);
+     if(!bits.every((v,i)=>v===r.bits[i]))throw Error('joint prototype changed source matrix bytes');
+    }
+   };
    const gl=renderer.getContext();
    const width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
    const draw=baseline=>{
@@ -55,7 +84,10 @@ try{
     const pixels=new Uint8Array(width*height*4);
     gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
     if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL readback failed');
-    return {pixels,submitMs,readbackTotalMs:performance.now()-start,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,visibility:window.ktkSiegeArmyVisibilityStatus()};
+    const readbackTotalMs=performance.now()-start;
+    const result={pixels,submitMs,readbackTotalMs,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,visibility:window.ktkSiegeArmyVisibilityStatus(),liveSoldiers:meadowBattleState.soldiers.filter(s=>s.alive).length};
+    verifyRestore();
+    return result;
    };
    const diff=(a,b)=>{
     let pixels=0,max=0;
@@ -79,9 +111,13 @@ try{
      camera.position.copy(view.position);
      if(view.quaternion)camera.quaternion.copy(view.quaternion);else camera.lookAt(view.target);
      camera.updateMatrixWorld(true);
-     const a=draw(true),b=draw(false),c=draw(true);
+     // Warm both paths outside the measured samples. A/B/B/A gives
+     // two observations per arm; readback timing is still only diagnostic.
+     if(variant==='joint'){draw(true);draw(false);}
+     const a=draw(true),b=draw(false),b2=variant==='joint'?draw(false):null,c=draw(true);
      const {pixels:ap,...am}=a,{pixels:bp,...bm}=b,{pixels:cp,...cm}=c;
-     result.push({name:view.name,width,height,a:am,b:bm,c:cm,repeat:diff(ap,cp),comparison:diff(ap,bp)});
+     const extra=b2?{secondCandidate:(()=>{const {pixels,...metrics}=b2;return metrics;})(),candidateRepeat:diff(bp,b2.pixels)}:{};
+     result.push({name:view.name,width,height,a:am,b:bm,c:cm,...extra,repeat:diff(ap,cp),comparison:diff(ap,bp)});
     }
     const battleAfter={remaining:arenaMatch.remaining,tick:meadowBattleState.tick,elapsed:meadowBattleState.elapsed,roster:meadowBattleState.soldiers.length};
     if(JSON.stringify(battleBefore)!==JSON.stringify(battleAfter)||battleAfter.roster!==140)throw Error('simulation state changed during frozen comparison');
@@ -98,8 +134,18 @@ try{
   assert.equal(s.repeat.pixels,0,s.name+' baseline repeat must be stable');
   assert.equal(s.comparison.pixels,0,s.name+' OPT27 altered pixels');
   assert.ok(s.b.visibility.submittedTriangles<=s.a.visibility.submittedTriangles,s.name+' expanded army submission');
-  assert.equal(s.a.visibility.alive,s.b.visibility.alive);
+  assert.equal(s.a.liveSoldiers,s.b.liveSoldiers);
   assert.ok(s.a.visibility.fullTriangles>0);
+  if(variant==='joint'){
+   // The prototype counts joint-slots rather than unique soldiers in
+   // visibility.alive; compare the actual live roster separately.
+   assert.equal(s.a.visibility.fullTriangles,s.b.visibility.fullTriangles);
+   assert.equal(s.candidateRepeat.pixels,0);
+   assert.ok(s.b.triangles<=s.a.triangles);
+   assert.ok(s.b.calls<=s.a.calls);
+   assert.equal(s.secondCandidate.triangles,s.b.triangles);
+   assert.equal(s.secondCandidate.calls,s.b.calls);
+  }else assert.equal(s.a.visibility.alive,s.b.visibility.alive);
   if(variant==='matrix'){
    assert.equal(s.a.triangles,s.b.triangles);
    assert.equal(s.a.calls,s.b.calls);
