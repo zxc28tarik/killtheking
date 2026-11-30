@@ -306,7 +306,11 @@ body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-s
 #ktk-entry .entry-option:has(input:checked){color:#f0d29b;border-bottom-color:#e3bc7a;background:linear-gradient(0deg,#d8b47714,transparent)}
 #ktk-entry .entry-option:has(input:checked)::after{content:"";position:absolute;bottom:-4px;left:calc(50% - 3px);width:6px;height:6px;background:#e3bc7a;transform:rotate(45deg)}
 #ktk-entry .entry-option:has(input:focus-visible){outline:2px solid #f0d29b;outline-offset:3px}
-@media(hover:hover){#ktk-entry .entry-option:hover{color:#fff0d5;background-color:#ffffff06}}
+@media(hover:hover){#ktk-entry .entry-option:not(:has(input:checked)):hover{color:#fff0d5;background-color:#ffffff06}}
+#ktk-entry .entry-option svg{transition:transform 100ms ease-out}
+#ktk-entry .entry-option:active svg{transform:translateY(1px)}
+#ktk-entry:has(input[name="lowMotion"]:checked) .entry-option,#ktk-entry:has(input[name="lowMotion"]:checked) .entry-option svg,#ktk-entry:has(input[name="lowMotion"]:checked) button{transition:none}
+#ktk-entry:has(input[name="lowMotion"]:checked) .entry-option:active svg{transform:none}
 #ktk-entry .entry-option svg{width:58px;height:58px;flex:none;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round}
 #ktk-entry .entry-option small{color:#bcb8ae;font-size:11px;line-height:1.2}
 #ktk-entry .entry-option span{font-size:clamp(12px,1.45vw,15px);font-weight:650;line-height:1.2;overflow-wrap:normal}
@@ -331,7 +335,7 @@ body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-s
 @media(max-height:650px) and (min-width:600px){#ktk-entry{padding-block:14px}#ktk-entry form{row-gap:14px}#ktk-entry header{padding-bottom:12px}#ktk-entry h1{font-size:clamp(28px,5vw,48px)}#ktk-entry .entry-option,#ktk-entry .entry-classes .entry-option{min-height:96px;padding-block:5px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-rules{padding-top:8px}#ktk-entry footer{padding-top:10px}}
 @media(max-width:480px){#ktk-entry form{gap:16px}#ktk-entry header{padding-bottom:15px}#ktk-entry .entry-option{min-height:94px;padding-inline:2px;gap:5px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-option small{font-size:10px}#ktk-entry footer button{width:100%}#ktk-entry output{flex-basis:100%}}
 @media(max-width:340px){#ktk-entry .entry-classes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){#ktk-entry .entry-option,#ktk-entry button{transition:none}}
+@media(prefers-reduced-motion:reduce){#ktk-entry .entry-option,#ktk-entry .entry-option svg,#ktk-entry button{transition:none}#ktk-entry .entry-option:active svg{transform:none}}
 </style>
 </head>
 <body class="relative w-full h-full overflow-hidden text-white">
@@ -375,7 +379,7 @@ window.addEventListener('error', function(event) {
 </div></fieldset>
 <div class="entry-rules"><label id="ktk-entry-mode-row">Mod <select name="mode"><option value="ffa">Serbest</option><option value="tdm">Takım</option></select></label><label>Süre <select name="duration"><option value="120">2 dk</option><option value="240" selected>4 dk</option><option value="480">8 dk</option></select></label></div>
 <details><summary>Oyun ayarları</summary><div class="entry-settings"><label>Hassasiyet <input name="sensitivity" type="range" min=".3" max="2.5" step=".1"></label><label>Ses <input name="volume" type="range" min="0" max="1" step=".01"></label><label>Kalite <select name="quality"><option value="low">Düşük</option><option value="medium">Orta</option><option value="high">Yüksek</option></select></label><label><input name="lowMotion" type="checkbox"> Az hareket</label></div></details>
-<footer><output id="ktk-entry-summary" aria-live="polite"></output><button type="submit" id="ktk-entry-start" disabled>Maçı başlat</button></footer><div id="ktk-entry-error" role="alert"></div>
+<footer><output id="ktk-entry-summary" aria-live="polite"></output><button type="submit" id="ktk-entry-start" disabled>Hazırlanıyor…</button></footer><div id="ktk-entry-error" role="alert"></div>
 </form></section>
 
 
@@ -17376,19 +17380,28 @@ const KTKRoundPerformance = (() => {
             const start=document.getElementById('ktk-entry-start');
             const error=document.getElementById('ktk-entry-error');
             const fields=form.elements;
+            const summary=document.getElementById('ktk-entry-summary');
+            const modeRow=document.getElementById('ktk-entry-mode-row');
+            const arenaSize=document.getElementById('ktk-entry-arena-size');
             const mapNames={arena:'Arena',meadow:'Meydan',siege:'Kale Kuşatması'};
             const classNames=['Kılıçlı','Mızraklı','Okçu','Tüfekçi'];
             function selection(){
-                const map=fields.map.value,role=Number(fields.role.value),duration=Number(fields.duration.value);
+                const map=fields.map.value,role=fields.role.value===''?NaN:Number(fields.role.value),duration=Number(fields.duration.value);
                 const mode=map==='arena'?fields.mode.value:'tdm';
                 return {map,role,duration,mode};
             }
             function refresh(){
                 const q=selection();
-                document.getElementById('ktk-entry-mode-row').hidden=q.map!=='arena';
-                document.getElementById('ktk-entry-arena-size').textContent=fields.mode.value==='tdm'?'4v3':'7 savaşçı';
-                document.getElementById('ktk-entry-summary').textContent=
-                    [mapNames[q.map],classNames[q.role],q.map==='arena'?(q.mode==='tdm'?'4v3':'7 savaşçı'):'70 / 70',q.duration/60+' dk'].join(' · ');
+                modeRow.hidden=q.map!=='arena';
+                fields.mode.disabled=modeRow.hidden;
+                const size=fields.mode.value==='tdm'?'4v3':'7 savaşçı';
+                if(arenaSize.textContent!==size)arenaSize.textContent=size;
+                const description=[mapNames[q.map],classNames[q.role],q.map==='arena'?size:'70 / 70',q.duration/60+' dk'].join(' · ');
+                if(summary.textContent!==description)summary.textContent=description;
+            }
+            function setLaunching(busy){
+                start.disabled=busy;
+                start.textContent=busy?'Başlatılıyor…':'Maçı başlat';
             }
             function applySettings(){
                 gameSettings=ArenaSettings.normalize({sensitivity:Number(fields.sensitivity.value),volume:Number(fields.volume.value),quality:fields.quality.value,lowMotion:fields.lowMotion.checked});
@@ -17409,8 +17422,11 @@ const KTKRoundPerformance = (() => {
                 event.preventDefault();
                 if(start.disabled||!['menu','results'].includes(arenaMatch.phase))return;
                 const q=selection();
-                if(!Object.prototype.hasOwnProperty.call(mapNames,q.map)||!Number.isInteger(q.role)||q.role<0||q.role>3||!ArenaMatch.DURATIONS.includes(q.duration)||!['ffa','tdm'].includes(q.mode))return;
-                start.disabled=true;error.textContent='';
+                if(!Object.prototype.hasOwnProperty.call(mapNames,q.map)||!Number.isInteger(q.role)||q.role<0||q.role>3||!ArenaMatch.DURATIONS.includes(q.duration)||!['ffa','tdm'].includes(q.mode)){
+                    error.textContent='Geçerli bir harita, sınıf ve süre seç.';
+                    return;
+                }
+                setLaunching(true);error.textContent='';
                 try{
                     applySettings();
                     sfx.init();
@@ -17430,17 +17446,21 @@ const KTKRoundPerformance = (() => {
                 }catch(e){
                     isGameActive=false;
                     arenaMatch.phase='menu';
-                    error.textContent='Maç başlatılamadı: '+String(e.message||e);
+                    screen.hidden=false;screen.inert=false;
+                    error.textContent='Maç başlatılamadı. Tekrar deneyin.';
                     console.error(e);
-                }finally{start.disabled=false;}
+                }finally{
+                    setLaunching(false);
+                    if(!screen.hidden)start.focus();
+                }
             });
             document.getElementById('ktk-entry-return').addEventListener('click',()=>{
                 if(arenaMatch.phase!=='results')return;
                 matchResultsOverlay.classList.add('hidden');
                 isGameActive=false;
-                screen.hidden=false;screen.inert=false;refresh();start.focus();
+                screen.hidden=false;screen.inert=false;error.textContent='';refresh();start.focus();
             });
-            refresh();start.disabled=false;
+            refresh();setLaunching(false);
         }
         window.onload = function() {
             bindKtkEntry();
