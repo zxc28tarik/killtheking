@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
 import {installCaptureGate,withStableFrame} from './final_capture.mjs';
 const variant=process.env.KTK_VISIBILITY_AB||'bounds';
-assert.ok(['bounds','matrix','box','joint'].includes(variant));
-const report={source:process.env.GITHUB_SHA??null,variant,method:variant==='bounds'?'frozen actual Siege scene, original Frobenius radius vs current OPT27 radius, A/B/A raw WebGL pixel equality and draw submission; not natural FPS':variant==='matrix'?'frozen actual Siege scene, OPT19 in-place vs OPT29 adaptive scratch compaction, same bounds, A/B/A raw WebGL pixel equality; not natural FPS':variant==='box'?'frozen actual Siege scene, OPT27 sphere vs OPT30 sphere plus affine box, A/B/A raw WebGL pixel equality; not natural FPS':'QA-only OPT31 joint-group compaction vs current soldier-group compaction, warm A/B/B/A identical frozen state; no production change or FPS claim',samples:[],errors:[]};
+assert.ok(['bounds','matrix','box','joint','transform'].includes(variant));
+const report={source:process.env.GITHUB_SHA??null,variant,method:variant==='bounds'?'frozen actual Siege scene, original Frobenius radius vs current OPT27 radius, A/B/A raw WebGL pixel equality and draw submission; not natural FPS':variant==='matrix'?'frozen actual Siege scene, OPT19 in-place vs OPT29 adaptive scratch compaction, same bounds, A/B/A raw WebGL pixel equality; not natural FPS':variant==='box'?'frozen actual Siege scene, OPT27 sphere vs OPT30 sphere plus affine box, A/B/A raw WebGL pixel equality; not natural FPS':variant==='joint'?'QA-only OPT31 joint-group compaction vs current soldier-group compaction, warm A/B/B/A identical frozen state; no production change or FPS claim':'OPT32 old vs exact transform fast paths, warm A/B/B/A frozen real scene; no FPS claim',samples:[],errors:[]};
 const browser=await yt01Launch(chromium,process.env);
 try{
  const p=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
@@ -69,6 +69,10 @@ try{
      if(!bits.every((v,i)=>v===r.bits[i]))throw Error('joint prototype changed source matrix bytes');
     }
    };
+   if(variant==='transform'){
+    oldCompactor=createSiegeArmyVisibility(THREE,meadowBattleVisual,false);
+    newCompactor=createSiegeArmyVisibility(THREE,meadowBattleVisual,true);
+   }
    const gl=renderer.getContext();
    const width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
    const draw=baseline=>{
@@ -113,8 +117,8 @@ try{
      camera.updateMatrixWorld(true);
      // Warm both paths outside the measured samples. A/B/B/A gives
      // two observations per arm; readback timing is still only diagnostic.
-     if(variant==='joint'){draw(true);draw(false);}
-     const a=draw(true),b=draw(false),b2=variant==='joint'?draw(false):null,c=draw(true);
+     if(variant==='joint'||variant==='transform'){draw(true);draw(false);}
+     const a=draw(true),b=draw(false),b2=(variant==='joint'||variant==='transform')?draw(false):null,c=draw(true);
      const {pixels:ap,...am}=a,{pixels:bp,...bm}=b,{pixels:cp,...cm}=c;
      const extra=b2?{secondCandidate:(()=>{const {pixels,...metrics}=b2;return metrics;})(),candidateRepeat:diff(bp,b2.pixels)}:{};
      result.push({name:view.name,width,height,a:am,b:bm,c:cm,...extra,repeat:diff(ap,cp),comparison:diff(ap,bp)});
@@ -146,6 +150,15 @@ try{
    assert.equal(s.secondCandidate.triangles,s.b.triangles);
    assert.equal(s.secondCandidate.calls,s.b.calls);
   }else assert.equal(s.a.visibility.alive,s.b.visibility.alive);
+  if(variant==='transform'){
+   assert.equal(s.candidateRepeat.pixels,0);
+   assert.equal(s.a.triangles,s.b.triangles);
+   assert.equal(s.a.calls,s.b.calls);
+   assert.equal(s.a.visibility.visible,s.b.visibility.visible);
+   assert.equal(s.a.visibility.matrixFloatsCopied,s.b.visibility.matrixFloatsCopied);
+   assert.equal(s.a.visibility.jointWorldMultiplies,s.b.visibility.jointWorldMultiplies+s.b.visibility.jointIdentityBypasses);
+   assert.ok(s.b.visibility.jointParentTraversals<=s.a.visibility.jointParentTraversals);
+  }
   if(variant==='matrix'){
    assert.equal(s.a.triangles,s.b.triangles);
    assert.equal(s.a.calls,s.b.calls);

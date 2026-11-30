@@ -17135,7 +17135,7 @@ const KTKRoundPerformance = (() => {
                 }catch(e){restore();throw e;}
                 return stats;
             }
-            return {prepare,restore,status:()=>({...stats})};
+            return {prepare,restore,status:()=>({...stats,...(matrixPolicy?.status?.()??{})})};
         }
         // OPT13: unlike the flat Meadow approximation, Siege uses the actual
         // post-animation joint matrices (including tower climb/fall height).
@@ -17177,9 +17177,18 @@ const KTKRoundPerformance = (() => {
             }
             return true;
         }
-        function createSiegeArmyVisibility(THREE,visual){
+        function createSiegeArmyVisibility(THREE,visual,fastTransforms=true){
             const joints=new Map(),local=new THREE.Matrix4(),world=new THREE.Matrix4(),
-                sphere=new THREE.Sphere();
+                sphere=new THREE.Sphere(),identity=new THREE.Matrix4();
+            const metrics={jointWorldMultiplies:0,jointIdentityBypasses:0,jointParentTraversals:0,jointParentBypasses:0};
+            // OPT32: the enclosing compactor has already updated visual.group.
+            // Direct children do not need to recursively update the same parent.
+            function updateJointWorld(mesh){
+                const needsParents=!fastTransforms||mesh.parent!==visual.group;
+                mesh.updateWorldMatrix(needsParents,false);
+                if(needsParents)metrics.jointParentTraversals++;
+                else metrics.jointParentBypasses++;
+            }
             for(const role of Object.values(visual.roles)){
                 const parts=[];
                 for(const part of Object.values(role.parts)){
@@ -17200,20 +17209,24 @@ const KTKRoundPerformance = (() => {
                         const center=bounds.getCenter(new THREE.Vector3()),half=bounds.getSize(new THREE.Vector3()).multiplyScalar(.5).addScalar(.02);
                         box={cx:center.x,cy:center.y,cz:center.z,hx:half.x,hy:half.y,hz:half.z};
                     }
-                    parts.push({meshes:part.meshes,first:part.meshes[0],radius:radius+.02,box,safe:true});
+                    parts.push({meshes:part.meshes,first:part.meshes[0],radius:radius+.02,box,safe:true,identity:false});
                 }
                 joints.set(role,parts);
             }
             const policy={
                 begin(){
+                    for(const k of Object.keys(metrics))metrics[k]=0;
                     for(const parts of joints.values())for(const p of parts){
-                        p.first.updateWorldMatrix(true,false);
+                        updateJointWorld(p.first);
                         p.safe=Number.isFinite(p.radius)&&p.meshes.every(m=>{
-                            m.updateWorldMatrix(true,false);
+                            if(!fastTransforms||m!==p.first)updateJointWorld(m);
                             return !m.castShadow&&m.matrixWorld.equals(p.first.matrixWorld);
                         });
+                        // Exact identity only, no epsilon or approximate transform.
+                        p.identity=fastTransforms&&p.first.matrixWorld.equals(identity);
                     }
                 },
+                status:()=>({...metrics}),
                 visible(role,slot,frustum){
                     const parts=joints.get(role);
                     if(!parts?.length)return true;
@@ -17222,10 +17235,12 @@ const KTKRoundPerformance = (() => {
                         // different object transforms, or invalid matrices.
                         if(!p.safe||slot>=p.first.instanceMatrix.count)return true;
                         p.first.getMatrixAt(slot,local);
-                        world.multiplyMatrices(p.first.matrixWorld,local);
-                        const e=world.elements;
+                        let matrix;
+                        if(p.identity){matrix=local;metrics.jointIdentityBypasses++;}
+                        else{matrix=world.multiplyMatrices(p.first.matrixWorld,local);metrics.jointWorldMultiplies++;}
+                        const e=matrix.elements;
                         if(!e.every(Number.isFinite))return true;
-                        sphere.center.setFromMatrixPosition(world);
+                        sphere.center.setFromMatrixPosition(matrix);
                         // Tighter conservative bound, including nonuniform scale and shear.
                         sphere.radius=p.radius*siegeAffineRadiusScale(e);
                         if(!Number.isFinite(sphere.radius))return true;

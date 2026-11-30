@@ -116,3 +116,26 @@ test('OPT30 affine box support agrees with independent transformed-corner plane 
  }
  assert.equal(check([],new T.Matrix4().elements,null),true);
 });
+
+test('OPT32 exact identity skips joint composition, direct children skip parent traversal; transformed and nested fallback unchanged',()=>{
+ const {body,weapon,soldiers,visual,camera,group}=fixture();
+ const slow=create(T,visual,false),fast=create(T,visual,true),matricesBefore=[body.instanceMatrix.array,weapon.instanceMatrix.array];
+ function compare(){
+  const a={...slow.prepare({soldiers},camera)},expected=[matrices(body),matrices(weapon)];slow.restore();
+  const x=slow.status(),b=fast.prepare({soldiers},camera);
+  for(const k of ['alive','visible','culledAlive','submittedTriangles'])assert.equal(a[k],b[k]);
+  assert.deepEqual([matrices(body),matrices(weapon)],expected);
+  fast.restore();const y=fast.status();
+  assert.equal(body.instanceMatrix.array,matricesBefore[0]);assert.equal(weapon.instanceMatrix.array,matricesBefore[1]);
+  assert.equal(y.jointWorldMultiplies+y.jointIdentityBypasses,x.jointWorldMultiplies);
+  return {x,y};
+ }
+ let r=compare();
+ assert.ok(r.y.jointIdentityBypasses>0);assert.equal(r.y.jointWorldMultiplies,0);
+ assert.equal(r.y.jointParentTraversals,0);assert.ok(r.y.jointParentBypasses>0);
+ group.position.set(3,2,0);group.rotation.y=.17;group.scale.set(1.2,1,1);
+ r=compare();assert.equal(r.y.jointIdentityBypasses,0);assert.ok(r.y.jointWorldMultiplies>0);
+ const nested=new T.Group();group.add(nested);nested.add(weapon);nested.position.y=2;
+ r=compare();assert.ok(r.y.jointParentTraversals>0);
+ weapon.castShadow=true;r=compare();assert.equal(r.y.visible,4);
+});
