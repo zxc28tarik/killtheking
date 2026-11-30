@@ -307,11 +307,10 @@ body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-s
 #ktk-entry .entry-option:has(input:checked)::after{content:"";position:absolute;bottom:-4px;left:calc(50% - 3px);width:6px;height:6px;background:#e3bc7a;transform:rotate(45deg)}
 #ktk-entry .entry-option:has(input:focus-visible){outline:2px solid #f0d29b;outline-offset:3px}
 @media(hover:hover){#ktk-entry .entry-option:not(:has(input:checked)):hover{color:#fff0d5;background-color:#ffffff06}}
-#ktk-entry .entry-option svg{transition:transform 100ms ease-out}
 #ktk-entry .entry-option:active svg{transform:translateY(1px)}
 #ktk-entry:has(input[name="lowMotion"]:checked) .entry-option,#ktk-entry:has(input[name="lowMotion"]:checked) .entry-option svg,#ktk-entry:has(input[name="lowMotion"]:checked) button{transition:none}
 #ktk-entry:has(input[name="lowMotion"]:checked) .entry-option:active svg{transform:none}
-#ktk-entry .entry-option svg{width:58px;height:58px;flex:none;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round}
+#ktk-entry .entry-option svg{width:58px;height:58px;flex:none;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;transition:transform 100ms ease-out}
 #ktk-entry .entry-option small{color:#bcb8ae;font-size:11px;line-height:1.2}
 #ktk-entry .entry-option span{font-size:clamp(12px,1.45vw,15px);font-weight:650;line-height:1.2;overflow-wrap:normal}
 #ktk-entry .entry-rules{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;border-top:1px solid #ffffff25;padding:14px 0 0;margin:0}
@@ -331,8 +330,8 @@ body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-s
 #ktk-entry button:disabled{opacity:.55;cursor:wait}
 #ktk-entry-error{color:#f1b1a1;font-size:13px;overflow-wrap:anywhere}
 #ktk-entry-error:empty{display:none}
-@media(min-width:900px){#ktk-entry form{grid-template-columns:minmax(0,3fr) minmax(0,4fr);column-gap:32px;row-gap:24px}#ktk-entry header,#ktk-entry .entry-rules,#ktk-entry details,#ktk-entry footer,#ktk-entry-error{grid-column:1/-1}#ktk-entry header{padding-bottom:30px}#ktk-entry fieldset+fieldset{padding-left:20px;border-left:1px solid #ffffff16}#ktk-entry .entry-classes .entry-option{min-height:132px}#ktk-entry .entry-classes .entry-option span{margin-bottom:20.2px}}
-@media(max-height:650px) and (min-width:600px){#ktk-entry{padding-block:14px}#ktk-entry form{row-gap:14px}#ktk-entry header{padding-bottom:12px}#ktk-entry h1{font-size:clamp(28px,5vw,48px)}#ktk-entry .entry-option,#ktk-entry .entry-classes .entry-option{min-height:96px;padding-block:5px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-rules{padding-top:8px}#ktk-entry footer{padding-top:10px}}
+@media(min-width:900px){#ktk-entry form{grid-template-columns:minmax(0,3fr) minmax(0,4fr);column-gap:32px;row-gap:24px}#ktk-entry header,#ktk-entry .entry-rules,#ktk-entry details,#ktk-entry footer,#ktk-entry-error{grid-column:1/-1}#ktk-entry header{padding-bottom:30px}#ktk-entry fieldset+fieldset{padding-left:20px;border-left:1px solid #ffffff16}#ktk-entry .entry-classes .entry-option span{margin-bottom:20.2px}}
+@media(max-height:650px) and (min-width:600px){#ktk-entry{padding-block:14px}#ktk-entry form{row-gap:14px}#ktk-entry header{padding-bottom:12px}#ktk-entry h1{font-size:clamp(28px,5vw,48px)} #ktk-entry .entry-option{min-height:96px;padding-block:5px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-rules{padding-top:8px}#ktk-entry footer{padding-top:10px}}
 @media(max-width:480px){#ktk-entry form{gap:16px}#ktk-entry header{padding-bottom:15px}#ktk-entry .entry-option{min-height:94px;padding-inline:2px;gap:5px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-option small{font-size:10px}#ktk-entry footer button{width:100%}#ktk-entry output{flex-basis:100%}}
 @media(max-width:340px){#ktk-entry .entry-classes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#ktk-entry .entry-option,#ktk-entry .entry-option svg,#ktk-entry button{transition:none}#ktk-entry .entry-option:active svg{transform:none}}
