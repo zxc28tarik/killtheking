@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
 import {installCaptureGate,withStableFrame} from './final_capture.mjs';
 const variant=process.env.KTK_VISIBILITY_AB||'bounds';
-assert.ok(['bounds','matrix'].includes(variant));
-const report={source:process.env.GITHUB_SHA??null,variant,method:variant==='bounds'?'frozen actual Siege scene, original Frobenius radius vs current OPT27 radius, A/B/A raw WebGL pixel equality and draw submission; not natural FPS':'frozen actual Siege scene, OPT19 in-place vs OPT29 adaptive scratch compaction, same bounds, A/B/A raw WebGL pixel equality; not natural FPS',samples:[],errors:[]};
+assert.ok(['bounds','matrix','box'].includes(variant));
+const report={source:process.env.GITHUB_SHA??null,variant,method:variant==='bounds'?'frozen actual Siege scene, original Frobenius radius vs current OPT27 radius, A/B/A raw WebGL pixel equality and draw submission; not natural FPS':variant==='matrix'?'frozen actual Siege scene, OPT19 in-place vs OPT29 adaptive scratch compaction, same bounds, A/B/A raw WebGL pixel equality; not natural FPS':'frozen actual Siege scene, OPT27 sphere vs OPT30 sphere plus affine box, A/B/A raw WebGL pixel equality; not natural FPS',samples:[],errors:[]};
 const browser=await yt01Launch(chromium,process.env);
 try{
  const p=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
@@ -26,7 +26,7 @@ try{
  await p.waitForFunction(()=>arenaMatch.phase==='playing'&&document.pointerLockElement===canvas,null,{timeout:60000});
  await withStableFrame(p,async()=>{
   report.samples=await p.evaluate(variant=>{
-   const original=siegeAffineRadiusScale,oldPosition=camera.position.clone(),oldQuaternion=camera.quaternion.clone();
+   const original=siegeAffineRadiusScale,originalBox=siegeJointBoxIntersects,oldPosition=camera.position.clone(),oldQuaternion=camera.quaternion.clone();
    const legacy=e=>Math.hypot(e[0],e[1],e[2],e[4],e[5],e[6],e[8],e[9],e[10]);
    const savedCompactor=siegeArmyVisibility,savedOwner=siegeArmyVisibilityOwner;
    let oldCompactor=null,newCompactor=null;
@@ -43,8 +43,12 @@ try{
    const gl=renderer.getContext();
    const width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
    const draw=baseline=>{
-    if(variant==='bounds')siegeAffineRadiusScale=baseline?legacy:original;
-    else{siegeArmyVisibility=baseline?oldCompactor:newCompactor;siegeArmyVisibilityOwner=meadowBattleVisual;}
+    if(variant==='bounds'){
+     siegeAffineRadiusScale=baseline?legacy:original;
+     siegeJointBoxIntersects=()=>true; // isolate OPT27, exclude OPT30 in both arms
+    }else if(variant==='box'){
+     siegeJointBoxIntersects=baseline?()=>true:originalBox;
+    }else{siegeArmyVisibility=baseline?oldCompactor:newCompactor;siegeArmyVisibilityOwner=meadowBattleVisual;}
     const start=performance.now();
     renderActiveMap();
     const submitMs=performance.now()-start;
@@ -82,7 +86,7 @@ try{
     const battleAfter={remaining:arenaMatch.remaining,tick:meadowBattleState.tick,elapsed:meadowBattleState.elapsed,roster:meadowBattleState.soldiers.length};
     if(JSON.stringify(battleBefore)!==JSON.stringify(battleAfter)||battleAfter.roster!==140)throw Error('simulation state changed during frozen comparison');
    }finally{
-    siegeAffineRadiusScale=original;
+    siegeAffineRadiusScale=original;siegeJointBoxIntersects=originalBox;
     siegeArmyVisibility=savedCompactor;siegeArmyVisibilityOwner=savedOwner;
     camera.position.copy(oldPosition);camera.quaternion.copy(oldQuaternion);camera.updateMatrixWorld(true);
    }
