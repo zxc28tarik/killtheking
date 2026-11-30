@@ -15,3 +15,9 @@ Recovered exact archived AK32 source blob c95d88cf4e2e46248b4ae5e4c2b756e40934ec
 
 ## Recovery queue after REC09
 REC09 port acceptance incomplete; REC10 current menu vs #104, REC11 old nature visuals, REC12 missing tests, REC13 isolated G8.5 QA portability, REC14 closed unmerged PR content audit, REC15 final integrity. No full branch merge.
+
+## REC09 archive acceptance
+Browser game checks 46432764225 PASS 391/391, including all five REC09 checks; historical native baseline 46432764245 and UI32 46432764268 PASS. Source archive is not live gameplay.
+
+## REC09B native traversal experiment
+On actual current Siege start, frozen scene, temporary archive module install via QA only; native mesh/AABB helpers, active and castle ramp/collider/worldMesh arrays, existing getRampHeightAt and resolvePlayerCollisions (no standalone physics). All 4 routes: ground/mid/top height, 134 native steps up/down, 18 attempted side steps. Verify original ground obstacle snapshot and ground wall constraint unchanged, 140 soldier data/tick/clock unchanged, exact restoration of arrays and prior terrain query. Record paths and failure evidence, no actual match or live map-transition guarantee. Candidate is removed after QA, no HTML changes. Production port blocked by unresolved AK34 high-level geometry handling and full lifecycle tests; if actual traversal fails, diagnose separately rather than merging old source over main.
