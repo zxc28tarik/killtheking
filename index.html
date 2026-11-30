@@ -17561,7 +17561,8 @@ body.ktk-calm-ui #menu-overlay #focus-menu .fm-hint{font:500 11px/1.5 system-ui,
               const chosen=mapChoice();
                const locked=arenaMatch.phase!=='menu';
                setHudText(panel.querySelector('#yt08-match-summary'),ArenaMatch.describeSelection(chosen,arenaMode,player.classIdx,arenaMatch.durationSeconds));
-               panel.querySelector('#yt08-match-lock').hidden=!locked;
+               const matchLock=panel.querySelector('#yt08-match-lock');
+               if(matchLock.hidden===locked)matchLock.hidden=!locked;
                setHudText(panel.querySelector('#yt08-practice'),chosen==='arena'?
                  'WASD ile bir siper seç, sınıfının saldırısını dene. Tab ile sıralamadaki yerini gör.':
                  chosen==='meadow'?'G ile takip emri ver, J ile mevzi tut. T ile haritadan bir hedef seç ve birlik durumunun değişmesini izle.':

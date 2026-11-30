@@ -313,6 +313,7 @@ jobs:
                 const count=obs.takeRecords().length;obs.disconnect();return count;
               });
               assert.equal(writes,0,'unchanged menu sync must not mutate the DOM');
+              assert.equal(await p.locator('#yt08-match-lock').isVisible(),false);
               assert.equal(await p.locator('#ui32-back').count(),0,'no separate class selection page');
               console.log('PASS settings bridge and idempotent sync',viewport.width);
               const startMap=viewport.width===1920?'arena':viewport.width===1366?'meadow':'siege';
@@ -389,6 +390,7 @@ jobs:
                 ArenaMatch.pause(arenaMatch);isGameActive=false;menuOverlay.classList.remove('hidden');
               });
               await p.waitForFunction(()=>window.ktkUI32Status().stage==='pause');
+              assert.equal(await p.locator('#yt08-match-lock').isVisible(),true);
               p.once('dialog',d=>d.dismiss());
               await p.locator('#kiss-return-menu').click();
               assert.equal(await p.evaluate(()=>arenaMatch.phase),'paused');
