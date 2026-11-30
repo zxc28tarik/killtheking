@@ -1758,16 +1758,12 @@ window.addEventListener('error', function(event) {
   return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
  }
  // YT08: presentation only, based on authoritative engine state.
- function describeSelection(map,mode,classIdx,seconds){
-  const names=['Kılıçlı','Mızraklı','Okçu','Tüfekçi'];
-  return [map==='siege'?'Kale Kuşatması':map==='meadow'?'Meydan Savaşı':'Arena',names[classIdx]||'Sınıf seçilmedi',map==='arena'?(mode==='tdm'?'Takımlar · 4v3':'Herkes tek · 7 savaşçı'):'70 / 70 asker',Math.round(seconds/60)+' dk'].join(' · ');
- }
  function describeOutcome(map,mode,result){
   if(map==='siege')return result.battleReason==='castle-capture'?'Mavi ordu avludaki asker üstünlüğünü 15 saniye korudu.':result.battleReason==='elimination'?'Savaş, ordulardan biri tükendiği için sona erdi.':'Süre doldu; kale ele geçirilemedi. Savunma kazandı.';
   if(map==='meadow')return result.battleReason==='elimination'?'Savaş, ordulardan biri tükendiği için sona erdi.':'Süre doldu; sonuç kalan asker sayısına göre belirlendi.';
   return mode==='tdm'?'Takımların toplam öldürme sayısı sonucu belirledi.':'En fazla öldürme; eşitlikte daha az ölüm. Tam eşitlikte oyuncu, ardından isim sırası öne geçer.';
  }
- return {DURATION,DURATIONS,create,configure,begin,pause,resume,tick,leaderboard,finish,clock,describeSelection,describeOutcome};
+ return {DURATION,DURATIONS,create,configure,begin,pause,resume,tick,leaderboard,finish,clock,describeOutcome};
 });
 
 </script>
@@ -6846,8 +6842,7 @@ window.addEventListener('error', function(event) {
         // ============================================================================
         const idleSceneState={dirty:true,rendered:0,skipped:0,wasPlaying:false};
         function invalidateIdleScene(){idleSceneState.dirty=true;}
-        function shouldRenderScene(state,playing,hidden){
-            if(hidden){state.dirty=true;state.wasPlaying=false;state.skipped++;return false;}
+        function shouldRenderScene(state,playing){
             const needed=playing||state.dirty||state.wasPlaying;
             state.wasPlaying=playing;
             if(!needed)state.skipped++;
@@ -14968,7 +14963,7 @@ const KTKCalmUIV25=(()=>{
                 if(fireHotkeys[e.code]){e.preventDefault();changeArmyFire(fireHotkeys[e.code]);return;}
             }
             if (e.code === 'Tab') {
-                // Keep native TAB keyboard navigation usable in the menu and results.
+                // Keep native TAB keyboard navigation usable outside active gameplay.
                 if (isGameActive && arenaMatch.phase === 'playing') {
                     e.preventDefault();
                     tabScoreboardHeld = true;
@@ -17230,9 +17225,8 @@ const KTKRoundPerformance = (() => {
             lastTime = now;
             // BUG09/10: bounded cleanup and frozen-frame rendering.
             if(damageNumberActive.length)expireDamageNumbers(now);
-            const hidden=false; // No startup overlay remains.
             const playing=isGameActive&&arenaMatch.phase==='playing';
-            if(!shouldRenderScene(idleSceneState,playing,hidden))return;
+            if(!shouldRenderScene(idleSceneState,playing))return;
             if(playing){
                 KTKRoundPerformance.record(performanceSamples,rawDt);
                 fpsFrames++;fpsTimer+=Math.max(0,rawDt);
