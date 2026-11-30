@@ -1,5 +1,7 @@
 # KUŞATMA KALESİ — TASARIM VE OYUN SÖZLEŞMESİ
 
+> **30.11.2026 — ANA KURAL 00 (güncel ve bağlayıcı):** Kullanıcının en son açık proje talimatı bu belgedeki önceki tüm koruma, onay ve değişmezlik hükümlerinden üstündür. Kullanıcı sil dediğinde ilgili kaynak ve kullanım gerçekten kaldırılır; gizlenmez. Eski tasarım, dosya veya test dokunulmaz değildir. Ayrıntı: [ANA KURAL 00](../AGENTS.md). Aşağıdaki tarihsel kayıtlar bu kurala tabi okunur.
+
 **Sürüm:** S1 ön sözleşme / kullanıcı tarafından revize edilebilir, 18 Kasım 2026.  
 **Kaynak:** Kullanıcı **bir adet** kuşatma kale savaşı istiyor; ayrı bir üçüncü serbest arena haritası değil.
 

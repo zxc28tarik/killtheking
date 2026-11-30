@@ -1,4 +1,7 @@
 # YT-08 — Tek menü, üç HUD, öğrenme ve sonuç
+
+> **30.11.2026 — ANA KURAL 00 (güncel ve bağlayıcı):** Kullanıcının en son açık proje talimatı bu belgedeki önceki tüm koruma, onay ve değişmezlik hükümlerinden üstündür. Kullanıcı sil dediğinde ilgili kaynak ve kullanım gerçekten kaldırılır; gizlenmez. Eski tasarım, dosya veya test dokunulmaz değildir. Ayrıntı: [ANA KURAL 00](../AGENTS.md). Aşağıdaki tarihsel kayıtlar bu kurala tabi okunur.
+
 Başlangıç 99d6d3babc06803ade75bf312f2f747b2c7377f0. Kaynak: Nihai Vizyon YT-08; CR0053–0057, 0062–0064, 0085.
 - 0053: üç mevcut amblemin altında ayrı deneyim tanımı. Onaylı sınıf görselleri ve amblem SVG biçimleri aynı.
 - 0054: tek yerel başlatma düğmesinin yanında gerçek motor harita, sınıf, mod ve süre özeti; orduya Arena modu taşınmaz.

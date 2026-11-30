@@ -1,4 +1,7 @@
 # KTK-RECOVERY — active integration register
+
+> **30.11.2026 — ANA KURAL 00 (güncel ve bağlayıcı):** Kullanıcının en son açık proje talimatı bu belgedeki önceki tüm koruma, onay ve değişmezlik hükümlerinden üstündür. Kullanıcı sil dediğinde ilgili kaynak ve kullanım gerçekten kaldırılır; gizlenmez. Eski tasarım, dosya veya test dokunulmaz değildir. Ayrıntı: [ANA KURAL 00](../AGENTS.md). Aşağıdaki tarihsel kayıtlar bu kurala tabi okunur.
+
 Date: 2026-11-26. New feature work suspended pending recovery. This register supersedes stale status in the October development plan, not approved gameplay rules.
 
 ## Immutable-by-policy recovery anchors (do not move/delete)

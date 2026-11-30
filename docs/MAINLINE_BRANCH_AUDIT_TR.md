@@ -1,5 +1,7 @@
 # Ana dal ve yan dal denetimi — 24 Kasım 2026
 
+> **30.11.2026 — ANA KURAL 00 (güncel ve bağlayıcı):** Kullanıcının en son açık proje talimatı bu belgedeki önceki tüm koruma, onay ve değişmezlik hükümlerinden üstündür. Kullanıcı sil dediğinde ilgili kaynak ve kullanım gerçekten kaldırılır; gizlenmez. Eski tasarım, dosya veya test dokunulmaz değildir. Ayrıntı: [ANA KURAL 00](../AGENTS.md). Aşağıdaki tarihsel kayıtlar bu kurala tabi okunur.
+
 Denetim tabanı: main 497fa653b250522b3d13f5d9a3453a5e7fc55e3d (PR #73).
 66 yan dal karşılaştırıldı: 26 dalın tüm commitleri main geçmişinde, 40 dalda farklı geçmiş var. Farklı geçmiş, özelliğin eksik olduğunu tek başına kanıtlamaz.
 

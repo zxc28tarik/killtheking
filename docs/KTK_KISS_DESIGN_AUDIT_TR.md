@@ -1,4 +1,7 @@
 # Kill the King — KISS oyuncu deneyimi ve tasarım yol haritası
+
+> **30.11.2026 — ANA KURAL 00 (güncel ve bağlayıcı):** Kullanıcının en son açık proje talimatı bu belgedeki önceki tüm koruma, onay ve değişmezlik hükümlerinden üstündür. Kullanıcı sil dediğinde ilgili kaynak ve kullanım gerçekten kaldırılır; gizlenmez. Eski tasarım, dosya veya test dokunulmaz değildir. Ayrıntı: [ANA KURAL 00](../AGENTS.md). Aşağıdaki tarihsel kayıtlar bu kurala tabi okunur.
+
 27 Kasım 2026 | İncelenen main: cf46cc804eefe340f64ff8bf703563f28a24f783
 ## Kapsam
 KISS = Keep It Super Simple. Kullanıcı özellikle görsel/arayüz tasarımı, menü, HUD, emirler ve tuş atamalarında sadelik istiyor. Ortak tasarım standardı + her harita için ayrı tespit ve tasarım. Savaş derinliği, asker sayısı, ışık/renk, görsel kalite, bot davranışı ve oyun kuralları korunur. Bu commit yalnız tespit ve öneri; kod, tuş veya görsel değişikliği yok.
