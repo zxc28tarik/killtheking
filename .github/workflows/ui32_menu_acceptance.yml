@@ -390,7 +390,10 @@ jobs:
                 ArenaMatch.pause(arenaMatch);isGameActive=false;menuOverlay.classList.remove('hidden');
               });
               await p.waitForFunction(()=>window.ktkUI32Status().stage==='pause');
+              // Stage transition closes all drawers; open the actual settings UI first.
+              await p.locator('#fm-toggle-settings').click();
               assert.equal(await p.locator('#yt08-match-lock').isVisible(),true);
+              await p.locator('#fm-toggle-settings').click();
               p.once('dialog',d=>d.dismiss());
               await p.locator('#kiss-return-menu').click();
               assert.equal(await p.evaluate(()=>arenaMatch.phase),'paused');
