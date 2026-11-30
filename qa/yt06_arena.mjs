@@ -4,8 +4,9 @@ import {pathToFileURL} from 'node:url';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
+import {checkObservation,requireComplete} from './time02_clock_evidence.mjs';
 const browser=await yt01Launch(chromium,process.env);
-const report={source:process.env.GITHUB_SHA,method:'QA-only observation wrappers, 120 wall-clock match seconds, stationary player; no AI changes; route calls include all callers of active navigator; repeated tactics do not prove waste',errors:[]};
+const report={source:process.env.GITHUB_SHA,method:'QA-only observation wrappers, 120s natural match, up to 200 wall seconds, stationary player; no AI changes; route calls include all callers of active navigator; repeated tactics do not prove waste',errors:[]};
 try{
  const p=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});
  p.on('pageerror',e=>report.errors.push(e.message));
@@ -43,8 +44,15 @@ try{
   }
   requestAnimationFrame(sample);
  });
- await p.waitForFunction(()=>arenaMatch.phase==='results',null,{timeout:200000});
- report.data=await p.evaluate(()=>({ ...window.__yt06,performance:window.krunkerPerformanceReport(),result:arenaMatch.result}));
+ const deadline=Date.now()+200000;
+ while(Date.now()<deadline){
+  const phase=await p.evaluate(()=>arenaMatch.phase);
+  if(phase==='results')break;
+  assert.equal(phase,'playing');
+  await p.waitForTimeout(1000);
+ }
+ report.data=await p.evaluate(()=>({ ...window.__yt06,phase:arenaMatch.phase,remaining:arenaMatch.remaining,performance:window.krunkerPerformanceReport(),result:arenaMatch.result}));
+ report.completion=checkObservation(report.data,120,requireComplete(process.env));
  assert.ok(report.data.frames>0);assert.deepEqual(report.errors,[]);
 }catch(e){report.failure=e.stack||String(e);}
 finally{writeFileSync('yt06-arena.json',JSON.stringify(report,null,2));console.log('YT06_ARENA',JSON.stringify(report));await browser.close();}

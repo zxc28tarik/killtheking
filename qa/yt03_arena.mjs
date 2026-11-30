@@ -5,10 +5,11 @@ import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
 import {arenaRegion,tallyRegions} from './yt03_arena_regions.mjs';
+import {checkObservation,requireComplete} from './time02_clock_evidence.mjs';
 const mode=process.env.KTK_MODE,cls=Number(process.env.KTK_CLASS);
 assert.ok(['ffa','tdm'].includes(mode));assert.ok(Number.isInteger(cls)&&cls>=0&&cls<=3);
 const browser=await yt01Launch(chromium,process.env);
-const report={source:process.env.GITHUB_SHA,mode,cls,quality:'medium',rounds:[],errors:[],strategy:'two natural 120s rounds; direct pursuit vs lateral reposition; not human preference'};
+const report={source:process.env.GITHUB_SHA,mode,cls,quality:'medium',rounds:[],errors:[],strategy:'two observations of natural 120s matches, up to 200 wall seconds each; direct pursuit vs lateral reposition; not human preference'};
 try{
  for(let round=0;round<2;round++){
   const p=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});
@@ -84,17 +85,20 @@ try{
    const tagged=arr=>arr.map(e=>({...e,region:arenaRegion(e.x,e.z,e.feet,e.grounded)}));
    const samples=tagged(raw.samples),kills=tagged(raw.kills);
    const {samples:unused,...rest}=raw;
-   report.rounds.push({...rest,round,actions:step,regions:tallyRegions(samples),samples,kills,pads:tagged(raw.pads),barrels:tagged(raw.barrels)});
-   assert.equal(raw.phase,'results');assert.equal(raw.remaining,0);assert.ok(samples.length>0&&step>0);
-   assert.ok(raw.result?.standings?.length===7);
-   if(mode==='tdm')assert.ok(raw.result.scores&&['blue','red','draw'].includes(raw.result.winner));
+   const completion=checkObservation(raw,120,requireComplete(process.env));
+   report.rounds.push({...rest,completion,round,actions:step,regions:tallyRegions(samples),samples,kills,pads:tagged(raw.pads),barrels:tagged(raw.barrels)});
+   assert.ok(samples.length>0&&step>0);
+   if(completion.completed){
+    assert.equal(raw.remaining,0);assert.ok(raw.result?.standings?.length===7);
+    if(mode==='tdm')assert.ok(raw.result.scores&&['blue','red','draw'].includes(raw.result.winner));
+   }
   }finally{if(held)await p.mouse.up().catch(()=>{});if(right)await p.mouse.up({button:'right'}).catch(()=>{});await p.close();}
  }
  assert.deepEqual(report.errors,[]);
 }catch(e){report.failure=e.stack||String(e);}
 finally{
  writeFileSync('yt03-arena.json',JSON.stringify(report,null,2));
- console.log('YT03_ARENA',JSON.stringify({mode,cls,environment:report.environment,rounds:report.rounds.map(r=>({round:r.round,actions:r.actions,regions:r.regions,kills:r.kills,pads:r.pads,barrels:r.barrels,result:r.result,performance:r.performance})),failure:report.failure,errors:report.errors}));
+ console.log('YT03_ARENA',JSON.stringify({mode,cls,environment:report.environment,rounds:report.rounds.map(r=>({round:r.round,completion:r.completion,actions:r.actions,regions:r.regions,kills:r.kills,pads:r.pads,barrels:r.barrels,result:r.result,performance:r.performance})),failure:report.failure,errors:report.errors}));
  await browser.close();
 }
 assert.ok(!report.failure,report.failure);
