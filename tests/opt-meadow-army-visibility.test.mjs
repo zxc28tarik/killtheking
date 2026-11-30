@@ -120,7 +120,7 @@ test('OPT19 all 32 visibility masks preserve exact draw prefix, untouched suffix
    soldiers[i].alive=!!(mask&(1<<i));soldiers[i].x=0;soldiers[i].z=-15;
    if(soldiers[i].alive)visible.push(i);
   }
-  const version=mesh.instanceMatrix.version;
+  const version=mesh.instanceMatrix.version,originalArray=mesh.instanceMatrix.array;
   let first=0;while(first<visible.length&&visible[first]===first)first++;
   const changed=visible.length-first;
   const stat=compactor.prepare({soldiers},camera);
@@ -129,12 +129,15 @@ test('OPT19 all 32 visibility masks preserve exact draw prefix, untouched suffix
   const expected=original.slice();
   for(let i=0;i<visible.length;i++)expected.splice(i*16,16,...original.slice(visible[i]*16,visible[i]*16+16));
   assert.deepEqual(Array.from(mesh.instanceMatrix.array),expected);
-  assert.equal(stat.matrixFloatsCopied,changed*32);
+  const scratch=5<2*changed;
+  assert.equal(stat.matrixFloatsCopied,scratch?(5+changed)*16:changed*32);
+  if(scratch){assert.notEqual(mesh.instanceMatrix.array,originalArray);assert.deepEqual(Array.from(originalArray),original);}
   assert.equal(mesh.instanceMatrix.version,version+(changed?1:0));
   compactor.restore();
   assert.deepEqual(Array.from(mesh.instanceMatrix.array),original);
   assert.equal(mesh.count,5);assert.equal(mesh.visible,true);
-  assert.equal(compactor.status().matrixFloatsCopied,changed*48);
+  assert.equal(mesh.instanceMatrix.array,originalArray);
+  assert.equal(compactor.status().matrixFloatsCopied,scratch?(5+changed)*16:changed*48);
   assert.equal(mesh.instanceMatrix.version,version+(changed?2:0));
  }
 });

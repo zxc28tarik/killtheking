@@ -1,4 +1,4 @@
-name: OPT-28 real siege visibility A-B-A
+name: OPT-28/29 real siege visibility A-B-A
 on:
   push:
     branches: [main]
@@ -6,6 +6,12 @@ on:
   workflow_dispatch:
 jobs:
   compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [bounds, matrix]
+    env:
+      KTK_VISIBILITY_AB: ${{ matrix.variant }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -19,5 +25,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: opt28-siege-evidence
+          name: opt28-siege-${{ matrix.variant }}-evidence
           path: opt28-siege-evidence.json

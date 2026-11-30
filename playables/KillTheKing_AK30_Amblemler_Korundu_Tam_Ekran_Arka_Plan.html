@@ -17036,8 +17036,14 @@ const KTKRoundPerformance = (() => {
                     // OPT10 ME: an entirely culled class had no matrix changes,
                     // so restoring count/visibility needs no GPU buffer dirty mark.
                     if(r.matrixChanged){
-                        r.mesh.instanceMatrix.array.set(r.backup.subarray(r.firstFloat,r.endFloat),r.firstFloat);
-                        stats.matrixFloatsCopied+=r.endFloat-r.firstFloat;
+                        if(r.originalArray){
+                            // OPT29: the simulation's original buffer was never overwritten.
+                            r.mesh.instanceMatrix.array=r.originalArray;
+                            r.originalArray=null;
+                        }else{
+                            r.mesh.instanceMatrix.array.set(r.backup.subarray(r.firstFloat,r.endFloat),r.firstFloat);
+                            stats.matrixFloatsCopied+=r.endFloat-r.firstFloat;
+                        }
                         r.mesh.instanceMatrix.needsUpdate=true;
                     }
                     r.mesh.count=r.oldCount;r.mesh.visible=r.oldVisible;
@@ -17088,18 +17094,34 @@ const KTKRoundPerformance = (() => {
                             const mesh=record.mesh,array=mesh.instanceMatrix.array;
                             record.oldCount=mesh.count;record.oldVisible=mesh.visible;
                             record.firstFloat=firstFloat;record.endFloat=endFloat;
-                            record.matrixChanged=false;
+                            record.matrixChanged=false;record.originalArray=null;
                             records.push(record);
                             if(first<slots.length){
-                                // Back up only the overwritten range. Ascending
-                                // in-place copies cannot overwrite a later source.
-                                record.backup.set(array.subarray(firstFloat,endFloat),firstFloat);
-                                record.matrixChanged=true;
-                                for(let i=first;i<slots.length;i++){
-                                    const src=slots[i]*16;
-                                    array.copyWithin(i*16,src,src+16);
+                                const changed=endFloat-firstFloat;
+                                // OPT29: use the existing same-size scratch buffer only
+                                // when full copy + compaction costs less than backup,
+                                // compaction and restore. Keep the unused suffix exact.
+                                if(array.length<2*changed&&record.backup.length===array.length){
+                                    record.backup.set(array);
+                                    for(let i=first;i<slots.length;i++){
+                                        const src=slots[i]*16;
+                                        record.backup.copyWithin(i*16,src,src+16);
+                                    }
+                                    record.originalArray=array;
+                                    mesh.instanceMatrix.array=record.backup;
+                                    record.matrixChanged=true;
+                                    stats.matrixFloatsCopied+=array.length+changed;
+                                }else{
+                                    // Ascending copies cannot overwrite a later source.
+                                    record.backup.set(array.subarray(firstFloat,endFloat),firstFloat);
+                                    record.matrixChanged=true;
+                                    for(let i=first;i<slots.length;i++){
+                                        const src=slots[i]*16;
+                                        array.copyWithin(i*16,src,src+16);
+                                    }
+                                    stats.matrixFloatsCopied+=2*changed;
                                 }
-                                stats.matrixFloatsCopied+=2*(endFloat-firstFloat);
+                                // r128 uploads the current array on this same attribute.
                                 mesh.instanceMatrix.needsUpdate=true;
                             }else if(slots.length){
                                 stats.prefixOnlyRoleMeshes++;

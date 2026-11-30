@@ -5,7 +5,9 @@ import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
 import {installCaptureGate,withStableFrame} from './final_capture.mjs';
-const report={source:process.env.GITHUB_SHA??null,method:'frozen actual Siege scene, original Frobenius radius vs current OPT27 radius, A/B/A raw WebGL pixel equality and draw submission; not natural FPS',samples:[],errors:[]};
+const variant=process.env.KTK_VISIBILITY_AB||'bounds';
+assert.ok(['bounds','matrix'].includes(variant));
+const report={source:process.env.GITHUB_SHA??null,variant,method:variant==='bounds'?'frozen actual Siege scene, original Frobenius radius vs current OPT27 radius, A/B/A raw WebGL pixel equality and draw submission; not natural FPS':'frozen actual Siege scene, OPT19 in-place vs OPT29 adaptive scratch compaction, same bounds, A/B/A raw WebGL pixel equality; not natural FPS',samples:[],errors:[]};
 const browser=await yt01Launch(chromium,process.env);
 try{
  const p=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
@@ -23,13 +25,26 @@ try{
  await p.locator('#play-btn').click();
  await p.waitForFunction(()=>arenaMatch.phase==='playing'&&document.pointerLockElement===canvas,null,{timeout:60000});
  await withStableFrame(p,async()=>{
-  report.samples=await p.evaluate(()=>{
+  report.samples=await p.evaluate(variant=>{
    const original=siegeAffineRadiusScale,oldPosition=camera.position.clone(),oldQuaternion=camera.quaternion.clone();
    const legacy=e=>Math.hypot(e[0],e[1],e[2],e[4],e[5],e[6],e[8],e[9],e[10]);
+   const savedCompactor=siegeArmyVisibility,savedOwner=siegeArmyVisibilityOwner;
+   let oldCompactor=null,newCompactor=null;
+   if(variant==='matrix'){
+    const factory=createMeadowArmyVisibility,anchor='if(array.length<2*changed&&record.backup.length===array.length){';
+    const source=factory.toString();
+    if(source.split(anchor).length!==2)throw Error('OPT29 comparison anchor missing');
+    try{
+     createMeadowArmyVisibility=Function('return ('+source.replace(anchor,'if(false){')+')')();
+     oldCompactor=createSiegeArmyVisibility(THREE,meadowBattleVisual);
+    }finally{createMeadowArmyVisibility=factory;}
+    newCompactor=createSiegeArmyVisibility(THREE,meadowBattleVisual);
+   }
    const gl=renderer.getContext();
    const width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
-   const draw=fn=>{
-    siegeAffineRadiusScale=fn;
+   const draw=baseline=>{
+    if(variant==='bounds')siegeAffineRadiusScale=baseline?legacy:original;
+    else{siegeArmyVisibility=baseline?oldCompactor:newCompactor;siegeArmyVisibilityOwner=meadowBattleVisual;}
     const start=performance.now();
     renderActiveMap();
     const submitMs=performance.now()-start;
@@ -60,7 +75,7 @@ try{
      camera.position.copy(view.position);
      if(view.quaternion)camera.quaternion.copy(view.quaternion);else camera.lookAt(view.target);
      camera.updateMatrixWorld(true);
-     const a=draw(legacy),b=draw(original),c=draw(legacy);
+     const a=draw(true),b=draw(false),c=draw(true);
      const {pixels:ap,...am}=a,{pixels:bp,...bm}=b,{pixels:cp,...cm}=c;
      result.push({name:view.name,width,height,a:am,b:bm,c:cm,repeat:diff(ap,cp),comparison:diff(ap,bp)});
     }
@@ -68,10 +83,11 @@ try{
     if(JSON.stringify(battleBefore)!==JSON.stringify(battleAfter)||battleAfter.roster!==140)throw Error('simulation state changed during frozen comparison');
    }finally{
     siegeAffineRadiusScale=original;
+    siegeArmyVisibility=savedCompactor;siegeArmyVisibilityOwner=savedOwner;
     camera.position.copy(oldPosition);camera.quaternion.copy(oldQuaternion);camera.updateMatrixWorld(true);
    }
    return result;
-  });
+  },variant);
  });
  assert.equal(report.samples.length,4);
  for(const s of report.samples){
@@ -80,6 +96,13 @@ try{
   assert.ok(s.b.visibility.submittedTriangles<=s.a.visibility.submittedTriangles,s.name+' expanded army submission');
   assert.equal(s.a.visibility.alive,s.b.visibility.alive);
   assert.ok(s.a.visibility.fullTriangles>0);
+  if(variant==='matrix'){
+   assert.equal(s.a.triangles,s.b.triangles);
+   assert.equal(s.a.calls,s.b.calls);
+   assert.equal(s.a.visibility.visible,s.b.visibility.visible);
+   assert.equal(s.a.visibility.submittedTriangles,s.b.visibility.submittedTriangles);
+   assert.ok(s.b.visibility.matrixFloatsCopied<=s.a.visibility.matrixFloatsCopied,s.name+' copy cost increased');
+  }
  }
  assert.deepEqual(report.errors,[]);
 }catch(e){report.failure=e.stack||String(e);}
