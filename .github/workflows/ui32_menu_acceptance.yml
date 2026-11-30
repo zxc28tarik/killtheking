@@ -2,7 +2,7 @@ name: MENU-08 native menu and round lifecycle acceptance
 on:
   push:
     branches: [main]
-    paths: ['index.html','playables/**','qa/menu_delete_acceptance.mjs','.github/workflows/ui32_menu_acceptance.yml']
+    paths: ['index.html','playables/**','qa/menu_delete_acceptance.mjs','tests/field_army_swords_grass.test.mjs','.github/workflows/ui32_menu_acceptance.yml']
   workflow_dispatch:
 jobs:
   browser:
@@ -15,6 +15,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
+      - name: Verify army loadouts, field melee and grass
+        run: node --test tests/field_army_swords_grass.test.mjs tests/gr01_meshy_grass.test.mjs
       - run: node qa/menu_delete_acceptance.mjs
       - uses: actions/upload-artifact@v4
         if: always()
