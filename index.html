@@ -294,15 +294,14 @@ body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-s
 #ktk-entry[hidden],#ktk-entry [hidden]{display:none!important}
 #ktk-entry{position:fixed;inset:0;z-index:1000;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#343025 0%,#1a1e1b 43%,#111513 100%);color:#eee9de;font:15px/1.45 system-ui,sans-serif;display:grid;align-items:center;padding:clamp(16px,3.2vw,44px);box-sizing:border-box;color-scheme:dark}
 #ktk-entry *{box-sizing:border-box}
-#ktk-entry form{width:min(880px,100%);margin:auto;min-width:0}
-#ktk-entry header{text-align:center;margin-bottom:clamp(18px,3vh,34px)}
-#ktk-entry h1{margin:0;font-family:Georgia,serif;font-size:clamp(32px,5.2vw,64px);font-weight:600;letter-spacing:.065em;line-height:1.08;text-wrap:balance}
-#ktk-entry header::after{content:"";display:block;margin:15px auto 0;width:76px;height:1px;background:#b99b68}
-#ktk-entry fieldset{border:0;padding:0;margin:0 0 clamp(16px,2.5vh,26px);min-width:0}
-#ktk-entry legend{font-size:11px;font-weight:750;letter-spacing:.15em;text-transform:uppercase;color:#d0c6b1;margin-bottom:8px}
-#ktk-entry .entry-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1.2vw,14px)}
+#ktk-entry form{width:min(1060px,100%);margin:auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#ktk-entry header{text-align:center;padding:0 0 20px;border-bottom:1px solid #b99b6840}
+#ktk-entry h1{margin:0;font-family:Georgia,serif;font-size:clamp(34px,5.4vw,70px);font-weight:600;letter-spacing:.075em;line-height:1.08;text-wrap:balance}
+#ktk-entry fieldset{border:0;padding:0;margin:0;min-width:0}
+#ktk-entry legend{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#d0c6b1;margin-bottom:9px}
+#ktk-entry .entry-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
 #ktk-entry .entry-classes{grid-template-columns:repeat(4,minmax(0,1fr))}
-#ktk-entry .entry-option{position:relative;display:flex;min-width:0;min-height:114px;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;cursor:pointer;padding:12px 4px 10px;color:#c2c1b7;border-bottom:2px solid #ffffff14;transition:color 120ms,background-color 120ms,border-color 120ms}
+#ktk-entry .entry-option{position:relative;display:flex;min-width:0;min-height:132px;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;cursor:pointer;padding:12px 3px;color:#c2c1b7;border-bottom:2px solid #ffffff14;transition:color 120ms,background-color 120ms,border-color 120ms}
 #ktk-entry .entry-option input{position:absolute;opacity:0;width:1px;height:1px}
 #ktk-entry .entry-option:has(input:checked){color:#f0d29b;border-bottom-color:#e3bc7a;background:linear-gradient(0deg,#d8b47714,transparent)}
 #ktk-entry .entry-option:has(input:checked)::after{content:"";position:absolute;bottom:-4px;left:calc(50% - 3px);width:6px;height:6px;background:#e3bc7a;transform:rotate(45deg)}
@@ -310,26 +309,27 @@ body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-s
 @media(hover:hover){#ktk-entry .entry-option:hover{color:#fff0d5;background-color:#ffffff06}}
 #ktk-entry .entry-option svg{width:58px;height:58px;flex:none;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round}
 #ktk-entry .entry-option small{color:#bcb8ae;font-size:11px;line-height:1.2}
-#ktk-entry .entry-option span{font-size:clamp(12px,1.7vw,16px);font-weight:650;line-height:1.2;overflow-wrap:normal}
-#ktk-entry .entry-rules{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;border-block:1px solid #ffffff25;padding:11px 0;margin:0 0 13px}
+#ktk-entry .entry-option span{font-size:clamp(12px,1.45vw,15px);font-weight:650;line-height:1.2;overflow-wrap:normal}
+#ktk-entry .entry-rules{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;border-top:1px solid #ffffff25;padding:14px 0 0;margin:0}
 #ktk-entry select{font:inherit;background:#242a27;color:#f0ece3;border:1px solid #77766c;border-radius:3px;padding:7px 10px;min-height:36px}
 #ktk-entry .entry-rules label{display:flex;gap:8px;align-items:center}
-#ktk-entry details{color:#d0cabe;font-size:13px;margin-bottom:14px}
+#ktk-entry details{color:#d0cabe;font-size:13px;margin:0}
 #ktk-entry details summary{cursor:pointer;width:fit-content;padding:5px 0}
 #ktk-entry .entry-settings{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;padding-top:10px}
 #ktk-entry .entry-settings label{display:flex;align-items:center;gap:6px;min-width:0}
 #ktk-entry input[type=range]{width:85px;accent-color:#d8b477}
-#ktk-entry footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#ktk-entry footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #ffffff25;padding-top:17px}
 #ktk-entry output{font-size:13px;color:#ded5c4;flex:1 1 190px;line-height:1.5;min-width:0}
-#ktk-entry button{background:#dfbc82;color:#171916;border:0;border-radius:3px;font:750 15px system-ui;padding:14px 32px;min-height:48px;cursor:pointer;transition:background-color 120ms}
+#ktk-entry button{background:#dfbc82;color:#171916;border:0;border-radius:3px;font:750 15px system-ui;padding:14px 32px;min-height:48px;min-width:180px;cursor:pointer;transition:background-color 120ms}
 @media(hover:hover){#ktk-entry button:not(:disabled):hover{background:#f1d29c}}
 #ktk-entry button:not(:disabled):active{background:#c9a36a}
 #ktk-entry button:focus-visible,#ktk-entry select:focus-visible,#ktk-entry summary:focus-visible,#ktk-entry input:not([type=radio]):focus-visible{outline:2px solid #f6dba6;outline-offset:4px}
 #ktk-entry button:disabled{opacity:.55;cursor:wait}
-#ktk-entry-error{color:#f1b1a1;margin-top:8px;font-size:13px;overflow-wrap:anywhere}
+#ktk-entry-error{color:#f1b1a1;font-size:13px;overflow-wrap:anywhere}
 #ktk-entry-error:empty{display:none}
-@media(max-height:650px) and (min-width:600px){#ktk-entry{padding-block:14px}#ktk-entry header{margin-bottom:12px}#ktk-entry h1{font-size:clamp(28px,5vw,46px)}#ktk-entry header::after{margin-top:8px}#ktk-entry fieldset{margin-bottom:13px}#ktk-entry .entry-option{min-height:82px;padding-block:5px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-rules{padding-block:7px;margin-bottom:8px}#ktk-entry details{margin-bottom:8px}}
-@media(max-width:480px){#ktk-entry header{margin-bottom:20px}#ktk-entry fieldset{margin-bottom:16px}#ktk-entry .entry-option{min-height:94px;padding-inline:2px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-option small{font-size:10px}#ktk-entry footer button{width:100%}#ktk-entry output{flex-basis:100%}}
+@media(min-width:900px){#ktk-entry form{grid-template-columns:minmax(0,3fr) minmax(0,4fr);column-gap:32px;row-gap:24px}#ktk-entry header,#ktk-entry .entry-rules,#ktk-entry details,#ktk-entry footer,#ktk-entry-error{grid-column:1/-1}#ktk-entry header{padding-bottom:30px}#ktk-entry fieldset+fieldset{padding-left:20px;border-left:1px solid #ffffff16}#ktk-entry .entry-classes .entry-option{min-height:132px}#ktk-entry .entry-classes .entry-option span{margin-bottom:20.2px}}
+@media(max-height:650px) and (min-width:600px){#ktk-entry{padding-block:14px}#ktk-entry form{row-gap:14px}#ktk-entry header{padding-bottom:12px}#ktk-entry h1{font-size:clamp(28px,5vw,48px)}#ktk-entry .entry-option,#ktk-entry .entry-classes .entry-option{min-height:96px;padding-block:5px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-rules{padding-top:8px}#ktk-entry footer{padding-top:10px}}
+@media(max-width:480px){#ktk-entry form{gap:16px}#ktk-entry header{padding-bottom:15px}#ktk-entry .entry-option{min-height:94px;padding-inline:2px;gap:5px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-option small{font-size:10px}#ktk-entry footer button{width:100%}#ktk-entry output{flex-basis:100%}}
 @media(max-width:340px){#ktk-entry .entry-classes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#ktk-entry .entry-option,#ktk-entry button{transition:none}}
 </style>
