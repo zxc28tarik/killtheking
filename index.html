@@ -9512,6 +9512,11 @@ const KTKCalmUIV25=(()=>{
             window.ktkMeshyGrassStatus=()=>({
                 source:'uploaded stylized_medieval_gra.glb',
                 trianglesPerClump:156,
+                simpleTrianglesPerClump:3,
+                grassStrategy:'half-replacement: high geometry cost',
+                originalTriangleBudget:3000*156+(9000+2700)*3,
+                currentTriangleBudget:7200*156+(4800+2700)*3,
+                replacementRatio:7200/(12000+2700),
                 threeDClumps:ktkMeshyGrassHero.count,
                 simpleClumps:meadowDenseGrass.count-ktkMeshyGrassHero.count,
                 totalNearClumps:meadowDenseGrass.count,
@@ -16595,8 +16600,8 @@ const KTKRoundPerformance = (() => {
             const root=new THREE.Group(),hero=new THREE.Group();
             root.name='Nearby meadow turf (spatial batches)';
             hero.name='Meshy medieval grass / spatial batches';
-            root.count=12000;hero.count=3000;
-            const first=ArenaMeadowGrass.createNearbyTufts(THREE,360);
+            root.count=12000;hero.count=7200;
+            const first=ArenaMeadowGrass.createNearbyTufts(THREE,192);
             first.geometry.scale(.40,.40,.40);
             const heroGeometry=makeMeshyGrassGeometry();
             const heroMaterial=new THREE.MeshLambertMaterial({
@@ -16610,8 +16615,8 @@ const KTKRoundPerformance = (() => {
                 mesh.instanceMatrix.onUpload(()=>{mesh.instanceMatrix.updateRange.count=-1;});
             };
             for(let i=0;i<25;i++){
-                const simple=i===0?first:new THREE.InstancedMesh(first.geometry,first.material,360);
-                const detail=new THREE.InstancedMesh(heroGeometry,heroMaterial,120);
+                const simple=i===0?first:new THREE.InstancedMesh(first.geometry,first.material,192);
+                const detail=new THREE.InstancedMesh(heroGeometry,heroMaterial,288);
                 configure(simple);configure(detail);
                 root.add(simple);hero.add(detail);
                 chunks.push({simple,detail,bounds:new THREE.Box3(),tiles:new Array(4)});
@@ -16667,7 +16672,7 @@ const KTKRoundPerformance = (() => {
                 const tileProps=props.filter(b=>
                     minX<b.x+b.w/2+.7&&minX+tileSize>b.x-b.w/2-.7&&
                     minZ<b.z+b.d/2+.7&&minZ+tileSize>b.z-b.d/2-.7);
-                let simpleIndex=sub*90,heroIndex=sub*30;
+                let simpleIndex=sub*48,heroIndex=sub*72;
                 for(let n=0;n<120;n++){
                     const rng=optGrassRandom((Math.imul(worldTileX,73856093)^
                         Math.imul(worldTileZ,19349663)^Math.imul(n+1,83492791)^0xdecafbad)>>>0);
@@ -16681,9 +16686,10 @@ const KTKRoundPerformance = (() => {
                     const size=.46+.3*rng(),height=.34+.44*rng();
                     object.scale.set(blocked?0:size,blocked?0:height,blocked?0:size);
                     object.updateMatrix();
-                    // Old slot index is slot*120+n: its modulo 4 equals n%4.
+                    // 3 of every 5 nearby slots use the new model; 2 retain simple blades.
+                    // With 2,700 distant tufts: 7,200 / 14,700 ~= 49% new grass.
                     const shade=ArenaMeadowGrass.PALETTE[Math.floor(rng()*ArenaMeadowGrass.PALETTE.length)];
-                    if(n%4===0){chunk.detail.setMatrixAt(heroIndex++,object.matrix);}
+                    if(n%5<3){chunk.detail.setMatrixAt(heroIndex++,object.matrix);}
                     else{
                         chunk.simple.setMatrixAt(simpleIndex,object.matrix);
                         chunk.simple.setColorAt(simpleIndex++,color.setHex(shade));
@@ -16695,9 +16701,9 @@ const KTKRoundPerformance = (() => {
                     colors.onUpload(()=>{colors.updateRange.count=-1;});
                     chunk.colorConfigured=true;
                 }
-                markGrassRange(chunk.simple.instanceMatrix,sub*90*16,90*16);
-                markGrassRange(colors,sub*90*3,90*3);
-                markGrassRange(chunk.detail.instanceMatrix,sub*30*16,30*16);
+                markGrassRange(chunk.simple.instanceMatrix,sub*48*16,48*16);
+                markGrassRange(colors,sub*48*3,48*3);
+                markGrassRange(chunk.detail.instanceMatrix,sub*72*16,72*16);
             }
             let scheduledComponents=0;
             for(const c of dirty){
@@ -16764,7 +16770,7 @@ const KTKRoundPerformance = (() => {
                 try{
                     for(const c of root.userData.chunks){
                         const mask=c.tileVisibilityMask;
-                        for(const [mesh,tileSlots] of [[c.simple,90],[c.detail,30]]){
+                        for(const [mesh,tileSlots] of [[c.simple,48],[c.detail,72]]){
                             if(!mesh.visible)continue;
                             const count=mesh.count,matrix=mesh.instanceMatrix,color=mesh.instanceColor;
                             stats.submittedSlots+=count;
