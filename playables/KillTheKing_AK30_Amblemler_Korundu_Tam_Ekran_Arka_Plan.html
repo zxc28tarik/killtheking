@@ -6335,7 +6335,8 @@ window.addEventListener('error', function(event) {
                 if(now-this.battleContactAt<.16)return;
                 let nearest=null;
                 for(const e of events){
-                    const mix=ArenaArmyRender.contactMix(e,state.soldiers[e.attackerId],listener,yaw);
+                    const attacker=e.fieldWeapon==='sword'?{type:'sword'}:state.soldiers[e.attackerId];
+                    const mix=ArenaArmyRender.contactMix(e,attacker,listener,yaw);
                     if(mix&&(!nearest||mix.distance<nearest.distance))nearest=mix;
                 }
                 if(!nearest)return;
@@ -16984,9 +16985,15 @@ const KTKRoundPerformance = (() => {
                     nearest=enemy;best=distance;
                 }
                 if(!nearest)continue;
+                const eventStart=state.combatEvents.length;
                 const hit=ArenaArmyBattle.damageSoldier(state,nearest.id,sword?17:19,
                     {attackerId:soldier.id,weapon:sword?'sword':'spear',zone:'body'});
                 if(!hit)continue;
+                for(let j=eventStart;j<state.combatEvents.length;j++){
+                    const e=state.combatEvents[j];
+                    if(e.attackerId===soldier.id&&e.targetId===nearest.id)
+                        e.fieldWeapon=sword?'sword':'pike';
+                }
                 if(sword){
                     soldier.fieldSwordReadyAt=now+1.25+(soldier.id%5)*.07;
                     soldier.fieldSwordDrawnUntil=now+.28;
