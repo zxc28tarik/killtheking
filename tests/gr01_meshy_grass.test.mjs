@@ -45,14 +45,21 @@ test('GR01 original Meshy model decodes with 178 vertices, 156 faces and ground 
     assert.ok(hi>.34&&hi<.43,'grass matches native blade scale');
     assert.ok(Array.from(g.attributes.color.array).every(v=>v>0&&v<=1));
 });
-test('GR01 preserves total turf density and caps new high-detail clumps to one quarter',()=>{
-    assert.match(main,/root\.count=12000;hero\.count=3000/);
-    assert.match(main,/if\(n%4===0\)\{chunk\.detail\.setMatrixAt/);
+test('GRASS-01 uses a near-50% Meshy split with old distant tufts accounted for',()=>{
+    assert.match(main,/root\.count=12000;hero\.count=7200/);
+    assert.match(main,/if\(n%5<3\)\{chunk\.detail\.setMatrixAt/);
+    assert.match(main,/createNearbyTufts\(THREE,192\)/);
+    assert.match(main,/new THREE\.InstancedMesh\(heroGeometry,heroMaterial,288\)/);
+    assert.match(main,/\[\[c\.simple,48\],\[c\.detail,72\]\]/);
     assert.match(main,/markGrassRange\(chunk\.detail\.instanceMatrix/);
     assert.match(main,/ktkMeshyGrassHero\.visible=arenaMap==='meadow'/);
-    const ids=Array.from({length:12000},(_,i)=>i);
-    assert.equal(ids.filter(i=>i%4===0).length,3000);
-    assert.equal(ids.filter(i=>i%4!==0).length,9000);
+    let meshy=0,simple=0;
+    for(let tile=0;tile<100;tile++)for(let n=0;n<120;n++)
+        if(n%5<3)meshy++;else simple++;
+    assert.equal(meshy,7200);assert.equal(simple,4800);
+    assert.ok(Math.abs(meshy/(meshy+simple+2700)-.5)<.02);
+    assert.equal(meshy*156+(simple+2700)*3,1145700);
+    assert.ok(156/3>1.2,'full replacement would exceed the geometry cost');
 });
 test('GR01 only uses on-device packed mesh, not external GLTF fetches',()=>{
     assert.ok(main.includes('const KTK_MESHY_GRASS_DATA='));

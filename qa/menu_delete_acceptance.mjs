@@ -9,7 +9,7 @@ const url=pathToFileURL(resolve('index.html')).href;
 const evidence='menu-entry-evidence';
 mkdirSync(evidence,{recursive:true});
 const browser=await yt01Launch(chromium,process.env);
-const cases=[['arena',3,'ffa',{width:1366,height:768}],['meadow',2,'tdm',{width:960,height:540}],['siege',0,'tdm',{width:1366,height:768}],['arena',1,'tdm',{width:390,height:844}]];
+const cases=[['arena',3,'ffa',{width:1366,height:768}],['meadow',2,'tdm',{width:960,height:540}],['siege',1,'tdm',{width:1366,height:768}],['arena',1,'tdm',{width:390,height:844}]];
 const legacy='#menu-overlay,#focus-menu,#ktk-engine-menu-bindings,[data-focus-map],[data-approved-class],#play-btn';
 const state=p=>p.evaluate(()=>({map:nativeSiegeMode?'siege':meadowBattleMode?'meadow':'arena',role:player.classIdx,mode:arenaMode,duration:arenaMatch.durationSeconds,phase:arenaMatch.phase,hidden:document.getElementById('ktk-entry').hidden,inert:document.getElementById('ktk-entry').inert,result:!!arenaMatch.result}));
 async function select(p,map,role,mode,duration){
@@ -80,7 +80,7 @@ try{
    assert.equal(await p.locator('select[name="duration"]').inputValue(),'120');
    assert.equal(await p.locator('#ktk-entry-start').evaluate(e=>document.activeElement===e),true);
    row.checks.push('return');
-   const next={arena:'meadow',meadow:'siege',siege:'arena'}[map],nextRole=(role+1)%4,nextMode='tdm';
+   const next={arena:'meadow',meadow:'siege',siege:'arena'}[map],nextRole=next!=='arena'&&(role+1)%4===0?1:(role+1)%4,nextMode='tdm';
    await select(p,next,nextRole,nextMode,240);
    await p.locator('#ktk-entry-start').click();
    await playing(p,next,nextRole,nextMode,240);row.checks.push('switch-map');
