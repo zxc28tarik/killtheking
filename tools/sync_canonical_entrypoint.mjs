@@ -15,7 +15,7 @@ if(!['--check','--write'].includes(mode))throw Error('Expected --check or --writ
 // UI32 review branch: the self-contained native menu candidate is the release source.
 // Keep the archived builder available without letting it silently replace this menu.
 const html=readFileSync(resolve(root,'playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html'),'utf8');
-if(!html.includes('id="ktk-ui32-controller"')||!html.includes('id="native-siege-start"')||!html.includes('ktkNativeSiegeMapStatus')||html.includes('ktk-source-siege')||html.includes('data-ktk-launch='))throw Error('Incorrect UI32 native candidate');
+if(html.includes('id="ktk-ui32-controller"')||html.includes('id="native-siege-start"')||!html.includes('ktkNativeSiegeMapStatus')||html.includes('ktk-source-siege')||html.includes('data-ktk-launch='))throw Error('Incorrect menu-free native candidate');
 const baseline=buildCanonical(readFileSync(resolve(root,'recovered/native-siege/KillTheKing_AK_NATIVE_09_original_game_siege_map.html'),'utf8'));
 const scripts=s=>Array.from(s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi),m=>m[1]);
 const oldScripts=scripts(baseline.html),candidateScripts=scripts(html);
@@ -31,7 +31,7 @@ const approvedMatchBlob='c5d61b1c5a5f922916061bdcf340d2de24a4177f'; // YT08 pres
 // active arrow and canonical tests). Script 26 remains separately pinned.
 const approvedArmyRenderBlob='d13295632aefdb8e66802915178ebc3ba4063e8d'; // FINAL-A: YT07 fall/team band + OPT07 pose continuity and OPT10 actual matrix accounting; 26 real r128 checks; full CI required
 const blobIdentity=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
-if(oldScripts.length!==29||candidateScripts.length!==31)
+if(oldScripts.length!==29||candidateScripts.length!==29)
  throw Error('Unexpected native script count');
 const reviewedModulePins=new Map([
  [10,['root.ArenaCharacterMotion=api;',approvedMotionBlob]],
