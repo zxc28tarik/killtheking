@@ -4,11 +4,12 @@ import {pathToFileURL} from 'node:url';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {yt01Launch, yt01Environment, yt01Quality} from './yt01_benchmark_backend.mjs';
+import {checkClock} from './time02_clock_evidence.mjs';
 const quality=yt01Quality(process.env.KTK_QUALITY);
 const browser=await yt01Launch(chromium,process.env);
 const p=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1});
 const errors=[],consoleErrors=[],failedRequests=[],rounds=[],issues=[],captureWarnings=[];
-let browserInfo=null;
+let browserInfo=null,activeMs=0;
 p.on('pageerror',e=>errors.push({at:new Date().toISOString(),error:e.stack||e.message}));
 p.on('console',m=>{if(m.type()==='error')consoleErrors.push({at:new Date().toISOString(),text:m.text()});});
 p.on('requestfailed',r=>failedRequests.push({url:r.url().slice(0,300),error:r.failure()?.errorText}));
@@ -36,9 +37,9 @@ async function start(duration){
   assert.equal(await p.evaluate(()=>window.krunkerPerformanceReport().match.quality),quality);
   assert.equal(await p.evaluate(()=>arenaMatch.durationSeconds),duration);
 }
-async function monitor(duration){
-  await p.evaluate(()=>{
-    const run={frames:[],samples:[],longTasks:[],invariants:[],active:true,started:performance.now(),prev:null,lastSample:0,actions:0};
+async function monitor(duration,remainingMs){
+  await p.evaluate(remainingMs=>{
+    const run={frames:[],samples:[],longTasks:[],invariants:[],active:true,activeMs:0,done:false,started:performance.now(),prev:null,lastSample:0,actions:0};
     window.__arenaBenchmark=run;
     let observer=null;
     if(PerformanceObserver.supportedEntryTypes.includes('longtask')){
@@ -49,29 +50,30 @@ async function monitor(duration){
     function frame(t){
       if(!run.active)return;
       const playing=isGameActive&&arenaMatch.phase==='playing';
-      if(playing&&run.prev!==null&&t>run.prev)run.frames.push({t:t-run.started,ms:t-run.prev,remaining:arenaMatch.remaining});
+      if(playing&&run.prev!==null&&t>run.prev){const ms=t-run.prev;run.activeMs+=ms;run.frames.push({t:run.activeMs,ms,remaining:arenaMatch.remaining});}
       run.prev=playing?t:null;
-      if(playing&&t-run.lastSample>=1000){
-        run.lastSample=t;
+      if(playing&&run.activeMs-run.lastSample>=1000){
+        run.lastSample=run.activeMs;
         const m=renderer.info.memory,r=renderer.info.render;
-        const row={t:t-run.started,remaining:arenaMatch.remaining,drawCalls:r.calls,triangles:r.triangles,geometries:m.geometries,textures:m.textures,heapBytes:performance.memory?.usedJSHeapSize??null,particles:particles.length,arrows:arrows.length,health:player.hp,kills:player.kills,deaths:player.deaths,locked:document.pointerLockElement===canvas,classIdx:player.classIdx};
+        const row={t:run.activeMs,remaining:arenaMatch.remaining,drawCalls:r.calls,triangles:r.triangles,geometries:m.geometries,textures:m.textures,heapBytes:performance.memory?.usedJSHeapSize??null,particles:particles.length,arrows:arrows.length,health:player.hp,kills:player.kills,deaths:player.deaths,locked:document.pointerLockElement===canvas,classIdx:player.classIdx};
         run.samples.push(row);
         if(![player.pos.x,player.pos.y,player.pos.z,player.hp,arenaMatch.remaining].every(Number.isFinite))run.invariants.push({t:row.t,issue:'Nonfinite player or clock state'});
         if(!row.locked)run.invariants.push({t:row.t,issue:'Pointer lock lost while active'});
       }
+      if(run.activeMs>=remainingMs||arenaMatch.phase==='results'){run.done=true;run.stop();return;}
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-  });
-  const started=Date.now(),deadline=started+(duration+90)*1000;
+  },remainingMs);
+  const deadline=Date.now()+remainingMs+120000;
   let nextClass=0,lastClass=-1,mouseHeld=false,step=0,lastMinute=-1;
   try{
     while(Date.now()<deadline){
-      const state=await p.evaluate(()=>({phase:arenaMatch.phase,remaining:arenaMatch.remaining,active:isGameActive,locked:document.pointerLockElement===canvas,classIdx:player.classIdx}));
-      if(state.phase==='results')break;
+      const state=await p.evaluate(()=>({phase:arenaMatch.phase,remaining:arenaMatch.remaining,active:isGameActive,locked:document.pointerLockElement===canvas,classIdx:player.classIdx,done:window.__arenaBenchmark.done,ms:window.__arenaBenchmark.activeMs}));
+      if(state.done||state.phase==='results')break;
       if(state.phase!=='playing'||!state.active||!state.locked)throw Error('Unexpected interruption: '+JSON.stringify(state));
-      const elapsed=duration-state.remaining,minute=Math.floor(elapsed/60);
-      if(minute!==lastMinute){lastMinute=minute;console.log('ARENA_PROGRESS',JSON.stringify({duration,elapsed,remaining:state.remaining}));}
+      const elapsed=duration-state.remaining,minute=Math.floor((activeMs+state.ms)/60000);
+      if(minute!==lastMinute){lastMinute=minute;console.log('ARENA_PROGRESS',JSON.stringify({duration,elapsed,remaining:state.remaining,activeSeconds:(activeMs+state.ms)/1000}));}
       nextClass=Math.floor(elapsed/30)%4;
       if(nextClass!==lastClass){
         if(mouseHeld){await p.mouse.up();mouseHeld=false;}
@@ -112,48 +114,45 @@ async function monitor(duration){
     if(mouseHeld)await p.mouse.up().catch(()=>{});
     const raw=await p.evaluate(()=>{
       const r=window.__arenaBenchmark;r.stop();
-      return {frames:r.frames,samples:r.samples,longTasks:r.longTasks,invariants:r.invariants,actions:r.actions,phase:arenaMatch.phase,remaining:arenaMatch.remaining,result:arenaMatch.result,elapsedWallMs:performance.now()-r.started,performanceReport:window.krunkerPerformanceReport()};
+      return {activeMs:r.activeMs,frames:r.frames,samples:r.samples,longTasks:r.longTasks,invariants:r.invariants,actions:r.actions,phase:arenaMatch.phase,remaining:arenaMatch.remaining,result:arenaMatch.result,elapsedWallMs:performance.now()-r.started,performanceReport:window.krunkerPerformanceReport()};
     });
     const result={duration,...raw,summary:stats(raw.frames)};
-    rounds.push(result);
+    rounds.push(result);activeMs+=raw.activeMs;
     console.log('ARENA_ROUND_SUMMARY',JSON.stringify({duration,phase:raw.phase,remaining:raw.remaining,wallSeconds:raw.elapsedWallMs/1000,actions:raw.actions,summary:result.summary,performanceReport:raw.performanceReport,matchResult:raw.result}));
   }
-  assert.equal(rounds.at(-1).phase,'results','round did not finish naturally');
-  assert.equal(rounds.at(-1).remaining,0,'clock did not reach zero');
+  if(activeMs<600000&&rounds.at(-1).phase!=='results')throw Error('Round stopped before natural results or wall-time target');
 }
 try{
   await p.goto(pathToFileURL(resolve('index.html')).href);
   await p.waitForFunction(()=>window.ktkUI32Status?.().ready==='true',null,{timeout:30000});
   browserInfo=await yt01Environment(p,process.env);
   console.log('ARENA_ENVIRONMENT',JSON.stringify(browserInfo));
-  await start(480);
-  await monitor(480);
-  await p.screenshot({path:'arena-round-8min.png',timeout:10000}).catch(e=>captureWarnings.push(String(e)));
-  await p.locator('#match-menu-btn').click();
-  await p.waitForFunction(()=>window.ktkUI32Status().stage==='main');
-  await start(120);
-  await monitor(120);
-  await p.screenshot({path:'arena-round-2min.png',timeout:10000}).catch(e=>captureWarnings.push(String(e)));
+  for(let round=0;activeMs<600000&&round<30;round++){
+    if(round){await p.locator('#match-menu-btn').click();await p.waitForFunction(()=>window.ktkUI32Status().stage==='main');}
+    await start(480);
+    await monitor(480,600000-activeMs);
+    if(activeMs>=600000)await p.screenshot({path:'arena-round-'+round+'.png',timeout:10000}).catch(e=>captureWarnings.push(String(e)));
+  }
 }catch(e){issues.push({error:e.stack||String(e)});}
 finally{
-  let offset=0;
+  let offset=0,gameSeconds=0;
   const frames=[],samples=[],longTasks=[];
   for(const r of rounds){
-    for(const f of r.frames)frames.push({...f,activeT:offset*1000+(r.duration-f.remaining)*1000});
-    for(const s of r.samples)samples.push({...s,activeT:offset*1000+(r.duration-s.remaining)*1000});
+    for(const f of r.frames)frames.push({...f,activeT:offset+f.t});
+    for(const s of r.samples)samples.push({...s,activeT:offset+s.t});
     for(const l of r.longTasks)longTasks.push({...l,roundDuration:r.duration});
-    offset+=r.duration-r.remaining;
+    offset+=r.activeMs;gameSeconds+=r.performanceReport.matchClockSeconds;
   }
   const windows=[];
   for(let i=0;i<10;i++){const fs=frames.filter(f=>f.activeT>=i*60000&&f.activeT<(i+1)*60000);windows.push({minute:i+1,...stats(fs)});}
   const topSpikes=frames.slice().sort((a,b)=>b.ms-a.ms).slice(0,20).map(f=>({second:Math.round(f.activeT/100)/10,ms:f.ms}));
-  const report={schema:'ktk-arena-10min-v2',source:process.env.GITHUB_SHA,environment:browserInfo,quality,mode:'ffa',automatedInput:true,activeGameSeconds:offset,summary:stats(frames),minutes:windows,topSpikes,resources:samples,longTasks,rounds,issues,captureWarnings,errors,consoleErrors,failedRequests};
+  const report={schema:'ktk-arena-10min-v3',source:process.env.GITHUB_SHA,environment:browserInfo,quality,mode:'ffa',automatedInput:true,activeSeconds:offset/1000,activeGameSeconds:gameSeconds,completedRounds:rounds.filter(r=>r.phase==='results').length,summary:stats(frames),minutes:windows,topSpikes,resources:samples,longTasks,rounds,issues,captureWarnings,errors,consoleErrors,failedRequests};
   writeFileSync('arena-10min-report.json',JSON.stringify(report,null,2));
-  console.log('ARENA_FINAL',JSON.stringify({source:report.source,environment:browserInfo,activeGameSeconds:offset,summary:report.summary,minutes:windows,topSpikes,resources:{first:samples[0],last:samples.at(-1),peakDrawCalls:Math.max(0,...samples.map(s=>s.drawCalls)),peakTriangles:Math.max(0,...samples.map(s=>s.triangles)),peakHeapBytes:Math.max(0,...samples.map(s=>s.heapBytes||0))},longTasks:longTasks.length,issues,captureWarnings,errors,consoleErrors,failedRequests,invariants:rounds.flatMap(r=>r.invariants)}));
+  console.log('ARENA_FINAL',JSON.stringify({source:report.source,environment:browserInfo,activeSeconds:report.activeSeconds,activeGameSeconds:report.activeGameSeconds,completedRounds:report.completedRounds,summary:report.summary,minutes:windows,topSpikes,resources:{first:samples[0],last:samples.at(-1),peakDrawCalls:Math.max(0,...samples.map(s=>s.drawCalls)),peakTriangles:Math.max(0,...samples.map(s=>s.triangles)),peakHeapBytes:Math.max(0,...samples.map(s=>s.heapBytes||0))},longTasks:longTasks.length,issues,captureWarnings,errors,consoleErrors,failedRequests,invariants:rounds.flatMap(r=>r.invariants)}));
   await browser.close();
 }
-assert.equal(rounds.length,2,'missing rounds');
-assert.equal(rounds.reduce((n,r)=>n+r.duration-r.remaining,0),600,'missing 10-minute active match time');
+assert.ok(activeMs>=600000,'missing 600 seconds of active wall-frame time');
+for(const r of rounds)checkClock(r.performanceReport);
 assert.deepEqual(issues,[]);
 assert.deepEqual(errors,[]);
 assert.deepEqual(rounds.flatMap(r=>r.invariants),[]);

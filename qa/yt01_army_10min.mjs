@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {yt01Launch, yt01Environment, yt01Quality} from './yt01_benchmark_backend.mjs';
+import {checkClock} from './time02_clock_evidence.mjs';
 const quality=yt01Quality(process.env.KTK_QUALITY);
 const map=process.env.KTK_MAP;
 assert.ok(['meadow','siege'].includes(map));
@@ -167,12 +168,13 @@ finally{
   const minutes=[];
   for(let i=0;i<10;i++)minutes.push({minute:i+1,...stats(frames.filter(f=>f.activeT>=i*60000&&f.activeT<(i+1)*60000))});
   const topSpikes=frames.slice().sort((a,b)=>b.ms-a.ms).slice(0,20).map(f=>({second:Math.round(f.activeT/100)/10,ms:f.ms,round:f.round}));
-  const report={schema:'ktk-army-10min-v2',source:process.env.GITHUB_SHA,map,environment:browserInfo,quality,automatedInput:true,activeSeconds:activeMs/1000,summary:stats(frames),minutes,topSpikes,resources:samples,longTasks,rounds,issues,captureWarnings,errors,consoleErrors,failedRequests,invariants,frames};
+  const report={schema:'ktk-army-10min-v3',source:process.env.GITHUB_SHA,map,environment:browserInfo,quality,automatedInput:true,activeSeconds:activeMs/1000,activeGameSeconds:rounds.reduce((n,r)=>n+r.performanceReport.matchClockSeconds,0),armySimulationSeconds:rounds.reduce((n,r)=>n+r.armyElapsed,0),completedRounds:rounds.filter(r=>r.phase==='results').length,summary:stats(frames),minutes,topSpikes,resources:samples,longTasks,rounds,issues,captureWarnings,errors,consoleErrors,failedRequests,invariants,frames};
   writeFileSync(map+'-10min-report.json',JSON.stringify(report,null,2));
-  console.log('ARMY_FINAL',JSON.stringify({map,source:report.source,environment:browserInfo,activeSeconds:report.activeSeconds,summary:report.summary,minutes,topSpikes,resources:{first:samples[0],last:samples.at(-1),peakDrawCalls:Math.max(0,...samples.map(s=>s.drawCalls)),peakTriangles:Math.max(0,...samples.map(s=>s.triangles)),peakHeapBytes:Math.max(0,...samples.map(s=>s.heapBytes||0))},longTasks:longTasks.length,rounds,issues,captureWarnings,errors,consoleErrors,failedRequests,invariants}));
+  console.log('ARMY_FINAL',JSON.stringify({map,source:report.source,environment:browserInfo,activeSeconds:report.activeSeconds,activeGameSeconds:report.activeGameSeconds,armySimulationSeconds:report.armySimulationSeconds,completedRounds:report.completedRounds,summary:report.summary,minutes,topSpikes,resources:{first:samples[0],last:samples.at(-1),peakDrawCalls:Math.max(0,...samples.map(s=>s.drawCalls)),peakTriangles:Math.max(0,...samples.map(s=>s.triangles)),peakHeapBytes:Math.max(0,...samples.map(s=>s.heapBytes||0))},longTasks:longTasks.length,rounds,issues,captureWarnings,errors,consoleErrors,failedRequests,invariants}));
   await browser.close();
 }
 assert.ok(activeMs>=600000,'missing 600 seconds of active frame time');
+for(const r of rounds)checkClock(r.performanceReport);
 assert.deepEqual(issues,[]);
 assert.deepEqual(errors,[]);
 assert.deepEqual(invariants,[]);
