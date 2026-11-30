@@ -1,0 +1,24 @@
+name: OPT-34 Meadow production grass cache
+on:
+  push:
+    branches: [main]
+    paths: ['qa/opt34_grass_cache_ab.mjs','tests/opt34-grass-cache.test.mjs','.github/workflows/opt34_grass.yml']
+  workflow_dispatch:
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/opt34-grass-cache.test.mjs
+      - run: node qa/opt34_grass_cache_ab.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opt34-grass-cache-evidence
+          path: opt34-grass-cache-evidence.json

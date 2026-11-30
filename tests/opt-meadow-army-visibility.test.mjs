@@ -53,7 +53,7 @@ test('OPT05 render wrapper preserves mode routing and restores state on render e
  const start=html.indexOf('        let siegeArmyVisibility='),end=html.indexOf('        window.ktkMeadowArmyVisibilityStatus=',start);
  assert.ok(start>=0&&end>start);
  const events=[],visual={group:{visible:true}},battle={},camera={},scene={};
- const sandbox={THREE:T,meadowBattleMode:false,nativeSiegeMode:false,meadowBattleVisual:visual,meadowBattleState:battle,camera,scene,
+ const sandbox={THREE:T,meadowDenseGrass:null,ktkMeshyGrassHero:null,meadowBattleMode:false,nativeSiegeMode:false,meadowBattleVisual:visual,meadowBattleState:battle,camera,scene,
   createMeadowArmyVisibility:(three,v)=>{
    assert.equal(v,visual);events.push('create');
    return {prepare:(state,cam)=>{assert.equal(state,battle);assert.equal(cam,camera);events.push('prepare');},restore:()=>events.push('restore')};
@@ -81,6 +81,11 @@ test('OPT05 render wrapper preserves mode routing and restores state on render e
  sandbox.renderer.render=()=>{events.push('render');throw Error('test render failure');};
  assert.throws(render,/test render failure/);
  assert.deepEqual(events.splice(0),['prepare','render','restore']);
+ sandbox.meadowDenseGrass={visible:true};sandbox.ktkMeshyGrassHero={visible:true};
+ sandbox.cullGrassChunks=(r,c)=>{assert.equal(r,sandbox.meadowDenseGrass);assert.equal(c,camera);events.push('grass-cull');};
+ sandbox.createGrassDrawCompaction=(three,r)=>{assert.equal(three,T);assert.equal(r,sandbox.meadowDenseGrass);events.push('grass-create');return {prepare:()=>events.push('grass-prepare'),restore:()=>events.push('grass-restore')};};
+ assert.throws(render,/test render failure/);
+ assert.deepEqual(events.splice(0),['grass-cull','grass-create','grass-prepare','prepare','render','restore','grass-restore']);
 });
 test('OPT05 actual army batch shadow policy remains non-casting',()=>{
  const start=html.indexOf(' function getPartBatches(THREE,group,part,count,container)'),end=html.indexOf(' function create(THREE,scene,state,createOriginalBotMesh',start);

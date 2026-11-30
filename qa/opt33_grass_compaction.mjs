@@ -30,6 +30,9 @@ try{
    const pos=camera.position.clone(),rot=camera.quaternion.clone(),tileSize=ArenaMeadowGrass.NEAR_TILE_SIZE;
    const box=new THREE.Box3(),scratch=new Map();
    if(data.chunks.length!==25||!root.visible||!ktkMeshyGrassHero.visible)throw Error('missing live grass');
+   const savedGrassCompactor=typeof meadowGrassDrawCompaction==='undefined'?null:meadowGrassDrawCompaction;
+   const savedGrassOwner=typeof meadowGrassDrawOwner==='undefined'?null:meadowGrassDrawOwner;
+   if(typeof createGrassDrawCompaction==='function'){meadowGrassDrawCompaction={prepare(){},restore(){}};meadowGrassDrawOwner=root;}
    const before={remaining:arenaMatch.remaining,tick:meadowBattleState.tick,roster:meadowBattleState.soldiers.length};
    const views=[{name:'normal',position:pos.clone(),quaternion:rot.clone()},{name:'turn',position:pos.clone(),target:pos.clone().add(new THREE.Vector3(1,0,0))},{name:'near-edge',position:pos.clone().add(new THREE.Vector3(tileSize*2,0,tileSize)),target:pos.clone()},{name:'downward',position:pos.clone().add(new THREE.Vector3(0,15,0)),target:pos.clone()}];
    const diff=(a,b)=>{let pixels=0,max=0;for(let i=0;i<a.length;i+=4){let d=0;for(let j=0;j<4;j++)d=Math.max(d,Math.abs(a[i+j]-b[i+j]));if(d){pixels++;max=Math.max(max,d);}}return {pixels,max};};
@@ -90,7 +93,7 @@ try{
     }
     const after={remaining:arenaMatch.remaining,tick:meadowBattleState.tick,roster:meadowBattleState.soldiers.length};
     if(JSON.stringify(before)!==JSON.stringify(after)||after.roster!==140)throw Error('game state changed');
-   }finally{camera.position.copy(pos);camera.quaternion.copy(rot);camera.updateMatrixWorld(true);cullGrassChunks(root,camera);}
+   }finally{if(typeof createGrassDrawCompaction==='function'){meadowGrassDrawCompaction=savedGrassCompactor;meadowGrassDrawOwner=savedGrassOwner;}camera.position.copy(pos);camera.quaternion.copy(rot);camera.updateMatrixWorld(true);cullGrassChunks(root,camera);}
    return out;
   },{selectionSource:grassDrawSelection.toString(),packSource:grassPackPrefix.toString()});
  });

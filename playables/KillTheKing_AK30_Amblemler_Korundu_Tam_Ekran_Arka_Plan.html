@@ -16974,24 +16974,97 @@ const KTKRoundPerformance = (() => {
                 if(broad)coarse++;
                 // OPT14: toroidal wrapping can put four world tiles far apart.
                 // Test each actual padded tile, not the empty space between them.
-                const show=broad&&c.tiles.some(tile=>{
-                    if(!tile)return false;
+                let mask=0,known=0;
+                if(broad)for(let t=0;t<4;t++){
+                    const tile=c.tiles[t];
+                    if(!tile)continue;
+                    known++;
                     box.min.set(tile.x-1,-1,tile.z-1);
                     box.max.set(tile.x+tileSize+1,2,tile.z+tileSize+1);
-                    return data.frustum.intersectsBox(box);
-                });
+                    if(data.frustum.intersectsBox(box))mask|=1<<t;
+                }
+                const show=mask!==0;
+                c.tileVisibilityMask=known===4?mask:null;
                 c.simple.visible=show;c.detail.visible=show;
                 if(show)visible++;
             }
             data.coarseVisibleChunks=coarse;data.seamChunksRejected=coarse-visible;
             data.visibleChunks=visible;return visible;
         }
+        // OPT34: cached render-only tile prefixes. Canonical tile storage,
+        // outstanding source uploads and source versions are never modified.
+        // Grass is constructed once and lives for the lifetime of this scene.
+        function createGrassDrawCompaction(THREE,root){
+            const cache=new Map(),records=[];
+            const stats={submittedSlots:0,omittedSlots:0,prefixBatches:0,rebuiltBatches:0,reusedBatches:0,copiedComponents:0,cacheBytes:0};
+            function restore(){
+                for(const r of records){
+                    r.mesh.instanceMatrix=r.matrix;r.mesh.instanceColor=r.color;r.mesh.count=r.count;
+                }
+                records.length=0;
+            }
+            function prepare(){
+                restore();
+                for(const k of Object.keys(stats))if(k!=='cacheBytes')stats[k]=0;
+                try{
+                    for(const c of root.userData.chunks){
+                        const mask=c.tileVisibilityMask;
+                        for(const [mesh,tileSlots] of [[c.simple,90],[c.detail,30]]){
+                            if(!mesh.visible)continue;
+                            const count=mesh.count,matrix=mesh.instanceMatrix,color=mesh.instanceColor;
+                            stats.submittedSlots+=count;
+                            if(!Number.isInteger(mask)||mask<=0||mask>=15||mesh.castShadow||
+                                count!==4*tileSlots||matrix.itemSize!==16||(matrix.meshPerAttribute??1)!==1||
+                                matrix.array.length!==count*16||!(matrix.array instanceof Float32Array)||
+                                (color&&(color.itemSize!==3||(color.meshPerAttribute??1)!==1||color.array.length!==count*3||!(color.array instanceof Float32Array))))continue;
+                            const slots=[];
+                            for(let t=0;t<4;t++)if(mask&(1<<t))slots.push(t);
+                            const nextCount=slots.length*tileSlots;
+                            records.push({mesh,matrix,color,count});
+                            if(mask===(1<<slots.length)-1){
+                                stats.prefixBatches++;
+                            }else{
+                                let entry=cache.get(mesh);
+                                if(!entry){
+                                    entry={matrix:new THREE.BufferAttribute(new Float32Array(matrix.array.length),16).setUsage(THREE.DynamicDrawUsage),
+                                        color:color?new THREE.BufferAttribute(new Float32Array(color.array.length),3).setUsage(THREE.DynamicDrawUsage):null};
+                                    cache.set(mesh,entry);
+                                    stats.cacheBytes+=entry.matrix.array.byteLength+(entry.color?.array.byteLength??0);
+                                }
+                                if(entry.matrix.array.length!==matrix.array.length||!!entry.color!==!!color||
+                                   (color&&entry.color.array.length!==color.array.length)){records.pop();continue;}
+                                if(entry.mask!==mask||entry.source!==matrix||entry.sourceVersion!==matrix.version||
+                                    entry.sourceColor!==color||entry.colorVersion!==color?.version){
+                                    let dst=0;
+                                    for(const t of slots){
+                                        const a=t*tileSlots*16;
+                                        entry.matrix.array.set(matrix.array.subarray(a,a+tileSlots*16),dst*16);
+                                        if(color){
+                                            const b=t*tileSlots*3;
+                                            entry.color.array.set(color.array.subarray(b,b+tileSlots*3),dst*3);
+                                        }
+                                        dst+=tileSlots;
+                                    }
+                                    entry.matrix.needsUpdate=true;if(entry.color)entry.color.needsUpdate=true;
+                                    entry.mask=mask;entry.source=matrix;entry.sourceVersion=matrix.version;
+                                    entry.sourceColor=color;entry.colorVersion=color?.version;
+                                    stats.rebuiltBatches++;stats.copiedComponents+=nextCount*(16+(color?3:0));
+                                }else stats.reusedBatches++;
+                                mesh.instanceMatrix=entry.matrix;mesh.instanceColor=entry.color;
+                            }
+                            mesh.count=nextCount;stats.submittedSlots-=count-nextCount;stats.omittedSlots+=count-nextCount;
+                        }
+                    }
+                }catch(e){restore();throw e;}
+                return stats;
+            }
+            return {prepare,restore,status:()=>({...stats})};
+        }
         function updateActiveMeadowGrass(){
             if(ktkMeshyGrassHero)
                 ktkMeshyGrassHero.visible=arenaMap==='meadow'&&!!meadowDenseGrass?.visible;
             if(arenaMap!=='meadow'||!meadowDenseGrass||!meadowDenseGrass.visible)return false;
             const changed=updateNearbyTuftsOptimized(meadowDenseGrass,meadowSpec,player.pos.x,player.pos.z);
-            cullGrassChunks(meadowDenseGrass,camera);
             return changed;
         }
         // KTK-TIME-01: match clock follows bounded simulation budget; excess wall time is diagnostic only.
@@ -17253,6 +17326,7 @@ const KTKRoundPerformance = (() => {
         }
         let siegeArmyVisibility=null,siegeArmyVisibilityOwner=null;
         let meadowArmyVisibility=null,meadowArmyVisibilityOwner=null;
+        let meadowGrassDrawCompaction=null,meadowGrassDrawOwner=null;
         function renderActiveMap(){
             if(nativeSiegeMode&&meadowBattleVisual?.group.visible&&meadowBattleState){
                 if(siegeArmyVisibilityOwner!==meadowBattleVisual){
@@ -17272,12 +17346,25 @@ const KTKRoundPerformance = (() => {
                 meadowArmyVisibility=createMeadowArmyVisibility(THREE,meadowBattleVisual);
                 meadowArmyVisibilityOwner=meadowBattleVisual;
             }
+            let grass=null;
+            if(meadowDenseGrass?.visible&&ktkMeshyGrassHero?.visible){
+                cullGrassChunks(meadowDenseGrass,camera);
+                if(meadowGrassDrawOwner!==meadowDenseGrass){
+                    meadowGrassDrawCompaction=createGrassDrawCompaction(THREE,meadowDenseGrass);
+                    meadowGrassDrawOwner=meadowDenseGrass;
+                }
+                grass=meadowGrassDrawCompaction;
+            }
             try{
-                meadowArmyVisibility.prepare(meadowBattleState,camera);
-                renderer.render(scene,camera);
-            }finally{meadowArmyVisibility.restore();}
+                if(grass)grass.prepare();
+                try{
+                    meadowArmyVisibility.prepare(meadowBattleState,camera);
+                    renderer.render(scene,camera);
+                }finally{meadowArmyVisibility.restore();}
+            }finally{if(grass)grass.restore();}
         }
         window.ktkMeadowArmyVisibilityStatus=()=>meadowArmyVisibility?.status()??null;
+        window.ktkMeadowGrassDrawStatus=()=>meadowGrassDrawCompaction?.status()??null;
         window.ktkSiegeArmyVisibilityStatus=()=>siegeArmyVisibility?.status()??null;
         // OPT14: bit-exact vertex indexing, never weld approximate coordinates
         // or different normals/UV seams. Preserve triangle order and all values.
