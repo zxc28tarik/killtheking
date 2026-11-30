@@ -1,4 +1,4 @@
-name: MENU-DELETE01 native startup acceptance
+name: MENU-08 native menu and round lifecycle acceptance
 on:
   push:
     branches: [main]
@@ -20,4 +20,7 @@ jobs:
         if: always()
         with:
           name: menu-delete-evidence
-          path: menu-delete-evidence.json
+          path: |
+            menu-delete-evidence.json
+            menu-entry-evidence/
+          if-no-files-found: warn
