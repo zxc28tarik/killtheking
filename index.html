@@ -15604,7 +15604,7 @@ const KTKCalmUIV25=(()=>{
 const KTKRoundPerformance = (() => {
     const STALL_MS=500;
     function create(){return {ring:ArenaPerformance.create(),match:null,frames:0,frameMs:0,maxFrameMs:0,
-        stalls:0,stallMs:0,wallSeconds:0,simSeconds:0,catchupLostSeconds:0,hitStopLostSeconds:0,firstFrameMs:null};}
+        stalls:0,stallMs:0,wallSeconds:0,matchSeconds:0,simSeconds:0,catchupLostSeconds:0,hitStopLostSeconds:0,firstFrameMs:null};}
     function begin(state,match){
         Object.assign(state,create(),{match:{...match}});
     }
@@ -15625,7 +15625,7 @@ const KTKRoundPerformance = (() => {
         return true;
     }
     function step(state,wall,sim,actual){
-        state.wallSeconds+=wall;state.simSeconds+=actual;
+        state.wallSeconds+=wall;state.matchSeconds+=sim;state.simSeconds+=actual;
         state.catchupLostSeconds+=Math.max(0,wall-sim);
         state.hitStopLostSeconds+=Math.max(0,sim-actual);
     }
@@ -15638,7 +15638,7 @@ const KTKRoundPerformance = (() => {
             matchAverageFPS:state.frames?Math.round(10000*state.frames/state.frameMs)/10:null,
             maxFrameMs:state.frames?state.maxFrameMs:null,
             stallThresholdMs:STALL_MS,stallCount:state.stalls,stallTotalMs:state.stallMs,
-            matchClockSeconds:state.wallSeconds,simulationSeconds:state.simSeconds,
+            matchClockSeconds:state.matchSeconds,activeWallSeconds:state.wallSeconds,simulationSeconds:state.simSeconds,
             catchupLostSeconds:state.catchupLostSeconds,hitStopLostSeconds:state.hitStopLostSeconds};
     }
     return {create,begin,record,step,snapshot};
@@ -16994,16 +16994,16 @@ const KTKRoundPerformance = (() => {
             cullGrassChunks(meadowDenseGrass,camera);
             return changed;
         }
-        // BUG04: real active clock, bounded physics catch-up; no accumulated stall debt.
+        // KTK-TIME-01: match clock follows bounded simulation budget; excess wall time is diagnostic only.
         function runActiveFrame(rawDt,remaining,isPlaying,advance){
             if(!Number.isFinite(rawDt)||rawDt<=0||!Number.isFinite(remaining)||remaining<=0)return;
-            const wall=Math.min(rawDt,remaining);
-            const simulated=Math.min(wall,.20);
+            const simulated=Math.min(rawDt,remaining,.20);
+            const wall=simulated===remaining&&rawDt<=.20?simulated:rawDt;
             const steps=Math.max(1,Math.ceil(simulated/.05-1e-9));
             for(let i=0;i<steps&&isPlaying();i++){
-                const sim=simulated/steps;
-                const clock=i===steps-1?wall-(wall/steps)*i:wall/steps;
-                advance(sim,clock);
+                const sim=i===steps-1?simulated-(simulated/steps)*i:simulated/steps;
+                const wallShare=i===steps-1?wall-(wall/steps)*i:wall/steps;
+                advance(sim,sim,wallShare);
             }
         }
         // OPT-04 ME3: render-only visibility compaction for the open battlefield.
@@ -17379,11 +17379,11 @@ const KTKRoundPerformance = (() => {
                 }
                 runActiveFrame(rawDt,arenaMatch.remaining,
                     ()=>isGameActive&&arenaMatch.phase==='playing',
-                    (sim,clock)=>{
-                        // Hit-stop slows only physical animation/simulation, never match time.
+                    (sim,clock,wall)=>{
+                        // Intentional hit-stop stays separate; unprocessed frame stalls never consume match time.
                         const hold=Math.min(Math.max(0,impactHoldSeconds),sim);
                         impactHoldSeconds=Math.max(0,impactHoldSeconds-clock);
-                        KTKRoundPerformance.step(performanceSamples,clock,sim,sim-hold*.84);
+                        KTKRoundPerformance.step(performanceSamples,wall,sim,sim-hold*.84);
                         updateGame(sim-hold*.84,clock);
                     });
                 frameUiQueue.flush(renderSpeedLines,renderTeamHUD,renderLiveScoreboard,renderRadar);

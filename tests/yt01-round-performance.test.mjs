@@ -17,7 +17,7 @@ test('YT01 retains severe frame stalls and whole-round totals beyond the ring',(
 });
 test('YT01 separates simulated time, catch-up loss and hit-stop and resets per round',()=>{
  const s=p.create();p.begin(s,{map:'arena'});p.step(s,3,.2,.15);
- let r=p.snapshot(s);assert.equal(r.matchClockSeconds,3);assert.equal(r.simulationSeconds,.15);
+ let r=p.snapshot(s);assert.equal(r.matchClockSeconds,.2);assert.equal(r.activeWallSeconds,3);assert.equal(r.simulationSeconds,.15);
  assert.ok(Math.abs(r.catchupLostSeconds-2.8)<1e-9);assert.ok(Math.abs(r.hitStopLostSeconds-.05)<1e-9);
  p.begin(s,{map:'castle'});r=p.snapshot(s);assert.equal(r.match.map,'castle');assert.equal(r.matchClockSeconds,0);assert.equal(r.matchFrameCount,0);
  assert.equal(p.record(s,NaN),false);assert.equal(p.record(s,0),false);assert.equal(p.record(s,-1),false);
@@ -25,7 +25,7 @@ test('YT01 separates simulated time, catch-up loss and hit-stop and resets per r
 test('YT01 uses actual round/frame paths and preserves canonical HTML parity',()=>{
  assert.match(html,/KTKRoundPerformance\.begin\(performanceSamples,/);
  assert.match(html,/KTKRoundPerformance\.record\(performanceSamples,rawDt\)/);
- assert.match(html,/KTKRoundPerformance\.step\(performanceSamples,clock,sim,sim-hold\*\.84\)/);
+ assert.match(html,/KTKRoundPerformance\.step\(performanceSamples,wall,sim,sim-hold\*\.84\)/);
  assert.match(html,/updateGame\(sim-hold\*\.84,clock\)/);
  assert.equal(html,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
 });
@@ -45,7 +45,7 @@ test('YT01B actual quality scaling differs on standard screens, high unchanged',
  assert.equal(p.snapshot(state).firstActiveRenderCompleteMs,null);
 });
 
-// YT-01C: exercise the actual frame splitter and measurement together; no clock policy change.
+// TIME01: exercise actual frame splitter and measurement with the new clock policy.
 test('YT01C actual frame splitter accounts for normal, stalled, hit-stop and final partial frames',()=>{
  const a=html.indexOf('function runActiveFrame('),b=html.indexOf('        // OPT-04 ME3:',a);
  assert.ok(a>=0&&b>a);
@@ -54,14 +54,16 @@ test('YT01C actual frame splitter accounts for normal, stalled, hit-stop and fin
  let remaining=1.4,hold=.025,steps=0;
  for(const dt of [.016,.016,.6,.1,2]){
   p.record(s,dt);
-  frame(dt,remaining,()=>remaining>1e-9,(sim,wall)=>{
-   const stop=Math.min(Math.max(0,hold),sim);hold=Math.max(0,hold-wall);
-   p.step(s,wall,sim,sim-stop*.84);remaining-=wall;steps++;
+  frame(dt,remaining,()=>remaining>1e-9,(sim,clock,wall)=>{
+   const stop=Math.min(Math.max(0,hold),sim);hold=Math.max(0,hold-clock);
+   p.step(s,wall,sim,sim-stop*.84);remaining-=clock;steps++;
   });
  }
  const r=p.snapshot(s),near=(x,y)=>assert.ok(Math.abs(x-y)<1e-8,x+' != '+y);
- near(remaining,0);near(r.matchClockSeconds,1.4);
- near(r.catchupLostSeconds,.868);near(r.hitStopLostSeconds,.021);
- near(r.simulationSeconds,.511);near(r.simulationSeconds+r.catchupLostSeconds+r.hitStopLostSeconds,r.matchClockSeconds);
+ near(remaining,.868);near(r.matchClockSeconds,.532);near(r.activeWallSeconds,2.732);
+ near(r.catchupLostSeconds,2.2);near(r.hitStopLostSeconds,.021);
+ near(r.simulationSeconds,.511);near(r.simulationSeconds+r.hitStopLostSeconds,r.matchClockSeconds);
+ near(r.matchClockSeconds+r.catchupLostSeconds,r.activeWallSeconds);
  assert.equal(r.stallCount,2);assert.equal(steps,12);
+ frame(5,.07,()=>true,(sim,clock)=>near(sim,clock));
 });
