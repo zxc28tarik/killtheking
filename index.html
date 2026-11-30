@@ -292,38 +292,46 @@ body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-s
 </style>
 <style id="ktk-entry-style">
 #ktk-entry[hidden],#ktk-entry [hidden]{display:none!important}
-#ktk-entry{position:fixed;inset:0;z-index:1000;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#302c24 0%,#171b1a 44%,#101312 100%);color:#ede9df;font:15px/1.45 system-ui,sans-serif;display:grid;align-items:center;padding:clamp(16px,4vw,48px);box-sizing:border-box}
+#ktk-entry{position:fixed;inset:0;z-index:1000;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#343025 0%,#1a1e1b 43%,#111513 100%);color:#eee9de;font:15px/1.45 system-ui,sans-serif;display:grid;align-items:center;padding:clamp(16px,3.2vw,44px);box-sizing:border-box;color-scheme:dark}
 #ktk-entry *{box-sizing:border-box}
-#ktk-entry form{width:min(780px,100%);margin:auto}
-#ktk-entry header{text-align:center;margin-bottom:28px}
-#ktk-entry h1{margin:0;font-family:Georgia,serif;font-size:clamp(32px,6vw,62px);font-weight:600;letter-spacing:.055em;line-height:1.1}
-#ktk-entry fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
-#ktk-entry legend{font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:#bdb4a0;margin-bottom:11px}
-#ktk-entry .entry-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ktk-entry form{width:min(880px,100%);margin:auto;min-width:0}
+#ktk-entry header{text-align:center;margin-bottom:clamp(18px,3vh,34px)}
+#ktk-entry h1{margin:0;font-family:Georgia,serif;font-size:clamp(32px,5.2vw,64px);font-weight:600;letter-spacing:.065em;line-height:1.08;text-wrap:balance}
+#ktk-entry header::after{content:"";display:block;margin:15px auto 0;width:76px;height:1px;background:#b99b68}
+#ktk-entry fieldset{border:0;padding:0;margin:0 0 clamp(16px,2.5vh,26px);min-width:0}
+#ktk-entry legend{font-size:11px;font-weight:750;letter-spacing:.15em;text-transform:uppercase;color:#d0c6b1;margin-bottom:8px}
+#ktk-entry .entry-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1.2vw,14px)}
 #ktk-entry .entry-classes{grid-template-columns:repeat(4,minmax(0,1fr))}
-#ktk-entry .entry-option{position:relative;display:flex;min-height:102px;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;cursor:pointer;padding:8px 3px;color:#b9b8ae;border-bottom:2px solid transparent}
+#ktk-entry .entry-option{position:relative;display:flex;min-width:0;min-height:114px;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;cursor:pointer;padding:12px 4px 10px;color:#c2c1b7;border-bottom:2px solid #ffffff14;transition:color 120ms,background-color 120ms,border-color 120ms}
 #ktk-entry .entry-option input{position:absolute;opacity:0;width:1px;height:1px}
-#ktk-entry .entry-option:has(input:checked){color:#eac68a;border-bottom-color:#d8b477;background:linear-gradient(0deg,#d8b47712,transparent)}
-#ktk-entry .entry-option:has(input:focus-visible){outline:2px solid #eac68a;outline-offset:3px}
-#ktk-entry .entry-option:hover{color:#f4e3c6}
-#ktk-entry .entry-option svg{width:54px;height:54px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-#ktk-entry .entry-option small{color:#aaa89e;font-size:11px}
-#ktk-entry .entry-option span{font-size:clamp(12px,2vw,15px);font-weight:650}
-#ktk-entry .entry-rules{display:flex;gap:16px;flex-wrap:wrap;align-items:center;border-block:1px solid #ffffff20;padding:12px 0;margin:0 0 16px}
-#ktk-entry select{font:inherit;background:#242a27;color:#f0ece3;border:1px solid #77766c;border-radius:4px;padding:5px 9px}
+#ktk-entry .entry-option:has(input:checked){color:#f0d29b;border-bottom-color:#e3bc7a;background:linear-gradient(0deg,#d8b47714,transparent)}
+#ktk-entry .entry-option:has(input:checked)::after{content:"";position:absolute;bottom:-4px;left:calc(50% - 3px);width:6px;height:6px;background:#e3bc7a;transform:rotate(45deg)}
+#ktk-entry .entry-option:has(input:focus-visible){outline:2px solid #f0d29b;outline-offset:3px}
+@media(hover:hover){#ktk-entry .entry-option:hover{color:#fff0d5;background-color:#ffffff06}}
+#ktk-entry .entry-option svg{width:58px;height:58px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#ktk-entry .entry-option small{color:#bcb8ae;font-size:11px;line-height:1.2}
+#ktk-entry .entry-option span{font-size:clamp(12px,1.7vw,16px);font-weight:650;line-height:1.2;overflow-wrap:normal}
+#ktk-entry .entry-rules{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;border-block:1px solid #ffffff25;padding:11px 0;margin:0 0 13px}
+#ktk-entry select{font:inherit;background:#242a27;color:#f0ece3;border:1px solid #77766c;border-radius:3px;padding:7px 10px;min-height:36px}
 #ktk-entry .entry-rules label{display:flex;gap:8px;align-items:center}
-#ktk-entry details{color:#c4c0b5;font-size:13px;margin-bottom:16px}
-#ktk-entry details summary{cursor:pointer}
-#ktk-entry .entry-settings{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-top:10px}
-#ktk-entry .entry-settings label{display:flex;align-items:center;gap:6px}
+#ktk-entry details{color:#d0cabe;font-size:13px;margin-bottom:14px}
+#ktk-entry details summary{cursor:pointer;width:fit-content;padding:5px 0}
+#ktk-entry .entry-settings{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;padding-top:10px}
+#ktk-entry .entry-settings label{display:flex;align-items:center;gap:6px;min-width:0}
 #ktk-entry input[type=range]{width:85px;accent-color:#d8b477}
-#ktk-entry footer{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-#ktk-entry output{font-size:13px;color:#d6cdbb}
-#ktk-entry button{background:#d8b477;color:#171916;border:0;border-radius:4px;font:750 15px system-ui;padding:13px 28px;cursor:pointer}
-#ktk-entry button:focus-visible,#ktk-entry select:focus-visible,#ktk-entry summary:focus-visible{outline:2px solid #f6dba6;outline-offset:4px}
-#ktk-entry button:disabled{opacity:.5;cursor:wait}
-#ktk-entry-error{color:#f1b1a1;margin-top:8px;font-size:13px}
-@media(max-width:480px){#ktk-entry header{margin-bottom:18px}#ktk-entry fieldset{margin-bottom:14px}#ktk-entry .entry-option{min-height:82px}#ktk-entry .entry-option svg{width:42px;height:42px}#ktk-entry .entry-option small{display:none}#ktk-entry footer button{width:100%}}
+#ktk-entry footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#ktk-entry output{font-size:13px;color:#ded5c4;flex:1 1 190px;line-height:1.5;min-width:0}
+#ktk-entry button{background:#dfbc82;color:#171916;border:0;border-radius:3px;font:750 15px system-ui;padding:14px 32px;min-height:48px;cursor:pointer;transition:background-color 120ms}
+@media(hover:hover){#ktk-entry button:not(:disabled):hover{background:#f1d29c}}
+#ktk-entry button:not(:disabled):active{background:#c9a36a}
+#ktk-entry button:focus-visible,#ktk-entry select:focus-visible,#ktk-entry summary:focus-visible,#ktk-entry input:not([type=radio]):focus-visible{outline:2px solid #f6dba6;outline-offset:4px}
+#ktk-entry button:disabled{opacity:.55;cursor:wait}
+#ktk-entry-error{color:#f1b1a1;margin-top:8px;font-size:13px;overflow-wrap:anywhere}
+#ktk-entry-error:empty{display:none}
+@media(max-height:650px) and (min-width:600px){#ktk-entry{padding-block:14px}#ktk-entry header{margin-bottom:12px}#ktk-entry h1{font-size:clamp(28px,5vw,46px)}#ktk-entry header::after{margin-top:8px}#ktk-entry fieldset{margin-bottom:13px}#ktk-entry .entry-option{min-height:82px;padding-block:5px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-rules{padding-block:7px;margin-bottom:8px}#ktk-entry details{margin-bottom:8px}}
+@media(max-width:480px){#ktk-entry header{margin-bottom:20px}#ktk-entry fieldset{margin-bottom:16px}#ktk-entry .entry-option{min-height:94px;padding-inline:2px}#ktk-entry .entry-option svg{width:43px;height:43px}#ktk-entry .entry-option small{font-size:10px}#ktk-entry footer button{width:100%}#ktk-entry output{flex-basis:100%}}
+@media(max-width:340px){#ktk-entry .entry-classes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#ktk-entry .entry-option,#ktk-entry button{transition:none}}
 </style>
 </head>
 <body class="relative w-full h-full overflow-hidden text-white">
@@ -355,14 +363,14 @@ window.addEventListener('error', function(event) {
 <form id="ktk-entry-form">
 <header><h1 id="ktk-entry-title">KILL THE KING</h1></header>
 <fieldset><legend>Harita</legend><div class="entry-options">
-<label class="entry-option"><input type="radio" name="map" value="arena" checked><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 23 32 11 55 23v25L32 55 9 48Z"/><path d="M9 23 32 35 55 23M32 35v20M17 19l15 8 15-8M20 40l5 3m14 0 5-3"/></svg><span>Arena</span><small>7 savaşçı</small></label>
+<label class="entry-option"><input type="radio" name="map" value="arena" checked><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 22 32 10 56 22v26L32 55 8 48Z"/><path d="M8 22 32 34 56 22M32 34v21M17 18l15 8 15-8M16 37l8 4m16 0 8-4M16 43l8 4m16 0 8-4"/></svg><span>Arena</span><small id="ktk-entry-arena-size">7 savaşçı</small></label>
 <label class="entry-option"><input type="radio" name="map" value="meadow"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 48 21 26l10 12 12-18 16 28ZM7 54h50"/><path d="M31 12v22m0-22 14 5-14 5M12 45l8-6m27 2 6 5"/></svg><span>Meydan</span><small>70 / 70</small></label>
 <label class="entry-option"><input type="radio" name="map" value="siege"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 52V18h6v7h6v-7h6v34M39 52V18h6v7h6v-7h6v34M25 29h14M7 52h50M28 52V40q4-8 8 0v12M28 11h8v12h-8z"/></svg><span>Kale Kuşatması</span><small>70 / 70</small></label>
 </div></fieldset>
 <fieldset><legend>Sınıf</legend><div class="entry-options entry-classes">
 <label class="entry-option"><input type="radio" name="role" value="0"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 51 45 12l8-3-1 9-33 39M11 43l13 11M10 57l6-7M36 31l11-4 10 4v13c0 7-10 13-10 13s-10-6-10-13z"/></svg><span>Kılıçlı</span></label>
 <label class="entry-option"><input type="radio" name="role" value="1"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 55 47 19M43 15l15-10-8 16-7 2zM11 50l5 5M25 44l4 4"/></svg><span>Mızraklı</span></label>
-<label class="entry-option"><input type="radio" name="role" value="2"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 7Q53 15 48 32Q53 49 18 57L29 32Z M18 7l11 25-11 25M10 32h47m-7-5 7 5-7 5"/></svg><span>Okçu</span></label>
+<label class="entry-option"><input type="radio" name="role" value="2"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 7Q44 10 48 32Q44 54 18 57M18 7L27 32 18 57M10 32h47m-7-5 7 5-7 5M20 28l7 4-7 4M46 29v6"/></svg><span>Okçu</span></label>
 <label class="entry-option"><input type="radio" name="role" value="3" checked><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 49l7-15 14-5L51 8l6 6-24 24-10 4-7 13zM29 29l8 7M28 40l3 6 6-3-1-6M51 8l3-3"/></svg><span>Tüfekçi</span></label>
 </div></fieldset>
 <div class="entry-rules"><label id="ktk-entry-mode-row">Mod <select name="mode"><option value="ffa">Serbest</option><option value="tdm">Takım</option></select></label><label>Süre <select name="duration"><option value="120">2 dk</option><option value="240" selected>4 dk</option><option value="480">8 dk</option></select></label></div>
@@ -17378,6 +17386,7 @@ const KTKRoundPerformance = (() => {
             function refresh(){
                 const q=selection();
                 document.getElementById('ktk-entry-mode-row').hidden=q.map!=='arena';
+                document.getElementById('ktk-entry-arena-size').textContent=fields.mode.value==='tdm'?'4v3':'7 savaşçı';
                 document.getElementById('ktk-entry-summary').textContent=
                     [mapNames[q.map],classNames[q.role],q.map==='arena'?(q.mode==='tdm'?'4v3':'7 savaşçı'):'70 / 70',q.duration/60+' dk'].join(' · ');
             }
