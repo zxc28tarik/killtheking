@@ -12497,6 +12497,22 @@ const KTKCalmUIV25=(()=>{
                 weaponMount.rotation.x = Math.PI / 2.8;
             }
             rightArm.add(weaponMount);
+            group.userData.fieldPrimaryWeapon=weaponMount;
+            if(profile.fieldKit&&profile.fieldPlayer){
+                const drawn=new THREE.Group();
+                const grip=new THREE.Mesh(new THREE.CylinderGeometry(.03,.034,.27,8),darkWoodMat);
+                grip.position.y=-.13;
+                const guard=new THREE.Mesh(new THREE.CylinderGeometry(.017,.021,.42,8),goldMat);
+                guard.rotation.z=Math.PI/2;
+                const blade=new THREE.Mesh(new THREE.CylinderGeometry(.004,.065,1.58,4),steelMat);
+                blade.position.y=.81;
+                drawn.add(grip,guard,blade);
+                drawn.position.set(0,-.87,.25);
+                drawn.rotation.x=Math.PI/3;
+                drawn.visible=false;
+                rightArm.add(drawn);
+                group.userData.fieldDrawnSword=drawn;
+            }
             // A sheathed, visibly full-sized steel sword for field pike/bow/musket.
             // One shared rig part; the army renderer will batch its geometry.
             if(profile.fieldKit&&!profile.fieldSwordsman){
@@ -12512,6 +12528,7 @@ const KTKCalmUIV25=(()=>{
                 scabbard.position.set(-.50,-.28,.08);
                 scabbard.rotation.z=-.25;
                 torsoGroup.add(scabbard);
+                group.userData.fieldScabbard=scabbard;
             }
 
             group.add(leftLeg, rightLeg, torsoGroup, head, helmetGroup, leftArm, rightArm);
@@ -12546,7 +12563,7 @@ const KTKCalmUIV25=(()=>{
                 playerCharGroup.add(m);
                 playerClassModels.push(m);
                 if(idx>0){
-                    const field=createBotMesh({...prof,fieldKit:true});
+                    const field=createBotMesh({...prof,fieldKit:true,fieldPlayer:true});
                     field.visible=false;
                     playerCharGroup.add(field);
                     fieldPlayerClassModels[idx]=field;
@@ -15894,6 +15911,16 @@ const KTKRoundPerformance = (() => {
                 }
             }
 
+            // Third-person field loadout really draws the carried sword.
+            const fieldModel=fieldPlayerClassModels[player.classIdx];
+            if(fieldModel?.userData.fieldDrawnSword){
+                const drawn=meadowBattleMode&&player.quickMeleeTime>0;
+                fieldModel.userData.fieldDrawnSword.visible=drawn;
+                fieldModel.userData.fieldPrimaryWeapon.visible=!drawn;
+                if(fieldModel.userData.fieldScabbard)
+                    fieldModel.userData.fieldScabbard.visible=!drawn;
+            }
+
             // Trace the animated sword arc or spear thrust on each frame.
             if (activeWeaponSwing && isGameActive && player.classIdx === activeWeaponSwing.classIdx) {
                 const swing = activeWeaponSwing;
@@ -16933,11 +16960,14 @@ const KTKRoundPerformance = (() => {
             for(const soldier of state.soldiers){
                 if(!soldier.alive)continue;
                 const ranged=soldier.type==='bow'||soldier.type==='musket';
-                const extendedPike=soldier.type==='pike';
-                if(!ranged&&!extendedPike)continue;
-                if(ranged&&now<(soldier.fieldSwordReadyAt??0))continue;
-                if(extendedPike&&soldier.reload>0)continue;
-                const reach=ranged?3.45:6.8,minReach=ranged?0.8:5.45;
+                const pike=soldier.type==='pike';
+                if(!ranged&&!pike)continue;
+                // Pikemen draw their sword only when the primary spear is
+                // recovering; do not double-hit during the original thrust.
+                if(pike&&soldier.attackPose>0)continue;
+                const sword=ranged||(pike&&soldier.reload>0);
+                if(sword&&now<(soldier.fieldSwordReadyAt??0))continue;
+                const reach=sword?3.45:6.8,minReach=sword?.8:5.45;
                 let nearest=null,best=reach;
                 for(const enemy of ArenaArmyBattle.nearbySoldiers(state,soldier.x,soldier.z,reach)){
                     if(!enemy.alive||enemy.team===soldier.team)continue;
@@ -16954,11 +16984,10 @@ const KTKRoundPerformance = (() => {
                     nearest=enemy;best=distance;
                 }
                 if(!nearest)continue;
-                const weapon=ranged?'sword':'spear';
-                const hit=ArenaArmyBattle.damageSoldier(state,nearest.id,ranged?17:19,
-                    {attackerId:soldier.id,weapon,zone:'body'});
+                const hit=ArenaArmyBattle.damageSoldier(state,nearest.id,sword?17:19,
+                    {attackerId:soldier.id,weapon:sword?'sword':'spear',zone:'body'});
                 if(!hit)continue;
-                if(ranged){
+                if(sword){
                     soldier.fieldSwordReadyAt=now+1.25+(soldier.id%5)*.07;
                     soldier.fieldSwordDrawnUntil=now+.28;
                 }else soldier.reload=ArenaArmyBattle.TYPES.pike.cooldown;
@@ -16968,7 +16997,6 @@ const KTKRoundPerformance = (() => {
             }
             return strikes;
         }
-
         function runActiveFrame(rawDt,remaining,isPlaying,advance){
             if(!Number.isFinite(rawDt)||rawDt<=0||!Number.isFinite(remaining)||remaining<=0)return;
             const simulated=Math.min(rawDt,remaining,.20);
