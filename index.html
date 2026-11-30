@@ -301,6 +301,7 @@ body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-s
 #ktk-entry legend{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#d0c6b1;margin-bottom:9px}
 #ktk-entry .entry-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
 #ktk-entry .entry-classes{grid-template-columns:repeat(4,minmax(0,1fr))}
+#ktk-entry .entry-classes:has(.entry-option[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
 #ktk-entry .entry-option{position:relative;display:flex;min-width:0;min-height:132px;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;cursor:pointer;padding:12px 3px;color:#c2c1b7;border-bottom:2px solid #ffffff14;transition:color 120ms,background-color 120ms,border-color 120ms}
 #ktk-entry .entry-option input{position:absolute;opacity:0;width:1px;height:1px}
 #ktk-entry .entry-option:has(input:checked){color:#f0d29b;border-bottom-color:#e3bc7a;background:linear-gradient(0deg,#d8b47714,transparent)}
@@ -9577,6 +9578,7 @@ const KTKCalmUIV25=(()=>{
         let musketHammerMesh = null;
         let musketRamrodMesh = null;
         let quickDaggerGroup = null;
+        let fieldSwordGroup = null;
         let meleeSlashTrailMesh = null;
 
         const steelMat = new THREE.MeshStandardMaterial({
@@ -9869,6 +9871,7 @@ const KTKCalmUIV25=(()=>{
             spearVisualGrip.position.set(0.32, -0.20, -0.64);
             spearGroup.add(spearVisualGrip);
             visualWeaponGripMarkers[1] = spearVisualGrip;
+            spearGroup.userData.fieldPolearm={shaft,socketCollar,tassel,halberdAxe,rearFluke,tip,spearVisualTip};
             weaponHolder.add(spearGroup);
             viewmodels.push(spearGroup);
 
@@ -10056,6 +10059,21 @@ const KTKCalmUIV25=(()=>{
             quickDaggerGroup.visible = false;
             weaponHolder.add(quickDaggerGroup);
 
+            // A full-length drawn sword replaces the short dagger in both army maps.
+            fieldSwordGroup = new THREE.Group();
+            const fsGrip=new THREE.Mesh(new THREE.CylinderGeometry(.024,.029,.27,8),darkWoodMat);
+            fsGrip.rotation.x=Math.PI/2;fsGrip.position.z=.09;
+            const fsGuard=new THREE.Mesh(new THREE.CylinderGeometry(.016,.018,.37,8),goldMat);
+            fsGuard.rotation.z=Math.PI/2;fsGuard.position.z=-.09;
+            const fsBlade=new THREE.Mesh(new THREE.CylinderGeometry(.003,.049,1.19,4),steelMat);
+            fsBlade.rotation.x=-Math.PI/2;fsBlade.position.z=-.70;
+            const fsPommel=new THREE.Mesh(new THREE.SphereGeometry(.041,8,6),goldMat);
+            fsPommel.position.z=.25;
+            fieldSwordGroup.add(fsGrip,fsGuard,fsBlade,fsPommel);
+            fieldSwordGroup.position.set(-.2,-.22,-.4);
+            fieldSwordGroup.visible=false;
+            weaponHolder.add(fieldSwordGroup);
+
             // Glowing First-Person Sword / Spear Slash Arc Trail
             const arcGeo = new THREE.RingGeometry(0.55, 0.92, 16, 1, 0, Math.PI * 0.85);
             const arcMat = new THREE.MeshBasicMaterial({
@@ -10150,6 +10168,7 @@ const KTKCalmUIV25=(()=>{
         let mouseSensitivity = gameSettings.sensitivity;
         let playerCharGroup = null;
         const playerClassModels = [];
+        const fieldPlayerClassModels = [];
 
         window.toggleThirdPerson = function() {
             invalidateIdleScene();
@@ -10165,9 +10184,24 @@ const KTKCalmUIV25=(()=>{
             }
         };
 
+        function syncFieldPolearmVisual(){
+            const p=viewmodels[1]?.userData.fieldPolearm;
+            if(!p)return;
+            const field=meadowBattleMode;
+            p.shaft.scale.y=field?1.35:1;
+            p.shaft.position.z=field?-1.36:-.98;
+            const dz=field?-0.85:0;
+            p.socketCollar.position.z=-1.86+dz;
+            p.tassel.position.z=-1.74+dz;
+            p.halberdAxe.position.z=-1.96+dz;
+            p.rearFluke.position.z=-1.96+dz;
+            p.tip.position.z=-2.28+dz;
+            p.spearVisualTip.position.z=-2.59+dz;
+        }
         window.selectClass = function(idx) {
             // Switching class mid battle would illegally grant a second squad.
             if(meadowBattleMode && arenaMatch.phase==='playing')return;
+            if(meadowBattleMode&&idx===0)idx=1;
             invalidateIdleScene();
             activeWeaponSwing = null;
             player.tpsMotionState = ArenaCharacterMotion.createState();
@@ -10205,8 +10239,10 @@ const KTKCalmUIV25=(()=>{
 
             for (let i = 0; i < 4; i++) {
                 if (viewmodels[i]) viewmodels[i].visible = (i === idx);
-                if (playerClassModels[i]) playerClassModels[i].visible = (i === idx);
+                if (playerClassModels[i]) playerClassModels[i].visible = (i === idx && (!meadowBattleMode||i===0));
+                if (fieldPlayerClassModels[i]) fieldPlayerClassModels[i].visible = (i===idx&&meadowBattleMode);
             }
+            syncFieldPolearmVisual();
             updateHUD();
         };
 
@@ -12354,7 +12390,18 @@ const KTKCalmUIV25=(()=>{
             const weaponMount = new THREE.Group();
             weaponMount.position.set(0, -0.88, 0.25);
 
-            if (profile.role === 'knight') {
+            if (profile.fieldSwordsman) {
+                // Field swordsmen replace the knight model: infantry cuirass,
+                // drawn arming sword, no mounted-style shield or knight kit.
+                const grip=new THREE.Mesh(new THREE.CylinderGeometry(.033,.039,.29,8),darkWoodMat);
+                grip.position.y=-.14;
+                const cross=new THREE.Mesh(new THREE.CylinderGeometry(.019,.022,.48,8),goldMat);
+                cross.rotation.z=Math.PI/2;
+                const edge=new THREE.Mesh(new THREE.CylinderGeometry(.004,.062,1.63,4),steelMat);
+                edge.rotation.y=Math.PI/4;edge.position.y=.82;
+                weaponMount.add(grip,cross,edge);
+                weaponMount.rotation.x=Math.PI/3;
+            } else if (profile.role === 'knight') {
                 // Forged Diamond-Section Broadsword + Swept Crossguard + Pommel
                 const bHilt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.042, 0.34, 10), darkWoodMat);
                 bHilt.position.y = -0.16;
@@ -12391,21 +12438,21 @@ const KTKCalmUIV25=(()=>{
                 leftArm.rotation.x = -0.45;
             } else if (profile.role === 'pikeman') {
                 // Realistic 1600s Winged Halberd / Partisan with Crescent Axe, Rear Fluke & Silk Pennant
-                const pShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 3.45, 10), darkWoodMat);
+                const pShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, profile.fieldKit?4.90:3.45, 10), darkWoodMat);
                 pShaft.rotation.x = Math.PI / 2;
-                pShaft.position.z = 0.90;
+                pShaft.position.z = profile.fieldKit?1.60:0.90;
                 const pCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.28, 10), goldMat);
                 pCollar.rotation.x = Math.PI / 2;
-                pCollar.position.z = 2.15;
+                pCollar.position.z = profile.fieldKit?3.25:2.15;
                 const pAxe = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 14, 1, false, 0, Math.PI * 0.65), steelMat);
                 pAxe.rotation.z = Math.PI / 2;
-                pAxe.position.z = 2.25;
+                pAxe.position.z = profile.fieldKit?3.40:2.25;
                 const pSpike = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.08, 0.78, 4), steelMat);
                 pSpike.scale.set(1.0, 1.0, 0.42);
                 pSpike.rotation.x = Math.PI / 2;
-                pSpike.position.z = 2.75;
+                pSpike.position.z = profile.fieldKit?3.94:2.75;
                 const pennant = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.62, 4), plumeMat);
-                pennant.position.set(0, -0.28, 1.95);
+                pennant.position.set(0, -0.28, profile.fieldKit?3.05:1.95);
                 weaponMount.add(pShaft, pCollar, pAxe, pSpike, pennant);
                 weaponMount.rotation.x = Math.PI / 2.8;
             } else if (profile.role === 'archer') {
@@ -12448,6 +12495,22 @@ const KTKCalmUIV25=(()=>{
                 weaponMount.rotation.x = Math.PI / 2.8;
             }
             rightArm.add(weaponMount);
+            // A sheathed, visibly full-sized steel sword for field pike/bow/musket.
+            // One shared rig part; the army renderer will batch its geometry.
+            if(profile.fieldKit&&!profile.fieldSwordsman){
+                const scabbard=new THREE.Group();
+                const sheath=new THREE.Mesh(new THREE.CylinderGeometry(.029,.038,1.28,7),leatherMat);
+                sheath.position.y=-.63;
+                const mouth=new THREE.Mesh(new THREE.CylinderGeometry(.041,.041,.10,8),goldMat);
+                const grip=new THREE.Mesh(new THREE.CylinderGeometry(.027,.031,.29,8),darkWoodMat);
+                grip.position.y=.20;
+                const guard=new THREE.Mesh(new THREE.CylinderGeometry(.015,.018,.34,8),steelMat);
+                guard.position.y=.04;guard.rotation.z=Math.PI/2;
+                scabbard.add(sheath,mouth,grip,guard);
+                scabbard.position.set(-.50,-.28,.08);
+                scabbard.rotation.z=-.25;
+                torsoGroup.add(scabbard);
+            }
 
             group.add(leftLeg, rightLeg, torsoGroup, head, helmetGroup, leftArm, rightArm);
             group._parts = { leftLeg, rightLeg, leftArm, rightArm, head, torso: torsoGroup, helmetGroup, capeMesh };
@@ -12480,6 +12543,12 @@ const KTKCalmUIV25=(()=>{
                 m.visible = (idx === player.classIdx);
                 playerCharGroup.add(m);
                 playerClassModels.push(m);
+                if(idx>0){
+                    const field=createBotMesh({...prof,fieldKit:true});
+                    field.visible=false;
+                    playerCharGroup.add(field);
+                    fieldPlayerClassModels[idx]=field;
+                }
             });
             scene.add(playerCharGroup);
         }
@@ -14673,7 +14742,10 @@ const KTKCalmUIV25=(()=>{
             if(meadowBattleMode){
                 if(!meadowBattleVisual){
                     meadowBattleState=ArenaArmyBattle.create(1600,armyTypeByClass[player.classIdx]);
-                    meadowBattleVisual=ArenaArmyRender.create(THREE,scene,meadowBattleState,createBotMesh,ArenaCharacterMotion);
+                    meadowBattleVisual=ArenaArmyRender.create(THREE,scene,meadowBattleState,
+                        profile=>createBotMesh(profile.role==='knight'
+                            ?{...profile,role:'pikeman',fieldSwordsman:true,fieldKit:true}
+                            :{...profile,fieldKit:true}),ArenaCharacterMotion);
                     // OPT14: lossless indexed vertex buffers, shared by Meadow and Siege.
                     optimizeArmyVertexBuffers(THREE,meadowBattleVisual);
                 }else meadowBattleState=ArenaArmyBattle.create(1600,armyTypeByClass[player.classIdx]);
@@ -15789,15 +15861,16 @@ const KTKRoundPerformance = (() => {
                     vm.rotation.z = (player.classIdx === 0 ? 0.08 : player.classIdx === 2 ? 0.18 : 0) + atkRotZ + player.weaponTilt;
                 }
 
-                // Quick Melee Bayonet / Dagger Slash animation
-                if (quickDaggerGroup) {
-                    if (player.quickMeleeTime > 0) {
-                        quickDaggerGroup.visible = true;
-                        const sAnim = Math.sin(player.quickMeleeTime * Math.PI);
-                        quickDaggerGroup.position.set(-0.15 + sAnim * 0.2, -0.18, -0.35 - sAnim * 0.55);
-                        quickDaggerGroup.rotation.x = -sAnim * 0.4;
-                    } else {
-                        quickDaggerGroup.visible = false;
+                // Field sidearm uses the drawn sword; Arena retains its old dagger.
+                if (quickDaggerGroup&&fieldSwordGroup) {
+                    const sword=meadowBattleMode&&player.classIdx>0;
+                    const active=sword?fieldSwordGroup:quickDaggerGroup;
+                    quickDaggerGroup.visible=!sword&&player.quickMeleeTime>0;
+                    fieldSwordGroup.visible=sword&&player.quickMeleeTime>0;
+                    if (player.quickMeleeTime>0) {
+                        const sAnim=Math.sin(player.quickMeleeTime*Math.PI);
+                        active.position.set(-.15+sAnim*.2,-.18,-.35-sAnim*.55);
+                        active.rotation.x=-sAnim*.4;
                     }
                 }
             }
@@ -17390,6 +17463,8 @@ const KTKRoundPerformance = (() => {
             const arenaSize=document.getElementById('ktk-entry-arena-size');
             const fixedMode=document.getElementById('ktk-entry-fixed-mode');
             const mapNames={arena:'Arena',meadow:'Meydan',siege:'Kale Kuşatması'};
+            const knightOption=form.querySelector('input[name="role"][value="0"]');
+            const knightLabel=knightOption.closest('label');
             const classNames=['Kılıçlı','Mızraklı','Okçu','Tüfekçi'];
             function selection(){
                 const map=fields.map.value,role=fields.role.value===''?NaN:Number(fields.role.value),duration=Number(fields.duration.value);
@@ -17397,8 +17472,12 @@ const KTKRoundPerformance = (() => {
                 return {map,role,duration,mode};
             }
             function refresh(){
+                const army=fields.map.value!=='arena';
+                knightLabel.hidden=army;
+                knightOption.disabled=army;
+                if(army&&fields.role.value==='0')fields.role.value='1';
                 const q=selection();
-                modeRow.hidden=q.map!=='arena';
+                modeRow.hidden=army;
                 fields.mode.disabled=modeRow.hidden;
                 fixedMode.hidden=!modeRow.hidden;
                 const size=fields.mode.value==='tdm'?'4’e 3':'7 savaşçı';
@@ -17429,7 +17508,7 @@ const KTKRoundPerformance = (() => {
                 event.preventDefault();
                 if(start.disabled||!['menu','results'].includes(arenaMatch.phase))return;
                 const q=selection();
-                if(!Object.prototype.hasOwnProperty.call(mapNames,q.map)||!Number.isInteger(q.role)||q.role<0||q.role>3||!ArenaMatch.DURATIONS.includes(q.duration)||!['ffa','tdm'].includes(q.mode)){
+                if(!Object.prototype.hasOwnProperty.call(mapNames,q.map)||(q.map!=='arena'&&q.role===0)||!Number.isInteger(q.role)||q.role<0||q.role>3||!ArenaMatch.DURATIONS.includes(q.duration)||!['ffa','tdm'].includes(q.mode)){
                     error.textContent='Geçerli bir harita, sınıf ve süre seç.';
                     return;
                 }
