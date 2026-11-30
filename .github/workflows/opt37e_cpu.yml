@@ -1,0 +1,23 @@
+name: OPT-37E separate audit and paired CPU cost
+on:
+  push:
+    branches: [main]
+    paths: ['qa/opt37e_cpu_ab.mjs','.github/workflows/opt37e_cpu.yml']
+  workflow_dispatch:
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node qa/opt37e_cpu_ab.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opt37e-cpu-evidence
+          path: opt37e-cpu-evidence.json
