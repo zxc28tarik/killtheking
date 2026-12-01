@@ -20,11 +20,19 @@ function fixture(){
 }
 test('OPT34 all 15 nonempty masks preserve exact slot order, color, source attributes and versions',()=>{
  const {c,comp,source}=fixture();
+ const VMFloat32Array=runInContext('Float32Array',ctx);
+ for(const item of source)console.log('OPT34-DIAG',JSON.stringify({
+  count:item.m.count,visible:item.m.visible,castShadow:item.m.castShadow,
+  matrixLength:item.matrix.array.length,matrixItemSize:item.matrix.itemSize,
+  matrixMeshPerAttr:item.matrix.meshPerAttribute,typed:item.matrix.array instanceof VMFloat32Array,
+  colorLength:item.color?.array.length,colorItemSize:item.color?.itemSize,
+  colorMeshPerAttr:item.color?.meshPerAttribute,colorTyped:item.color?.array instanceof VMFloat32Array
+ }));
  for(let mask=1;mask<=15;mask++){
   c.tileVisibilityMask=mask;const tiles=[0,1,2,3].filter(t=>mask&(1<<t));
   const versions=source.map(s=>[s.matrix.version,s.color?.version]);
   for(let repeat=0;repeat<2;repeat++){
-   const stats={...comp.prepare()};
+   const stats={...comp.prepare()};if(mask===1&&repeat===0)console.log('OPT34-STATS',JSON.stringify(stats));
    for(const s of source){
     const slots=s.count/4,n=slots*tiles.length;
     assert.equal(s.m.count,n);
