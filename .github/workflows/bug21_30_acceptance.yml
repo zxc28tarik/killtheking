@@ -3,6 +3,13 @@ on:
   push:
     branches: [main]
     paths:
+      - qa/ktk_direct_start.mjs
+      - index.html
+      - .github/workflows/bug21_30_acceptance.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - qa/ktk_direct_start.mjs
       - index.html
       - .github/workflows/bug21_30_acceptance.yml
   workflow_dispatch:
@@ -24,6 +31,7 @@ jobs:
           import { resolve } from 'node:path';
           import { pathToFileURL } from 'node:url';
           import assert from 'node:assert/strict';
+          import {startDirectGame} from './qa/ktk_direct_start.mjs';
           const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
           const failures=[];
           try{
@@ -32,15 +40,7 @@ jobs:
               const errors=[];p.on('pageerror',e=>errors.push(e.stack||e.message));
               try{
                 await p.goto(pathToFileURL(resolve('index.html')).href);
-                await p.waitForFunction(()=>window.ktkUI32Status?.().ready==='true',null,{timeout:30000});
-                await p.locator('[data-focus-map="arena"]').click();
-                await p.locator('#fm-toggle-settings').click();
-                await p.locator('#fm-quality').selectOption('low');
-                
-                await p.locator('[data-focus-map="'+map+'"]').click();
-                await p.locator('[data-approved-class="2"]:visible').click();
-                await p.locator('#play-btn').click();
-                await p.waitForFunction(()=>window.ktkUI32Status().menuHidden);
+                await startDirectGame(p,{map,quality:'low',classIdx:2});
                 const results=await p.evaluate(map=>{
                   const out=[];
                   const check=(name,fn)=>{try{fn();out.push({name,pass:true});}catch(e){out.push({name,pass:false,error:String(e.stack||e)});}};

@@ -2,7 +2,10 @@ name: KTK-TIME-02 live clock integrity
 on:
   push:
     branches: [main]
-    paths: ['index.html','qa/time02_live.mjs','qa/time02_clock_evidence.mjs','.github/workflows/time02_live.yml']
+    paths: ['index.html','qa/time02_live.mjs','qa/time02_clock_evidence.mjs','.github/workflows/time02_live.yml','qa/ktk_direct_start.mjs']
+  pull_request:
+    branches: [main]
+    paths: ['index.html','qa/time02_live.mjs','qa/time02_clock_evidence.mjs','.github/workflows/time02_live.yml','qa/ktk_direct_start.mjs']
   workflow_dispatch:
 jobs:
   live:

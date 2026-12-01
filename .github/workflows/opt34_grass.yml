@@ -2,7 +2,10 @@ name: OPT-34 Meadow production grass cache
 on:
   push:
     branches: [main]
-    paths: ['qa/opt34_grass_cache_ab.mjs','tests/opt34-grass-cache.test.mjs','.github/workflows/opt34_grass.yml']
+    paths: ['qa/opt34_grass_cache_ab.mjs','tests/opt34-grass-cache.test.mjs','.github/workflows/opt34_grass.yml','qa/ktk_direct_start.mjs']
+  pull_request:
+    branches: [main]
+    paths: ['qa/opt34_grass_cache_ab.mjs','tests/opt34-grass-cache.test.mjs','.github/workflows/opt34_grass.yml','qa/ktk_direct_start.mjs']
   workflow_dispatch:
 jobs:
   compare:

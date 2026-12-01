@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
+import {startDirectGame} from './ktk_direct_start.mjs';
 import {installCaptureGate,withStableFrame} from './final_capture.mjs';
 const report={source:process.env.GITHUB_SHA??null,method:'real production grass tile cache, warm A/B/B/A, same frozen Meadow scene and exact RGBA; not natural FPS',samples:[],errors:[]};
 const browser=await yt01Launch(chromium,process.env);
@@ -12,16 +13,8 @@ try{
  p.on('pageerror',e=>report.errors.push(e.stack||e.message));
  await installCaptureGate(p);
  await p.goto(pathToFileURL(resolve('index.html')).href);
- await p.waitForFunction(()=>window.ktkUI32Status?.().ready==='true',null,{timeout:45000});
+ await startDirectGame(p,{map:'meadow',quality:'medium',classIdx:0});
  report.environment=await yt01Environment(p,process.env);
- await p.locator('[data-focus-map="arena"]').click();
- await p.locator('#fm-toggle-settings').click();
- await p.locator('#fm-quality').selectOption('medium');
- await p.locator('#fm-toggle-settings').click();
- await p.locator('[data-focus-map="meadow"]:visible').click();
- await p.locator('[data-approved-class="0"]:visible').click();
- await p.locator('#play-btn').click();
- await p.waitForFunction(()=>arenaMatch.phase==='playing'&&document.pointerLockElement===canvas,null,{timeout:60000});
  await withStableFrame(p,async()=>{
   report.samples=await p.evaluate(()=>{
    const root=meadowDenseGrass,gl=renderer.getContext(),width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
