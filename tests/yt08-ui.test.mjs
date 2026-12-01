@@ -5,14 +5,15 @@ import vm from 'node:vm';
 const h=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const script=[...h.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).find(s=>s.includes('root.ArenaMatch=api'));
 const ctx=vm.createContext({});vm.runInContext(script,ctx);const A=ctx.ArenaMatch;
-test('New entry has one menu, three map and four role values, and real summary wiring',()=>{
- assert.equal((h.match(/id="ktk-entry"/g)||[]).length,1);
- assert.deepEqual([...h.matchAll(/name="map" value="([^"]+)"/g)].map(m=>m[1]),['arena','meadow','siege']);
- assert.deepEqual([...h.matchAll(/name="role" value="([^"]+)"/g)].map(m=>m[1]),['0','1','2','3']);
- assert.match(h,/id="ktk-entry-summary"/);
- assert.match(h,/ArenaMatch\.configure\(arenaMatch,q\.duration\)/);
- assert.match(h,/selectClass\(q\.role\)/);
- assert.match(h,/switchArenaMap\(q\.map==='meadow'\?'meadow':'castle'\)/);
+test('MENU-DELETE02 has no entry screen and preserves the direct game engine start',()=>{
+ assert.equal((h.match(/id="ktk-entry"/g)||[]).length,0);
+ assert.equal((h.match(/name="map" value=/g)||[]).length,0);
+ assert.equal((h.match(/name="role" value=/g)||[]).length,0);
+ assert.doesNotMatch(h,/id="ktk-entry-summary"|bindKtkEntry/);
+ assert.match(h,/if\(arenaMatch\.phase==='menu'\)resetFreeForAllRound\(\)/);
+ assert.match(h,/window\.selectClass = function/);
+ assert.match(h,/function switchArenaMap\(/);
+ assert.match(h,/id="match-replay-btn"/);
 });
 test('YT08 result communication follows existing mode and outcome',()=>{
  assert.match(A.describeOutcome('arena','ffa',{}),/daha az ölüm/);

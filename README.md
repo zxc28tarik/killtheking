@@ -27,14 +27,13 @@ All new feature branches start from the latest `main`; target `main` directly, t
 The old [three-iframe S3D1 bundle](https://github.com/zxc28tarik/killtheking/actions/runs/44524696649/artifacts/14528493467) is retained for regression/history. Its Siege is a separate engine and **must not be sent as the latest normal Kill the King game**.
 
 ## Play the current canonical game
-1. Open **index.html** at the root of the repository in Chrome or Edge, or use GitHub Pages when enabled. It is the same exact native game as the CI-built downloadable HTML and is fully self-contained (offline play).
-2. Pick original Arena/TDM, 140-soldier Meadow Army or 140-soldier Castle Siege **in the same game menu**, and click **OYUNA GİR (BAŞLA)**.
-3. The original camera, classes, WASD/slide-hop and combat are shared. The siege map offers 140 G5.4 actors, siege equipment commands F6–F9, and F10 to expand/collapse the command HUD.
-4. The old October Arena can still be compiled explicitly with `python3 tools/build_offline.py --legacy --out dist/Oct_Archive.html`; its historic source is stored in `recovered/legacy/`.
+1. Open the root **index.html** in Chrome/Edge (or use the tested standalone HTML).
+2. There is **no startup menu, class selector or map selector**. Click the 3D canvas to begin the default Arena match; click to resume after pausing.
+3. The original three-map combat engine and classes are retained; only startup selectors were deleted on explicit request.
+4. At the result screen use **TEKRAR OYNA**. The old return-to-selection action was removed.
+5. Offline export: `python3 tools/build_offline.py --out dist/KillTheKing_Oyna.html`. Verify with `node tools/sync_canonical_entrypoint.mjs --check`.
 
-Current/default offline build: `python3 tools/build_offline.py --out dist/KillTheKing_Oyna.html`, with resulting file identical to **index.html**. To verify the source-to-root match run `node tools/sync_canonical_entrypoint.mjs --check`. The normal CI workflow enforces this check.
-
-**Acceptance limit:** Chromium software-WebGL three-map smoke and original-source regression tests passed. Real Windows graphics hardware and human-operated long battles are not yet accepted as production-ready.
+**Acceptance limit:** Source-only checks do not establish Windows/GPU or long-session acceptance.
 
 ## Development structure
 - `index.html` — **canonical complete offline FPS / three maps**, exact mirror of the current UI32 standalone in `playables/`; this is the active runtime.

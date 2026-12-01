@@ -1,8 +1,10 @@
-name: MENU-08 native menu and round lifecycle acceptance
+name: MENU-DELETE02 no-selection direct-start browser acceptance
 on:
   push:
-    branches: [main]
-    paths: ['index.html','playables/**','qa/menu_delete_acceptance.mjs','tests/field_army_swords_grass.test.mjs','.github/workflows/ui32_menu_acceptance.yml']
+    branches: [main, codex/menu-delete02-no-selection-20261201]
+    paths: ['index.html','playables/**','qa/menu_delete_acceptance.mjs','tests/field_army_swords_grass.test.mjs','tests/yt08-ui.test.mjs','.github/workflows/ui32_menu_acceptance.yml']
+  pull_request:
+    paths: ['index.html','playables/**','qa/menu_delete_acceptance.mjs','tests/ui35-map-class-separation.test.mjs','.github/workflows/ui32_menu_acceptance.yml']
   workflow_dispatch:
 jobs:
   browser:
@@ -16,7 +18,7 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - name: Verify army loadouts, field melee and grass
-        run: node --test tests/field_army_swords_grass.test.mjs tests/gr01_meshy_grass.test.mjs
+        run: node --test tests/field_army_swords_grass.test.mjs tests/gr01_meshy_grass.test.mjs tests/yt08-ui.test.mjs tests/ui35-map-class-separation.test.mjs
       - run: node qa/menu_delete_acceptance.mjs
       - uses: actions/upload-artifact@v4
         if: always()

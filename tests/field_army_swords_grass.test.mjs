@@ -26,9 +26,10 @@ test('one game entry, original engine modules and correct army class gating',()=
  assert.equal(h,twin);assert.equal(s.length,29);
  assert.doesNotThrow(()=>new Script(main));
  assert.match(main,/if\(meadowBattleMode&&idx===0\)idx=1/);
- assert.match(main,/knightLabel\.hidden=army/);
- assert.match(main,/knightOption\.disabled=army/);
- assert.match(main,/q\.map!=='arena'&&q\.role===0/);
+ assert.match(main,/window\.selectClass = function/);
+ assert.match(main,/function switchArenaMap\(/);
+ assert.match(main,/if\(arenaMatch\.phase==='menu'\)resetFreeForAllRound\(\)/);
+ assert.doesNotMatch(h,/ktk-entry|knightLabel|knightOption/);
  assert.match(main,/fieldSwordsman:true,fieldKit:true/);
  assert.equal(A.create(1600,'pike').soldiers.length,140);
 });
