@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),ctx={console};
-runInNewContext(readFileSync(new URL('../vendor/three-r128.js',import.meta.url),'utf8'),ctx);
+import {createContext,runInContext} from 'node:vm';
+// Load Three.js and the extracted runtime in one VM realm; otherwise
+// Float32Array instanceof checks reject real arrays from the other realm.
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),ctx=createContext({console});
+runInContext(readFileSync(new URL('../vendor/three-r128.js',import.meta.url),'utf8'),ctx);
 const a=html.indexOf('function createGrassDrawCompaction('),b=html.indexOf('        function updateActiveMeadowGrass(){',a);
 assert.ok(a>=0&&b>a);
-const create=runInNewContext(html.slice(a,b)+'\ncreateGrassDrawCompaction;',ctx),T=ctx.THREE;
+const create=runInContext(html.slice(a,b)+'\ncreateGrassDrawCompaction;',ctx),T=ctx.THREE;
+// Actual live chunk sizes: 48 simple + 72 detailed blades per tile, four tiles.
 function fixture(){
- const simple=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),360),detail=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),120);
+ const simple=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),192),detail=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),288);
  for(const m of [simple,detail])for(let i=0;i<m.count;i++){
   m.setMatrixAt(i,new T.Matrix4().makeTranslation(i,-i/5,i/2));
-  if(m===simple)m.setColorAt(i,new T.Color(i/360,.3,.7));
+  if(m===simple)m.setColorAt(i,new T.Color(i/192,.3,.7));
  }
  const c={simple,detail,tileVisibilityMask:15},root={userData:{chunks:[c]}};
  return {c,root,comp:create(T,root),source:[simple,detail].map(m=>({m,matrix:m.instanceMatrix,color:m.instanceColor,count:m.count}))};
@@ -46,10 +49,10 @@ test('OPT34 all 15 nonempty masks preserve exact slot order, color, source attri
 test('OPT34 source version change invalidates one cache; pending source ranges and fail-open survive',()=>{
  const {c,comp,source}=fixture(),s=source[0];c.tileVisibilityMask=10;
  comp.prepare();comp.restore();
- s.m.setMatrixAt(90,new T.Matrix4().makeTranslation(999,0,0));s.matrix.updateRange.offset=90*16;s.matrix.updateRange.count=16;s.matrix.needsUpdate=true;
- s.m.setColorAt(90,new T.Color(.11,.22,.33));s.color.needsUpdate=true;
+ s.m.setMatrixAt(48,new T.Matrix4().makeTranslation(999,0,0));s.matrix.updateRange.offset=48*16;s.matrix.updateRange.count=16;s.matrix.needsUpdate=true;
+ s.m.setColorAt(48,new T.Color(.11,.22,.33));s.color.needsUpdate=true;
  const r=comp.prepare();assert.equal(r.rebuiltBatches,1);assert.equal(r.reusedBatches,1);assert.equal(s.m.instanceMatrix.array[12],999);
- comp.restore();assert.equal(s.m.instanceMatrix,s.matrix);assert.equal(s.matrix.updateRange.offset,1440);assert.equal(s.matrix.updateRange.count,16);
+ comp.restore();assert.equal(s.m.instanceMatrix,s.matrix);assert.equal(s.matrix.updateRange.offset,768);assert.equal(s.matrix.updateRange.count,16);
  c.tileVisibilityMask=null;assert.equal(comp.prepare().omittedSlots,0);comp.restore();
- c.tileVisibilityMask=10;s.m.castShadow=true;assert.equal(comp.prepare().omittedSlots,60);assert.equal(s.m.count,360);comp.restore();
+ c.tileVisibilityMask=10;s.m.castShadow=true;assert.equal(comp.prepare().omittedSlots,144);assert.equal(s.m.count,192);comp.restore();
 });
