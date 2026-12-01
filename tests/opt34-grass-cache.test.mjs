@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),ctx={console};
-runInNewContext(readFileSync(new URL('../vendor/three-r128.js',import.meta.url),'utf8'),ctx);
+import {createContext,runInContext} from 'node:vm';
+// Load Three.js and the extracted runtime in one VM realm; otherwise
+// Float32Array instanceof checks reject real arrays from the other realm.
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),ctx=createContext({console});
+runInContext(readFileSync(new URL('../vendor/three-r128.js',import.meta.url),'utf8'),ctx);
 const a=html.indexOf('function createGrassDrawCompaction('),b=html.indexOf('        function updateActiveMeadowGrass(){',a);
 assert.ok(a>=0&&b>a);
-const create=runInNewContext(html.slice(a,b)+'\ncreateGrassDrawCompaction;',ctx),T=ctx.THREE;
+const create=runInContext(html.slice(a,b)+'\ncreateGrassDrawCompaction;',ctx),T=ctx.THREE;
 function fixture(){
  const simple=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),360),detail=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),120);
  for(const m of [simple,detail])for(let i=0;i<m.count;i++){
