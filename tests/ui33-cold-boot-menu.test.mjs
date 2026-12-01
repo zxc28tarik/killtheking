@@ -2,9 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-test('MENU-DELETE01 no startup overlay or hidden engine bindings exist in source',()=>{
+test('MENU-START01 new main menu exists while obsolete selectors are absent',()=>{
  for(const token of ['menu-overlay','focus-menu','ktk-engine-menu-bindings','ktk-ui32-loading','ktk-ui32-boot','ktk-ui32-controller','KTKFocusMenuV26'])assert.equal(h.includes(token),false,token);
  assert.match(h,/id="game-canvas"/);
+ assert.match(h,/id="ktk-main-menu"/);
+ assert.match(h,/id="ktk-menu-play"/);
+ assert.match(h,/id="ktk-menu-settings"/);
+ assert.match(h,/id="ktk-menu-help"/);
  assert.match(h,/id="ktk-startup-error"|getElementById\('ktk-startup-error'\)/);
 });
 test('MENU-DELETE01 no class or map selector or menu artwork remains',()=>{
