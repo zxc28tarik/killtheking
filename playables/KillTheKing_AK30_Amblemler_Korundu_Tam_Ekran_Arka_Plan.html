@@ -15019,7 +15019,7 @@ const KTKCalmUIV25=(()=>{
         document.getElementById('ktk-menu-settings').addEventListener('click',()=>ktkMenuPage('settings'));
         document.getElementById('ktk-menu-help').addEventListener('click',()=>ktkMenuPage('help'));
         ktkMainMenu.querySelectorAll('.ktk-menu-back').forEach(button=>button.addEventListener('click',()=>ktkMenuPage('home')));
-        ktkMenuSync();
+        // Initial menu is visible in static HTML; no match state read before engine initialization.
         canvas.addEventListener('click',()=>{
             if(!ktkMainMenu.hidden||document.pointerLockElement===canvas)return;
             ktkMenuStart();
