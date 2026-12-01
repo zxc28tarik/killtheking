@@ -1,4 +1,4 @@
-// QA-only adapter for the engine's menu-free direct-start contract.
+// QA-only adapter for the engine's minimal main menu contract.
 // The optional map/class/quality setup below runs inside Playwright only.
 // It must never create a user-facing picker or alter production game code.
 import assert from 'node:assert/strict';
@@ -38,7 +38,8 @@ export async function startDirectGame(page,{map='arena',quality='medium',duratio
 
  const vp=page.viewportSize();
  assert.ok(vp,'viewport required for direct-start QA');
- await page.mouse.click(Math.floor(vp.width/2),Math.floor(vp.height/2));
+ assert.equal(await page.locator('#ktk-main-menu').isVisible(),true);
+ await page.locator('#ktk-menu-play').click();
  await page.waitForFunction(()=>arenaMatch.phase==='playing'&&isGameActive&&
   document.pointerLockElement===canvas,null,{timeout});
  return configured;
