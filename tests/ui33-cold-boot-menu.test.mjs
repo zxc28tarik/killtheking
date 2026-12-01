@@ -9,9 +9,12 @@ test('MENU-START01 new main menu exists while obsolete selectors are absent',()=
  assert.match(h,/id="ktk-menu-play"/);
  assert.match(h,/id="ktk-menu-settings"/);
  assert.match(h,/id="ktk-menu-help"/);
+ assert.match(h,/id="ktk-menu-class-panel"/);
+ assert.match(h,/id="ktk-class-confirm"/);
+ for(let i=0;i<4;i++)assert.match(h,new RegExp('data-ktk-class="'+i+'"'));
  assert.match(h,/id="ktk-startup-error"|getElementById\('ktk-startup-error'\)/);
 });
-test('MENU-DELETE01 no class or map selector or menu artwork remains',()=>{
+test('MENU-START02 removed legacy class and map selectors stay absent',()=>{
  for(const token of ['data-focus-map','data-approved-class','data-arena-map','native-siege-start','approved-gallery','data:image/jpeg','data:image/webp','arena-map-controls'])assert.equal(h.includes(token),false,token);
  assert.equal(h,readFileSync(new URL('../playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html',import.meta.url),'utf8'));
 });

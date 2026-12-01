@@ -40,6 +40,11 @@ export async function startDirectGame(page,{map='arena',quality='medium',duratio
  assert.ok(vp,'viewport required for direct-start QA');
  assert.equal(await page.locator('#ktk-main-menu').isVisible(),true);
  await page.locator('#ktk-menu-play').click();
+ await page.locator('#ktk-menu-class-panel:visible').waitFor({timeout});
+ await page.locator('[data-ktk-class="'+classIdx+'"]').click();
+ const selected=await page.evaluate(()=>player.classIdx);
+ assert.equal(selected,configured.classIdx,'class selection did not reach engine');
+ await page.locator('#ktk-class-confirm').click();
  await page.waitForFunction(()=>arenaMatch.phase==='playing'&&isGameActive&&
   document.pointerLockElement===canvas,null,{timeout});
  return configured;
