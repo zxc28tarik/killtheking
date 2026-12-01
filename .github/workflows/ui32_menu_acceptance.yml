@@ -1,8 +1,10 @@
-name: MENU-08 native menu and round lifecycle acceptance
+name: MENU-DELETE02 no-selection direct-start browser acceptance
 on:
   push:
     branches: [main]
     paths: ['index.html','playables/**','qa/menu_delete_acceptance.mjs','tests/field_army_swords_grass.test.mjs','.github/workflows/ui32_menu_acceptance.yml']
+  pull_request:
+    paths: ['index.html','playables/**','qa/menu_delete_acceptance.mjs','tests/ui35-map-class-separation.test.mjs','.github/workflows/ui32_menu_acceptance.yml']
   workflow_dispatch:
 jobs:
   browser:
