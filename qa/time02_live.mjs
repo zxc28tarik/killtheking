@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {yt01Launch,yt01Environment} from './yt01_benchmark_backend.mjs';
+import {startDirectGame} from './ktk_direct_start.mjs';
 import {checkClock} from './time02_clock_evidence.mjs';
 const map=process.env.KTK_MAP;
 assert.ok(['arena','meadow','siege'].includes(map));
@@ -13,17 +14,8 @@ try{
  const p=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
  p.on('pageerror',e=>report.errors.push(e.message));
  await p.goto(pathToFileURL(resolve('index.html')).href);
- await p.waitForFunction(()=>window.ktkUI32Status?.().ready==='true',null,{timeout:30000});
+ await startDirectGame(p,{map,quality:'low',duration:120,classIdx:0});
  report.environment=await yt01Environment(p,process.env);
- await p.locator('[data-focus-map="arena"]').click();
- await p.locator('#fm-toggle-settings').click();
- await p.locator('[data-focus-duration="120"]').click();
- await p.locator('#fm-quality').selectOption('low');
- await p.locator('#fm-toggle-settings').click();
- await p.locator('[data-focus-map="'+map+'"]:visible').click();
- await p.locator('[data-approved-class="0"]:visible').click();
- await p.locator('#play-btn').click();
- await p.waitForFunction(()=>arenaMatch.phase==='playing'&&document.pointerLockElement===canvas,null,{timeout:60000});
  report.evidence=await p.evaluate(async()=>{
   const read=()=>({phase:arenaMatch.phase,remaining:arenaMatch.remaining,army:meadowBattleMode?meadowBattleState.elapsed:null,roster:meadowBattleMode?meadowBattleState.soldiers.length:null,clock:arenaClock,report:window.krunkerPerformanceReport()});
   const next=()=>new Promise(requestAnimationFrame);

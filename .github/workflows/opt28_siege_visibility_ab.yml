@@ -2,7 +2,10 @@ name: OPT-28/29/30/31/32 real siege visibility comparison
 on:
   push:
     branches: [main]
-    paths: ['index.html','qa/opt28_siege_visibility_ab.mjs','.github/workflows/opt28_siege_visibility_ab.yml']
+    paths: ['index.html','qa/opt28_siege_visibility_ab.mjs','.github/workflows/opt28_siege_visibility_ab.yml','qa/ktk_direct_start.mjs']
+  pull_request:
+    branches: [main]
+    paths: ['index.html','qa/opt28_siege_visibility_ab.mjs','.github/workflows/opt28_siege_visibility_ab.yml','qa/ktk_direct_start.mjs']
   workflow_dispatch:
 jobs:
   compare:
