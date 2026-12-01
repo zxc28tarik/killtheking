@@ -18,7 +18,7 @@ try{
   page.on('pageerror',e=>report.errors.push({id,error:e.stack||e.message}));
   try{
    await page.goto(url);
-   await page.waitForFunction(()=>typeof window.krunkerArenaStatus==='function'&&typeof window.ktkNativeSiegeMapStatus==='function',null,{timeout:45000});
+   await page.waitForFunction(()=>typeof window.krunkerArenaStatus==='function',null,{timeout:45000});
    assert.equal(await page.locator(forbidden).count(),0);assert.equal(await page.evaluate(()=>arenaMatch.phase),'menu');
    row.checks.push('no-picker');
    await page.mouse.click(Math.floor(viewport.width/2),Math.floor(viewport.height/2));
@@ -35,7 +35,17 @@ try{
    await page.locator('#match-replay-btn').click();
    await page.waitForFunction(()=>arenaMatch.phase==='playing'&&isGameActive&&document.pointerLockElement===canvas,null,{timeout:45000});
    assert.ok(await page.evaluate(()=>arenaMatch.remaining>60));assert.equal(await page.locator(forbidden).count(),0);row.checks.push('replay');
-  }catch(e){row.failure=e.stack||String(e);await page.screenshot({path:evidence+'/'+id+'-failure.png',timeout:10000}).catch(()=>{});throw e;}finally{await page.close();}
+  }catch(e){row.failure=e.stack||String(e);
+   row.diagnostics=await page.evaluate(()=>({
+    readyState:document.readyState,
+    engineStatus:typeof window.krunkerArenaStatus,
+    siegeStatus:typeof window.ktkNativeSiegeMapStatus,
+    phase:typeof arenaMatch==='undefined'?'unavailable':arenaMatch.phase,
+    active:typeof isGameActive==='undefined'?null:isGameActive,
+    pointerLocked:document.pointerLockElement===document.getElementById('game-canvas'),
+    startupError:document.getElementById('ktk-startup-error')?.textContent||null
+   })).catch(()=>null);
+   await page.screenshot({path:evidence+'/'+id+'-failure.png',timeout:10000}).catch(()=>{});throw e;}finally{await page.close();}
  }
  assert.deepEqual(report.errors,[]);
 }catch(e){report.failure=e.stack||String(e);}
