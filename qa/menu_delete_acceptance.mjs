@@ -30,8 +30,20 @@ try{
    await page.locator('.ktk-menu-back:visible').click();
    row.checks.push('main-menu');
    await page.locator('#ktk-menu-play').click();
+   assert.equal(await page.locator('#ktk-menu-class-panel').isVisible(),true);
+   assert.equal(await page.locator('[data-ktk-class]').count(),4);
+   for(const chosen of [0,1,2,3]){
+    await page.locator('[data-ktk-class="'+chosen+'"]').click();
+    assert.equal(await page.evaluate(()=>player.classIdx),chosen);
+    assert.equal(await page.locator('[data-ktk-class="'+chosen+'"]').getAttribute('aria-pressed'),'true');
+   }
+   await page.locator('#ktk-class-back').click();
+   assert.equal(await page.locator('#ktk-menu-home').isVisible(),true);
+   await page.locator('#ktk-menu-play').click();
+   assert.equal(await page.locator('#ktk-menu-class-panel').isVisible(),true);
+   await page.locator('#ktk-class-confirm').click();
    await page.waitForFunction(()=>arenaMatch.phase==='playing'&&isGameActive&&document.pointerLockElement===canvas,null,{timeout:45000});
-   assert.equal(await page.evaluate(()=>player.classIdx),3);assert.equal(await page.locator('#ktk-main-menu').isVisible(),false);row.checks.push('menu-start');
+   assert.equal(await page.evaluate(()=>player.classIdx),3);assert.equal(await page.locator('#ktk-main-menu').isVisible(),false);row.checks.push('class-confirm-start');
    await page.evaluate(()=>document.exitPointerLock());
    await page.waitForFunction(()=>arenaMatch.phase==='paused'&&!isGameActive,null,{timeout:12000});
    assert.equal(await page.locator('#ktk-main-menu').isVisible(),true);
