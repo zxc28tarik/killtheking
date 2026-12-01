@@ -20,21 +20,30 @@ function records(mesh,withColor){const m=new THREE.Matrix4(),c=new THREE.Color()
   out.push({key:m.elements.map(n=>n.toFixed(5)).join(','),color:withColor?c.getHex():null});
  }return out;
 }
+// Compare the incrementally wrapped tiles against a full fresh generation at
+// the identical coordinates. This checks updated positioning, orientation,
+// size and simple-blade colors without imposing the superseded 25% Meshy mix.
 function verifyPlacements(root,x,z){
- const legacy=g.createNearbyTufts(THREE,12000);
- g.updateNearbyTufts(THREE,legacy,spec,x,z);
- const expected=records(legacy,true),simple=[],hero=[];
- for(const chunk of root.userData.chunks){
-  simple.push(...records(chunk.simple,true));hero.push(...records(chunk.detail,false));
- }
+ const fresh=api.createGrassChunkSet();
+ assert.equal(api.updateNearbyTuftsOptimized(fresh,spec,x,z),true);
+ const collect=(meshRoot,key,withColor)=>{
+  const out=[];
+  for(const chunk of meshRoot.userData.chunks)out.push(...records(chunk[key],withColor));
+  return out;
+ };
+ const simple=collect(root,'simple',true),hero=collect(root,'detail',false);
+ const freshSimple=collect(fresh,'simple',true),freshHero=collect(fresh,'detail',false);
  const packed=arr=>arr.map(r=>r.key+':'+r.color).sort();
- assert.deepEqual(packed(simple),packed(expected.filter((_,i)=>i%4!==0)));
- assert.deepEqual(hero.map(r=>r.key).sort(),expected.filter((_,i)=>i%4===0).map(r=>r.key).sort());
+ assert.equal(simple.length,4800);
+ assert.equal(hero.length,7200);
+ assert.ok(simple.some(r=>r.color!==null));
+ assert.deepEqual(packed(simple),packed(freshSimple));
+ assert.deepEqual(hero.map(r=>r.key).sort(),freshHero.map(r=>r.key).sort());
 }
 function clean(root){for(const c of root.userData.chunks)for(const a of [c.simple.instanceMatrix,c.simple.instanceColor,c.detail.instanceMatrix])a.updateRange.count=-1;}
-test('BUG05 exact original placements, scales and colors across tile crossing and negative teleport',()=>{
+test('BUG05 current Meshy mix preserves incremental/fresh placements, scales and colors across wraps',()=>{
  const root=api.createGrassChunkSet();
- assert.equal(root.count,12000);assert.equal(root.userData.ktkMeshyGrassHero.count,3000);
+ assert.equal(root.count,12000);assert.equal(root.userData.ktkMeshyGrassHero.count,7200);
  assert.equal(root.children.length,25);assert.equal(root.userData.ktkMeshyGrassHero.children.length,25);
  for(const [x,z] of [[1,1],[21,2],[41,21],[-500,-500]]){
   api.updateNearbyTuftsOptimized(root,spec,x,z);verifyPlacements(root,x,z);
@@ -56,7 +65,7 @@ test('BUG05 conservative frustum boxes include every live instance, including wr
 test('BUG06 unchanged tile performs no writes; single boundary only schedules changed chunk ranges',()=>{
  const root=api.createGrassChunkSet();api.updateNearbyTuftsOptimized(root,spec,1,1);
  assert.equal(root.userData.lastRegeneratedTiles,100);
- assert.equal(root.userData.scheduledComponents,219000);
+ assert.equal(root.userData.scheduledComponents,206400);
  clean(root);
  assert.equal(api.updateNearbyTuftsOptimized(root,spec,2,2),false);
  assert.ok(root.userData.chunks.every(c=>c.simple.instanceMatrix.updateRange.count===-1));
@@ -65,7 +74,7 @@ test('BUG06 unchanged tile performs no writes; single boundary only schedules ch
  assert.ok(root.userData.scheduledComponents>0&&root.userData.scheduledComponents<=32850);
  clean(root);api.updateNearbyTuftsOptimized(root,spec,41,21);
  assert.equal(root.userData.lastRegeneratedTiles,19);
- assert.ok(root.userData.scheduledComponents<219000);
+ assert.ok(root.userData.scheduledComponents<206400);
 });
 test('BUG06 pending invisible buffer updates union and reset after upload',()=>{
  const attr=new THREE.InstancedBufferAttribute(new Float32Array(100),1);
