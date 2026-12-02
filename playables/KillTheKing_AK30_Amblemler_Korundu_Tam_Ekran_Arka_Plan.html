@@ -10148,12 +10148,8 @@ const KTKCalmUIV25=(()=>{
         }
         buildViewmodels();
 
-        // ============================================================================
-        // 6. PLAYER STATE & KRUNKER SLIDE-HOPPING / ABILITY MECHANICS
-        // ============================================================================
-        // Declared before initial selectClass(3) to avoid pre-init TDZ.
-        let arenaClock = 0;
-        const player = {
+        function createPlayerState(THREE,ArenaCharacterMotion) {
+        return {
             pos: new THREE.Vector3(0, 2.5, 28),
             vel: new THREE.Vector3(0, 0, 0),
             yaw: 0,
@@ -10206,6 +10202,15 @@ const KTKCalmUIV25=(()=>{
             streak: 0,
             bhopChain: 0
         };
+
+        }
+
+        // ============================================================================
+        // 6. PLAYER STATE & KRUNKER SLIDE-HOPPING / ABILITY MECHANICS
+        // ============================================================================
+        // Declared before initial selectClass(3) to avoid pre-init TDZ.
+        let arenaClock = 0;
+        const player = createPlayerState(THREE,ArenaCharacterMotion);
 
         const keys = {};
         let activeWeaponSwing = null;
@@ -14744,8 +14749,7 @@ const KTKCalmUIV25=(()=>{
             liveScoreboardOverlay.setAttribute('aria-hidden', 'false');
         }
 
-        // BUG17/18: reset the physical life independently of round-only weapon clocks.
-        function resetPlayerLifeMotion() {
+        function resetPlayerMotionState(player,ArenaCharacterMotion) {
             player.vel.set(0,0,0);
             player.currentHeight=player.standHeight;
             player.onGround=false;
@@ -14753,11 +14757,28 @@ const KTKCalmUIV25=(()=>{
             player.bhopChain=0;
             player.walkCycle=0;
             player.tpsMotionState=ArenaCharacterMotion.createState();
-            activeWeaponSwing=null;
-            lastWeaponSwingRaycasts=0;
+        }
+
+        function resetPlayerTransientCombatState(player) {
             Object.assign(player,{attackAnimTime:0,isDrawingBow:false,bowCharge:0,bowDrawSeconds:0,
                 isRMBDown:false,isShielding:false,shieldParryTime:0,lastFieldSwordAt:-Infinity,swayX:0,swayY:0,
                 shakeIntensity:0,weaponKick:0,weaponTilt:0,cameraImpactPitch:0,cameraImpactYaw:0});
+        }
+
+        function resetPlayerRoundData(player,keys) {
+            Object.assign(player,{kills:0,deaths:0,streak:0,parries:0,ammo:1,
+                lastBowShotAt:-Infinity,lastMusketShotAt:-Infinity,isReloading:false,reloadTimer:0,
+                lastReloadStep:1,attackCooldown:0,abilityCooldown:0,quickMeleeTime:0,
+                shieldParryCooldown:0,comboStep:0});
+            Object.keys(keys).forEach(key=>{keys[key]=false;});
+        }
+
+        // BUG17/18: reset the physical life independently of round-only weapon clocks.
+        function resetPlayerLifeMotion() {
+            resetPlayerMotionState(player,ArenaCharacterMotion);
+            activeWeaponSwing=null;
+            lastWeaponSwingRaycasts=0;
+            resetPlayerTransientCombatState(player);
             impactHoldSeconds=0;
         }
 
@@ -14786,18 +14807,14 @@ const KTKCalmUIV25=(()=>{
 
         function resetPlayerRoundState() {
             clearTimeout(pendingMusketReload);pendingMusketReload=null;
-            Object.assign(player,{kills:0,deaths:0,streak:0,parries:0,ammo:1,
-                lastBowShotAt:-Infinity,lastMusketShotAt:-Infinity,isReloading:false,reloadTimer:0,
-                lastReloadStep:1,attackCooldown:0,abilityCooldown:0,quickMeleeTime:0,
-                shieldParryCooldown:0,comboStep:0});
-            Object.keys(keys).forEach(key=>{keys[key]=false;});
+            resetPlayerRoundData(player,keys);
             document.getElementById('reload-indicator').classList.add('hidden');
             document.getElementById('reload-bar-fill').style.width='0%';
             document.getElementById('reload-stage-text').textContent='1/3 BARUT DÖKÜLÜYOR...';
             for(const id of ['medal-container','score-popup-container'])document.getElementById(id).replaceChildren();
         }
 
-        function resetBotNavigation(bot) {
+        function resetBotNavigationData(bot,ArenaBotRecovery) {
             bot.navPath.length = 0;
             bot.navGoal = null;
             bot.navRefresh = 0;
@@ -14811,7 +14828,7 @@ const KTKCalmUIV25=(()=>{
             bot.tacticMode = 'patrol';
         }
 
-        function resetBotCombatRecovery(bot) {
+        function resetBotCombatData(bot,ArenaCharacterMotion,ArenaBotDuel,random=Math.random) {
             bot.hitReactionTime = 0;
             bot.underFireUntil = 0;
             bot.staggerTime = 0;
@@ -14824,7 +14841,7 @@ const KTKCalmUIV25=(()=>{
             bot.guardParryTime = 0;
             bot.guardCooldown = 0;
             ArenaBotDuel.reset(bot.duel);
-            bot.attackTimer = 0.8 + Math.random() * 0.8;
+            bot.attackTimer = 0.8 + random() * 0.8;
             bot.arenaTargetType = null;
             bot.arenaTargetId = null;
             bot.arenaLockTime = 0;
@@ -14834,6 +14851,13 @@ const KTKCalmUIV25=(()=>{
             bot.arenaAggroType = null;
             bot.arenaAggroId = null;
             bot.arenaAggroUntil = 0;
+        }
+
+        function resetBotNavigation(bot) {
+            resetBotNavigationData(bot,ArenaBotRecovery);
+        }
+        function resetBotCombatRecovery(bot) {
+            resetBotCombatData(bot,ArenaCharacterMotion,ArenaBotDuel);
         }
 
         function resetArenaBotsForRound() {
@@ -15387,10 +15411,7 @@ const KTKCalmUIV25=(()=>{
         window.addEventListener('resize', resizeCanvases);
         resizeCanvases();
 
-        // ============================================================================
-        // 11. COLLISION DETECTION, JUMP PADS & SLIDE-HOPPING PHYSICS
-        // ============================================================================
-        function getRampHeightAt(x, z) {
+        function rampHeightAt(ramps,x,z) {
             for (const r of ramps) {
                 if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) {
                     let t = 0;
@@ -15413,18 +15434,6 @@ const KTKCalmUIV25=(()=>{
                 limit=Math.min(limit,c.minY-0.0001);
             }
             return limit;
-        }
-
-        function adjustPlayerHeight(nextHeight) {
-            const current=player.currentHeight;
-            const feet=player.pos.y-current;
-            if(nextHeight>current){
-                const ceiling=playerCeilingLimit(player.pos.x,player.pos.z,player.pos.y,player.radius,colliders);
-                nextHeight=Math.min(nextHeight,Math.max(current,ceiling-feet));
-            }
-            // Keep feet fixed during crouch/stand transitions, including mid-air.
-            player.currentHeight=nextHeight;
-            player.pos.y=feet+nextHeight;
         }
 
         // BUG26: sweep a small camera volume from the player eye to its
@@ -15450,6 +15459,25 @@ const KTKCalmUIV25=(()=>{
                     nearest=Math.max(0,enter-.02);
             }
             return nearest;
+        }
+
+        // ============================================================================
+        // 11. COLLISION DETECTION, JUMP PADS & SLIDE-HOPPING PHYSICS
+        // ============================================================================
+        function getRampHeightAt(x,z) {
+            return rampHeightAt(ramps,x,z);
+        }
+
+        function adjustPlayerHeight(nextHeight) {
+            const current=player.currentHeight;
+            const feet=player.pos.y-current;
+            if(nextHeight>current){
+                const ceiling=playerCeilingLimit(player.pos.x,player.pos.z,player.pos.y,player.radius,colliders);
+                nextHeight=Math.min(nextHeight,Math.max(current,ceiling-feet));
+            }
+            // Keep feet fixed during crouch/stand transitions, including mid-air.
+            player.currentHeight=nextHeight;
+            player.pos.y=feet+nextHeight;
         }
 
         function resolvePlayerCollisions(dt) {
@@ -15639,14 +15667,19 @@ const KTKCalmUIV25=(()=>{
             radarCtx.fill();
         }
 
+        function createFrameState(now,ArenaMatch,ArenaTelemetry) {
+            const lastTime=now();
+            const arenaMatch=ArenaMatch.create();
+            const arenaTelemetry=ArenaTelemetry.create();
+            return {lastTime,arenaMatch,arenaTelemetry,telemetrySampleAccumulator:0,matchTimeSeconds:arenaMatch.remaining};
+        }
+
         // ============================================================================
         // 13. MAIN GAME LOOP v2.0
         // ============================================================================
-        let lastTime = performance.now();
-        const arenaMatch = ArenaMatch.create();
-        const arenaTelemetry = ArenaTelemetry.create();
-        let telemetrySampleAccumulator = 0;
-        let matchTimeSeconds = arenaMatch.remaining;
+        const initialFrameState=createFrameState(()=>performance.now(),ArenaMatch,ArenaTelemetry);
+        let {lastTime,telemetrySampleAccumulator,matchTimeSeconds}=initialFrameState;
+        const {arenaMatch,arenaTelemetry}=initialFrameState;
 /* YT-01: per-round, bounded local diagnostics. Never drives simulation. */
 const KTKRoundPerformance = (() => {
     const STALL_MS=500;
@@ -16036,15 +16069,16 @@ const KTKRoundPerformance = (() => {
 
         }
 
-        function updatePlayerCameraFrame(dt,displaySpeed,wantsSlide,safeGroundTravel) {
+        function stepPlayerCamera(deps,dt,displaySpeed,wantsSlide,safeGroundTravel) {
+            const {player,camera,THREE,gameSettings,playerCharGroup,frameCamBack,frameUp,colliders,thirdPersonCameraFraction,playerClassModels,applyPlayerTpsMotion}=deps;
                 // Dynamic FOV & Screen Shake
                 const isZoomed = (player.classIdx === 3 || player.classIdx === 2) && player.isRMBDown;
                 const targetFov = isZoomed ? 48 : (80 + Math.max(0, displaySpeed - 100) * 0.18);
                 camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 12);
                 // Only refresh projection for visually meaningful accumulated FOV change.
-                if (Math.abs(camera.fov - lastProjectedFov) >= 0.025) {
+                if (Math.abs(camera.fov - deps.lastProjectedFov) >= 0.025) {
                     camera.updateProjectionMatrix();
-                    lastProjectedFov = camera.fov;
+                    deps.lastProjectedFov = camera.fov;
                 }
 
                 // Camera Shake decay
@@ -16080,6 +16114,15 @@ const KTKRoundPerformance = (() => {
                 }
 
             return isZoomed;
+        }
+
+        const playerCameraDependencies={player,camera,THREE,frameCamBack,frameUp,colliders,playerClassModels,
+            get gameSettings(){return gameSettings;},get playerCharGroup(){return playerCharGroup;},
+            get lastProjectedFov(){return lastProjectedFov;},set lastProjectedFov(value){lastProjectedFov=value;},
+            thirdPersonCameraFraction:(...args)=>thirdPersonCameraFraction(...args),
+            applyPlayerTpsMotion:(...args)=>applyPlayerTpsMotion(...args)};
+        function updatePlayerCameraFrame(dt,displaySpeed,wantsSlide,safeGroundTravel) {
+            return stepPlayerCamera(playerCameraDependencies,dt,displaySpeed,wantsSlide,safeGroundTravel);
         }
 
         function updatePlayerViewmodelFrame(dt,horizSpeed,wantsSlide,isZoomed) {
@@ -16911,30 +16954,43 @@ const KTKRoundPerformance = (() => {
             }
         }
 
-        function updateMatchFrame(dt,clockDt) {
+        function stepMatchFrame(deps,dt,clockDt) {
+            const {ArenaMatch,arenaMatch,KTKNativeArmyMatchFinish,frameUiQueue}=deps;
             // Match Timer, Radar & FPS Counter
             const matchFinished = ArenaMatch.tick(arenaMatch,
                 arenaMatch.remaining-clockDt<1e-8?arenaMatch.remaining:clockDt);
-            matchTimeSeconds = arenaMatch.remaining;
-            setHudText(document.getElementById('hud-timer'),ArenaMatch.clock(matchTimeSeconds));
-            const nativeArmyWinner=meadowBattleMode&&meadowBattleState&&meadowBattleState.winner;
+            deps.matchTimeSeconds = arenaMatch.remaining;
+            deps.renderTimer(ArenaMatch.clock(deps.matchTimeSeconds));
+            const nativeArmyWinner=deps.meadowBattleMode&&deps.meadowBattleState&&deps.meadowBattleState.winner;
             KTKNativeArmyMatchFinish.acceptEarlyWin(arenaMatch,nativeArmyWinner);
-            if (matchFinished || nativeArmyWinner) showMatchResults();
+            if (matchFinished || nativeArmyWinner) deps.showMatchResults();
             frameUiQueue.team();
-            if (tabScoreboardHeld && arenaMatch.phase === 'playing') {
-                scoreboardRefreshSeconds -= dt;
-                if (scoreboardRefreshSeconds <= 0) {
+            if (deps.tabScoreboardHeld && arenaMatch.phase === 'playing') {
+                deps.scoreboardRefreshSeconds -= dt;
+                if (deps.scoreboardRefreshSeconds <= 0) {
                     frameUiQueue.score();
-                    scoreboardRefreshSeconds = 0.15;
+                    deps.scoreboardRefreshSeconds = 0.15;
                 }
             }
 
-            radarRefreshElapsed += dt;
-            if (radarRefreshElapsed >= 1 / 30) {
-                radarRefreshElapsed %= 1 / 30;
+            deps.radarRefreshElapsed += dt;
+            if (deps.radarRefreshElapsed >= 1 / 30) {
+                deps.radarRefreshElapsed %= 1 / 30;
                 frameUiQueue.radar();
             }
 
+        }
+
+        const matchFrameDependencies={ArenaMatch,arenaMatch,KTKNativeArmyMatchFinish,frameUiQueue,
+            get matchTimeSeconds(){return matchTimeSeconds;},set matchTimeSeconds(value){matchTimeSeconds=value;},
+            get meadowBattleMode(){return meadowBattleMode;},get meadowBattleState(){return meadowBattleState;},
+            get tabScoreboardHeld(){return tabScoreboardHeld;},
+            get scoreboardRefreshSeconds(){return scoreboardRefreshSeconds;},set scoreboardRefreshSeconds(value){scoreboardRefreshSeconds=value;},
+            get radarRefreshElapsed(){return radarRefreshElapsed;},set radarRefreshElapsed(value){radarRefreshElapsed=value;},
+            renderTimer:value=>setHudText(document.getElementById('hud-timer'),value),
+            showMatchResults:()=>showMatchResults()};
+        function updateMatchFrame(dt,clockDt) {
+            return stepMatchFrame(matchFrameDependencies,dt,clockDt);
         }
 
         // OPT02: optimized grass placement in the unpinned GAME layer.

@@ -53,6 +53,7 @@ src/live/render/archer-viewmodel.js
 src/live/render/musket-viewmodel.js
 src/live/render/secondary-viewmodels.js
 src/live/render/viewmodel-initialize.js
+src/live/runtime/player-state-factory.mjs
 src/live/runtime/player-state.js
 src/live/runtime/match-map-state.js
 src/live/runtime/player-view-state.js
@@ -124,7 +125,9 @@ src/live/ui/army-tactical-map-lifecycle.js
 src/live/ui/team-hud.js
 src/live/ui/army-hud.js
 src/live/ui/live-scoreboard.js
+src/live/runtime/player-lifecycle.mjs
 src/live/runtime/player-life-reset.js
+src/live/ai/bot-recovery-data.mjs
 src/live/ai/bot-recovery-state.js
 src/live/ai/arena-bot-round-reset.js
 src/live/army/army-round-setup.js
@@ -137,10 +140,12 @@ src/live/runtime/mouse-input.js
 src/live/runtime/keyboard-input.js
 src/live/runtime/window-focus.js
 src/live/render/canvas-resize.js
+src/live/runtime/player-contact-geometry.mjs
 src/live/runtime/player-physics.js
 src/live/ui/radar-state.js
 src/live/render/speed-lines.js
 src/live/ui/radar-render.js
+src/live/runtime/frame-state-factory.mjs
 src/live/runtime/frame-state.js
 src/live/diagnostics/round-performance.js
 src/live/ui/frame-ui-batch.mjs
@@ -150,6 +155,7 @@ src/live/runtime/frame-pipeline.mjs
 src/live/runtime/update-game.js
 src/live/render/environment-frame.js
 src/live/combat/player-combat-frame.js
+src/live/render/player-camera-system.mjs
 src/live/render/player-camera-frame.js
 src/live/render/player-viewmodel-frame.js
 src/live/render/field-player-loadout.js
@@ -160,6 +166,7 @@ src/live/ui/arena-bot-nameplate.js
 src/live/diagnostics/arena-frame-telemetry.js
 src/live/ai/arena-bot-frame.js
 src/live/army/army-battle-frame.js
+src/live/runtime/match-frame-system.mjs
 src/live/runtime/match-frame.js
 src/live/render/grass-grid.mjs
 src/live/render/grass-chunks.js

@@ -26,6 +26,8 @@ Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map-ren
 
 ### Oyuncu, modeller ve harita kaynakları
 - Ortak bot sıfırlama: `ai/bot-recovery-state.js`; tur ve ölüm sonrası aynı navigasyon/savaş sıfırlamalarını kullanır. Kamera ve silah hareketi `render/player-camera-frame.js`, `render/player-viewmodel-frame.js`; fizik `runtime/player-movement-frame.js`.
+- Bağımsız durum ve yaşam döngüsü: `runtime/player-state-factory.mjs`, `runtime/player-lifecycle.mjs`, `runtime/frame-state-factory.mjs`, `ai/bot-recovery-data.mjs`. Tarayıcı bağlantıları aynı sistemin `.js` dosyalarındadır.
+- Kamera ve maç güncellemesi: `render/player-camera-system.mjs`, `runtime/match-frame-system.mjs`; canlı durum ve servisler adaptörlerden aktarılır. Saf temas geometrisi `runtime/player-contact-geometry.mjs`.
 - Durum: `runtime/player-state.js`, `runtime/match-map-state.js`, `runtime/player-view-state.js`. Sınıf geçişi: `runtime/player-class-selection.js`. HUD: `ui/player-hud.js`.
 - Birinci şahıs modelleri: `render/*-viewmodel.js`, `render/secondary-viewmodels.js`, `render/weapon-materials.js`, `render/viewmodel-initialize.js`. Sınıflar sırayla ayrı üretim fonksiyonlarına sahiptir.
 - Oyuncu/bot tur sıfırlama: `runtime/player-life-reset.js`, `ai/arena-bot-round-reset.js`, `army/army-round-setup.js`; koordinatör `runtime/round-reset.js`.
