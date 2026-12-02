@@ -2,7 +2,7 @@
 Tek Three.js r128 motorlu, tarayıcıda ve çevrimdışı çalışan tarihsel FPS prototipi: Arena/TDM, 140 askerlik Meydan ve Kale Kuşatması.
 
 ## Yerel geliştirme
-`git clone https://github.com/zxc28tarik/killtheking.git` ile depoyu klonla, `killtheking/` klasörünü Codex'te çalışma alanı olarak aç. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden aç. Bağımlılık kurulumu gerekmez; Three.js depoda bulunur. Ana menü, sınıf ve harita davranışında en güncel kaynak esas alınır; eski seçim ekranlarını geri getirme.
+`git clone https://github.com/zxc28tarik/killtheking.git` ile depoyu klonla, `killtheking/` klasörünü Codex'te çalışma alanı olarak aç. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden aç. Bağımlılık kurulumu gerekmez; Three.js depoda bulunur. OYNA doğrudan mevcut sınıf ve haritayla maçı başlatır; başlangıç sınıf/harita seçim ekranları yoktur. Oyun içindeki sınıf mekanikleri korunur.
 
 ## Kaynak haritası
 | Alan | Aktif kaynak |

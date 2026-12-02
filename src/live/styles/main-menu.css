@@ -25,27 +25,4 @@
 #ktk-main-menu input[type=range]{display:block;width:100%;accent-color:#d7ad62;margin-bottom:17px}
 #ktk-main-menu .ktk-menu-help{font-size:13px;line-height:1.85;color:#c6d0d5;margin:0 0 22px}
 #ktk-main-menu .ktk-menu-help strong{color:#f7eee0}
-#ktk-main-menu.ktk-choosing .ktk-menu-shell{width:min(100%,560px)}
-#ktk-main-menu .ktk-class-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
-#ktk-main-menu button.ktk-class-choice{display:flex;min-height:94px;align-items:center;gap:12px;text-align:left;
- padding:13px;letter-spacing:normal;font-weight:600;border-color:rgba(158,173,184,.33);background:#1b252f}
-#ktk-main-menu button.ktk-class-choice:hover,#ktk-main-menu button.ktk-class-choice:focus-visible{background:#273440;border-color:#bba06c}
-#ktk-main-menu button.ktk-class-choice.is-selected{background:#3a3427;border-color:#e5ba69;box-shadow:inset 0 0 0 1px #d4a857}
-#ktk-main-menu .ktk-class-choice svg{display:block;width:40px;height:40px;flex:0 0 40px;fill:none;stroke:#e4bc79;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#ktk-main-menu .ktk-class-copy{display:block;min-width:0;flex:1}
-#ktk-main-menu .ktk-class-copy strong{display:block;font-size:14px;letter-spacing:.07em;color:#f4eee6;white-space:nowrap}
-#ktk-main-menu .ktk-class-copy small{display:block;margin-top:4px;font-size:11px;color:#b6c0c8;font-weight:450;letter-spacing:0}
-#ktk-main-menu .ktk-class-check{font-size:16px;color:#e8bb6e;opacity:0}
-#ktk-main-menu button.ktk-class-choice.is-selected .ktk-class-check{opacity:1}
-#ktk-main-menu .ktk-class-detail{min-height:21px;color:#d5b97e;font-size:12px;margin:0 0 17px}
-#ktk-main-menu .ktk-class-subtitle{font-size:13px;color:#b5c0c8;margin:0 0 8px}
-#ktk-main-menu .ktk-class-actions{display:flex;gap:9px}
-#ktk-main-menu .ktk-class-actions .ktk-secondary{width:34%;flex:0 0 34%}
-@media(max-width:440px){
- #ktk-main-menu button.ktk-class-choice{min-height:82px;padding:10px;gap:7px}
- #ktk-main-menu .ktk-class-choice svg{width:31px;height:31px;flex-basis:31px}
- #ktk-main-menu .ktk-class-copy strong{font-size:12px}
- #ktk-main-menu .ktk-class-copy small{font-size:10px}
-}
-@media(max-width:330px){#ktk-main-menu .ktk-class-grid{grid-template-columns:1fr}}
 @media(max-width:440px){#ktk-main-menu{padding:12px}#ktk-main-menu .ktk-menu-shell{padding:25px 23px}}

@@ -1,6 +1,6 @@
  // The same immutable weapon damage table powers the actual player and AI.
  const WeaponBalance=typeof ArenaWeaponBalance!=='undefined'?ArenaWeaponBalance:
-  (typeof require==='function'?require('./weapon-balance.js'):null);
+  (typeof require==='function'?require('../combat/weapon-balance.js'):null);
  if(!WeaponBalance)throw Error('Missing ArenaWeaponBalance before ArenaArmyBattle');
  const TYPES=Object.freeze({
   musket:Object.freeze({name:'Tüfekçi',count:10,range:100,speed:5.8,damage:90,hp:100,cooldown:15,formation:'line'}),

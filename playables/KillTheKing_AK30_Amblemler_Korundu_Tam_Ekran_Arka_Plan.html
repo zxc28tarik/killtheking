@@ -318,29 +318,6 @@ body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-s
 #ktk-main-menu input[type=range]{display:block;width:100%;accent-color:#d7ad62;margin-bottom:17px}
 #ktk-main-menu .ktk-menu-help{font-size:13px;line-height:1.85;color:#c6d0d5;margin:0 0 22px}
 #ktk-main-menu .ktk-menu-help strong{color:#f7eee0}
-#ktk-main-menu.ktk-choosing .ktk-menu-shell{width:min(100%,560px)}
-#ktk-main-menu .ktk-class-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
-#ktk-main-menu button.ktk-class-choice{display:flex;min-height:94px;align-items:center;gap:12px;text-align:left;
- padding:13px;letter-spacing:normal;font-weight:600;border-color:rgba(158,173,184,.33);background:#1b252f}
-#ktk-main-menu button.ktk-class-choice:hover,#ktk-main-menu button.ktk-class-choice:focus-visible{background:#273440;border-color:#bba06c}
-#ktk-main-menu button.ktk-class-choice.is-selected{background:#3a3427;border-color:#e5ba69;box-shadow:inset 0 0 0 1px #d4a857}
-#ktk-main-menu .ktk-class-choice svg{display:block;width:40px;height:40px;flex:0 0 40px;fill:none;stroke:#e4bc79;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#ktk-main-menu .ktk-class-copy{display:block;min-width:0;flex:1}
-#ktk-main-menu .ktk-class-copy strong{display:block;font-size:14px;letter-spacing:.07em;color:#f4eee6;white-space:nowrap}
-#ktk-main-menu .ktk-class-copy small{display:block;margin-top:4px;font-size:11px;color:#b6c0c8;font-weight:450;letter-spacing:0}
-#ktk-main-menu .ktk-class-check{font-size:16px;color:#e8bb6e;opacity:0}
-#ktk-main-menu button.ktk-class-choice.is-selected .ktk-class-check{opacity:1}
-#ktk-main-menu .ktk-class-detail{min-height:21px;color:#d5b97e;font-size:12px;margin:0 0 17px}
-#ktk-main-menu .ktk-class-subtitle{font-size:13px;color:#b5c0c8;margin:0 0 8px}
-#ktk-main-menu .ktk-class-actions{display:flex;gap:9px}
-#ktk-main-menu .ktk-class-actions .ktk-secondary{width:34%;flex:0 0 34%}
-@media(max-width:440px){
- #ktk-main-menu button.ktk-class-choice{min-height:82px;padding:10px;gap:7px}
- #ktk-main-menu .ktk-class-choice svg{width:31px;height:31px;flex-basis:31px}
- #ktk-main-menu .ktk-class-copy strong{font-size:12px}
- #ktk-main-menu .ktk-class-copy small{font-size:10px}
-}
-@media(max-width:330px){#ktk-main-menu .ktk-class-grid{grid-template-columns:1fr}}
 @media(max-width:440px){#ktk-main-menu{padding:12px}#ktk-main-menu .ktk-menu-shell{padding:25px 23px}}
 </style>
 </head>
@@ -384,38 +361,6 @@ window.addEventListener('error', function(event) {
             <button type="button" id="ktk-menu-help">KONTROLLER</button>
           </div>
           <p class="ktk-menu-footer">ESC — DURAKLAT · TAB — SKOR</p>
-        </div>
-        <div id="ktk-menu-class-panel" hidden>
-          <div class="ktk-menu-eyebrow">SAVAŞA HAZIRLAN</div>
-          <h2 class="ktk-menu-panel-title">KARAKTER SEÇİMİ</h2>
-          <p class="ktk-class-subtitle">Oynamak istediğin sınıfı seç.</p>
-          <div class="ktk-class-grid" role="group" aria-label="Karakter sınıfları">
-            <button type="button" class="ktk-class-choice" data-ktk-class="0" aria-pressed="false">
-              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5V35M19 11l5-6 5 6M14 29h20M21 36h6M24 35v7"/><path d="M8 9l9 3v9c0 7-4 11-9 13C3 32 1 28 1 21v-9z" transform="translate(6 3) scale(.62)"/></svg>
-              <span class="ktk-class-copy"><strong>ŞÖVALYE</strong><small>Kılıç · Kalkan</small></span>
-              <span class="ktk-class-check" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="ktk-class-choice" data-ktk-class="1" aria-pressed="false">
-              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 39 36 10"/><path d="m35 4 8 2-2 8-8 2 2-12Z"/><path d="m13 32 5 5M20 25l5 5"/><path d="m5 40 5 3"/></svg>
-              <span class="ktk-class-copy"><strong>PİYADE</strong><small>Kargı · Yakın dövüş</small></span>
-              <span class="ktk-class-check" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="ktk-class-choice" data-ktk-class="2" aria-pressed="false">
-              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4c27 12 27 28 0 40M10 4v40M13 24h30m-7-5 7 5-7 5"/></svg>
-              <span class="ktk-class-copy"><strong>OKÇU</strong><small>Yay · Uzak menzil</small></span>
-              <span class="ktk-class-check" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="ktk-class-choice" data-ktk-class="3" aria-pressed="false">
-              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 16h40M17 12h26M19 16l-4 14-9 10H2l7-17 8-7M20 23l7 5M29 9v7M37 13v3"/></svg>
-              <span class="ktk-class-copy"><strong>TÜFEKÇİ</strong><small>Tüfek · Ateşli silah</small></span>
-              <span class="ktk-class-check" aria-hidden="true">✓</span>
-            </button>
-          </div>
-          <p class="ktk-class-detail" id="ktk-class-detail" aria-live="polite"></p>
-          <div class="ktk-class-actions">
-            <button type="button" id="ktk-class-back" class="ktk-secondary">GERİ</button>
-            <button type="button" id="ktk-class-confirm" class="ktk-primary">SAVAŞA BAŞLA</button>
-          </div>
         </div>
         <div id="ktk-menu-settings-panel" hidden>
           <h2 class="ktk-menu-panel-title">AYARLAR</h2>
@@ -2985,7 +2930,7 @@ window.addEventListener('error', function(event) {
  'use strict';
  // The same immutable weapon damage table powers the actual player and AI.
  const WeaponBalance=typeof ArenaWeaponBalance!=='undefined'?ArenaWeaponBalance:
-  (typeof require==='function'?require('./weapon-balance.js'):null);
+  (typeof require==='function'?require('../combat/weapon-balance.js'):null);
  if(!WeaponBalance)throw Error('Missing ArenaWeaponBalance before ArenaArmyBattle');
  const TYPES=Object.freeze({
   musket:Object.freeze({name:'Tüfekçi',count:10,range:100,speed:5.8,damage:90,hp:100,cooldown:15,formation:'line'}),
@@ -15094,29 +15039,13 @@ const KTKCalmUIV25=(()=>{
         const ktkMenuHome=document.getElementById('ktk-menu-home');
         const ktkMenuSettingsPanel=document.getElementById('ktk-menu-settings-panel');
         const ktkMenuHelpPanel=document.getElementById('ktk-menu-help-panel');
-        const ktkMenuClassPanel=document.getElementById('ktk-menu-class-panel');
-        const ktkClassButtons=[...ktkMenuClassPanel.querySelectorAll('[data-ktk-class]')];
-        const ktkClassDetail=document.getElementById('ktk-class-detail');
         const ktkMenuQuality=document.getElementById('ktk-menu-quality');
         const ktkMenuVolume=document.getElementById('ktk-menu-volume');
         const ktkMenuSensitivity=document.getElementById('ktk-menu-sensitivity');
         function ktkMenuPage(page='home'){
             ktkMenuHome.hidden=page!=='home';
-            ktkMenuClassPanel.hidden=page!=='classes';
             ktkMenuSettingsPanel.hidden=page!=='settings';
             ktkMenuHelpPanel.hidden=page!=='help';
-            ktkMainMenu.classList.toggle('ktk-choosing',page==='classes');
-        }
-        function ktkSelectMenuClass(index){
-            window.selectClass(index);
-            const chosen=player.classIdx;
-            for(const button of ktkClassButtons){
-                const selected=Number(button.dataset.ktkClass)===chosen;
-                button.classList.toggle('is-selected',selected);
-                button.setAttribute('aria-pressed',String(selected));
-            }
-            const cls=CLASSES[chosen];
-            ktkClassDetail.textContent=cls.weaponName+' · '+cls.maxHp+' CAN';
         }
         function ktkMenuSync(){
             const shown=arenaMatch.phase==='menu'||arenaMatch.phase==='paused';
@@ -15165,16 +15094,8 @@ const KTKCalmUIV25=(()=>{
         ktkMenuQuality.addEventListener('change',ktkMenuSaveSettings);
         ktkMenuVolume.addEventListener('input',ktkMenuSaveSettings);
         ktkMenuSensitivity.addEventListener('input',ktkMenuSaveSettings);
-        // New game: main menu -> class choice -> confirmed launch. Resume skips class choice.
-        ktkMenuPlay.addEventListener('click',()=>{
-            if(arenaMatch.phase==='menu'){
-                ktkSelectMenuClass(player.classIdx);
-                ktkMenuPage('classes');
-            }else ktkMenuStart();
-        });
-        ktkClassButtons.forEach(button=>button.addEventListener('click',()=>ktkSelectMenuClass(Number(button.dataset.ktkClass))));
-        document.getElementById('ktk-class-back').addEventListener('click',()=>ktkMenuPage('home'));
-        document.getElementById('ktk-class-confirm').addEventListener('click',ktkMenuStart);
+        // Play starts directly with the current class; no startup selector.
+        ktkMenuPlay.addEventListener('click',ktkMenuStart);
         document.getElementById('ktk-menu-settings').addEventListener('click',()=>ktkMenuPage('settings'));
         document.getElementById('ktk-menu-help').addEventListener('click',()=>ktkMenuPage('help'));
         ktkMainMenu.querySelectorAll('.ktk-menu-back').forEach(button=>button.addEventListener('click',()=>ktkMenuPage('home')));
