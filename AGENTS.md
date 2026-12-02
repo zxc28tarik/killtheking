@@ -1,7 +1,7 @@
 # Kill the King — Codex
 - Kullanıcının en güncel açık kararı önceki tüm proje kararlarından üstündür. Silme talebinde ilgili aktif kodu gerçekten kaldır; gizleme. İlgisiz özellikleri, varlıkları, geçmişi ve test altyapısını koru.
 - Aktif kaynak `src/live/`; `src/live/game.html` sıralı kaynak bağlantılarını içerir. Önce README'deki ilgili sistemi bul, sadece gereken modülleri oku.
-- `src/live/runtime/` klasik betiğin sıralı parçalarıdır; ortak kapsam ve başlatma sırası korunmalıdır. Bağımsız yardımcı modüller diğer alt klasörlerdedir. Yeni kopya/alternatif motor oluşturma.
+- `game.html` hangi dosyaların ayrı betik, hangilerinin tek klasik motor betiğinin sıralı parçaları olduğunu belirler. Ortak kapsam, hoisting ve başlatma sırasını koru. Aramayı önce `src/live/` ile sınırla. Yeni kopya/alternatif motor oluşturma.
 - `index.html` ve `playables/` içindeki güncel HTML türetilmiş, tek dosyalık dağıtımlardır; elle iki ayrı yerde düzenleme. Kaynak değişince normal geliştirmede `node tools/sync_canonical_entrypoint.mjs --write` ile ikisini eşitle. Kullanıcı derleme/test istemiyorsa çalıştırma; eşitleme sınırını açıkça belirt.
 - `src/oyun.js`, diğer eski `src/*.js`, `styles/game.css` ve `recovered/` tarihsel kaynaklar/test bağımlılıklarıdır. Aktif geliştirmede eski kodu temel alma; tarihsel içerikleri sebepsiz silme.
 - Test, derleme ve Actions yalnız kullanıcı izin verdiğinde çalıştırılır. Sonuç uydurma. Mevcut testler korunur; açık kullanıcı değişiklikleriyle çelişen testler gerektiğinde güncellenir.

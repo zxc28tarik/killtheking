@@ -16,9 +16,13 @@ Depoyu klonla. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden a�
 | Meydan yerleşimi ve çim | `src/live/maps/` |
 | Karakter hareketi | `src/live/render/` |
 | Performans ve geliştirici tanılama | `src/live/diagnostics/` |
-| Entegre oyun motoru | `src/live/runtime/` (ses, sınıflar, sahne, haritalar, kuşatma, botlar, savaş, giriş, fizik, oyun döngüsü ve çizim optimizasyonu) |
+| Kale kuşatması çalışma zamanı | `src/live/siege/` |
+| Menü, taktik harita, komutlar, skor ve HUD | `src/live/ui/` |
+| Entegre oyun motoru | `src/live/runtime/` (ortak durum, giriş, fizik, sahne, ses, bot modelleri, tur ve oyun döngüsü) |
 
-Runtime parçaları HTML şablonunda belirtilen sırada **tek klasik betiğe** birleştirilir; bunlar henüz bağımsız ES modülleri değildir. Paylaşılan kapsamı ve başlatma sırasını koru. Bağımsız yardımcı betikler kendi ayrı bloklarında yüklenir.
+`game.html` sıralamayı belirler. Bağımsız yardımcı betikler kendi bloklarında yüklenir; entegre motorun dosyaları (birden fazla klasörde) **tek klasik betiğe** birleştirilir. Bunlar henüz bağımsız ES modülleri değildir; ortak kapsamı, fonksiyon hoisting davranışını ve başlatma sırasını koru. Özellikle `runtime/update-game.js` merkezi kare güncellemesidir; diğer sistemleri düzenlerken tüm dosyayı okumak gerekmez.
+
+Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map.js`, `combat/player-attacks.js`, `ai/arena-targeting-and-combat.js`, `siege/tower-runtime.js`, `runtime/round-reset.js`, `runtime/animate.js`. Ordu çizim ve görünürlük iyileştirmeleri `render/` altında; Meydan görselleri ve kale geometrisi `maps/` altında. Kaynakları ararken önce `src/live/` ile sınırla; dağıtım HTML'leri ve arşivlerde yalnızca gerektiğinde ara.
 
 ## Dağıtım
 `index.html` ve `playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html` aynı tek dosyalık oyunun türetilmiş çıktılarıdır.
