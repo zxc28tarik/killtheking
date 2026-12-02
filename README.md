@@ -12,7 +12,7 @@ npm start
 
 OYNA doğrudan mevcut sınıf ve haritayla maçı başlatır; başlangıç sınıf/harita seçim ekranları yoktur. Oyun içindeki sınıf mekanikleri korunur.
 
-**Tek düzenleme kaynağı `src/live/`.** Kökteki `index.html` ve `playables/` eski veya güncel dağıtım çıktıları olabilir; yerel geliştirmede bunları açmak yerine yukarıdaki adresi kullan. Sunucu dosya oluşturmaz, kaynakları değiştirmez ve test çalıştırmaz.
+**Tek düzenleme kaynağı `src/live/`.** Kökteki `index.html` ve `playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html` güncel, aynı içerikli dağıtım çıktılarıdır. Yerel geliştirmede yukarıdaki adresi kullan. Sunucu dosya oluşturmaz, kaynakları değiştirmez ve test çalıştırmaz. Her tamamlanan geliştirme paketinde iki takip edilen HTML yeniden üretilir ve kaynaklarla aynı commit'e alınır.
 
 ## Kaynak haritası
 | Alan | Aktif kaynak |
@@ -66,11 +66,11 @@ Ordu motoru gerçek ES modüllerinden (`battle-*.mjs`) oluşur; bağımlılıkla
 - `npm start`: güncel modüler oyunu yerelde aç (elle yenile, çıktı yazılmaz).
 - `npm run sources`: aktif kaynak yollarını listele.
 - `npm run export`: güncel kaynaklardan `dist/KillTheKing_Oyna.html` oluştur; eski HTML'ye bağlı değildir.
-- `npm run build`: iki takip edilen dağıtım HTML'sini güncelle.
+- `npm run build`: iki takip edilen dağıtım HTML'sini tek üretimden güncelle (paket sonunda zorunlu).
 - `npm run check:html`: takip edilen dağıtımların kaynakla eşitliğini kontrol et.
 - İsteğe bağlı Python aracı: `python tools/build_offline.py --out dist/KillTheKing_Oyna.html` (aynı Node birleştiricisini kullanır).
 
-Yerel geliştirmede her değişiklik için dağıtım üretmek gerekmez. Testler ve yayın derlemesi ayrı işlemlerdir; kullanıcı istemedikçe otomatik çalıştırılmaz.
+Yerel düzenleme sırasında sayfayı yenilemek yeterlidir; **her tamamlanan geliştirme paketinde ve commit öncesinde `npm run build` çalıştırılır**. İki HTML'yi elle düzenleme. Bunlar doğrudan tarayıcıda çevrimdışı oynanabilir. Geçmiş sürümler `recovered/` ve Git geçmişinden ayrı olarak alınır; AK30 adlı dağıtım yolu indirme bağlantılarının bozulmaması için korunur ve artık güncel çıktıdır. Test, regresyon, benchmark, simülasyon ve Actions kullanıcı istemedikçe çalıştırılmaz. Çıktı üretimi bunlardan ayrı ve zorunlu işlemdir.
 
 ## Tarihsel kaynaklar ve kararlar
 Varsayılan `rg`/`fd` aramaları `.ignore` sayesinde dağıtım HTML'lerini, eski kaynakları, kurtarma arşivini ve vendor dosyalarını atlar. Aktif kod için `rg 'aranan' src/live` kullan. Tarihsel inceleme gerektiğinde `rg --no-ignore 'aranan' recovered` veya doğrudan dosya yolunu kullan. Testler, QA, iş akışları ve karar belgeleri yerinde korunur. Aynı içerikli tarihsel bağımlılıklar aktif kaynağa bağlanmaz; eski testlerin sabit referansı olarak kalır.

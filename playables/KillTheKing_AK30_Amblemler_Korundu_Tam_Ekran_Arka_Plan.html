@@ -14955,6 +14955,8 @@ const KTKCalmUIV25=(()=>{
 
         function resetFreeForAllRound() {
             const roundSetupStarted=performance.now();
+            if(armyTacticalOpen)finishArmyTacticalReturn();
+            kissArmyBlockedKeys.clear();
             clearRoundTransients();
             resetRoundBarrels(castleMapData,meadowMapData,arenaMap);
             frameUiQueue.clear();
@@ -14994,8 +14996,14 @@ const KTKCalmUIV25=(()=>{
         }
 
         function showMatchResults() {
-            hideLiveScoreboard();
             const result = ArenaMatch.finish(arenaMatch, player, bots);
+            // Tactical commands may keep the battle running without pointer lock.
+            // Clear that interface before displaying results or starting a replay.
+            if(armyTacticalOpen)finishArmyTacticalReturn();
+            else clearPlayerCombatInput();
+            kissArmyBlockedKeys.clear();
+            isGameActive=false;
+            activeWeaponSwing=null;
             if(meadowBattleMode&&meadowBattleState){
                 const summary=ArenaArmyBattle.snapshot(meadowBattleState);
                 KTKNativeArmyMatchFinish.decorate(arenaMatch,result,summary,nativeSiegeMode,
@@ -15028,7 +15036,6 @@ const KTKCalmUIV25=(()=>{
                         ' asker • '+unit.kills+' etkisiz hâle getirilen düşman';
                     matchResultsTable.appendChild(row);
                 }
-                isGameActive=false;
                 armyBattleHud.classList.add('hidden');
                 matchResultsOverlay.classList.remove('hidden');
                 KTKNativeArmyMatchFinish.showResults(document);
@@ -15051,9 +15058,6 @@ const KTKCalmUIV25=(()=>{
                 teamResults.textContent = 'MAVİ '+teamResult.scores.blue+
                     ' — '+teamResult.scores.red+' KIRMIZI';
             }
-            isGameActive = false;
-            activeWeaponSwing = null;
-            Object.keys(keys).forEach(key => { keys[key] = false; });
             matchResultsTable.replaceChildren();
             matchWinnerTitle.textContent = arenaMode === 'tdm'
                 ? (teamResult.winner === 'draw' ? '🤝 TAKIMLAR BERABERE!'
@@ -15115,6 +15119,18 @@ const KTKCalmUIV25=(()=>{
             if(armyTacticalOpen||arenaMatch.phase==='results')return;
             sfx.init();
             if(arenaMatch.phase==='menu')resetFreeForAllRound();
+            ktkRequestGameLock();
+        }
+        // Both first play and replay wait for actual pointer-lock acquisition.
+        function ktkRequestGameLock(){
+            if(document.pointerLockElement===canvas){
+                if(arenaMatch.phase==='paused'){ArenaMatch.resume(arenaMatch);lastTime=performance.now();}
+                isGameActive=arenaMatch.phase==='playing';
+                ktkMainMenu.hidden=true;
+                ktkMainMenu.setAttribute('aria-hidden','true');
+                return;
+            }
+            isGameActive=false;
             ktkMainMenu.hidden=true;
             ktkMainMenu.setAttribute('aria-hidden','true');
             if(canvas.requestPointerLock){
@@ -15125,11 +15141,16 @@ const KTKCalmUIV25=(()=>{
             }else ktkMenuLockFailed();
         }
         function ktkMenuLockFailed(){
-            if(document.pointerLockElement===canvas)return;
+            if(document.pointerLockElement===canvas||armyTacticalOpen||
+                (arenaMatch.phase!=='playing'&&arenaMatch.phase!=='paused'))return;
             if(arenaMatch.phase==='playing')ArenaMatch.pause(arenaMatch);
             isGameActive=false;
             ktkMenuSync();
         }
+        // Some browsers signal a rejected lock via an event, not a Promise.
+        document.addEventListener('pointerlockerror',()=>{
+            if(ktkMainMenu.hidden&&!armyTacticalOpen)ktkMenuLockFailed();
+        });
         ktkMenuQuality.value=gameSettings.quality;
         ktkMenuVolume.value=String(gameSettings.volume);
         ktkMenuSensitivity.value=String(gameSettings.sensitivity);
@@ -15165,9 +15186,9 @@ const KTKCalmUIV25=(()=>{
         
         
         document.getElementById('match-replay-btn').addEventListener('click', () => {
+            if(arenaMatch.phase!=='results')return;
             resetFreeForAllRound();
-            isGameActive = true;
-            if (canvas.requestPointerLock) canvas.requestPointerLock();
+            ktkRequestGameLock();
         });
         // Optional local diagnostic export after a round; no network or gameplay mutation.
         document.getElementById('match-qa-export-btn').addEventListener('click', () => {
@@ -15191,8 +15212,8 @@ const KTKCalmUIV25=(()=>{
             link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         });
-        // BUG24: input state is owned by the active, focused game view.
-        function clearPlayerCombatInput(){
+        function resetFocusedPlayerInput(deps){
+            const {player,keys,document,clearKissClassNotice,hideLiveScoreboard}=deps;
             clearKissClassNotice();
             for(const code in keys)keys[code]=false;
             player.isDrawingBow=false;
@@ -15207,6 +15228,27 @@ const KTKCalmUIV25=(()=>{
             document.getElementById('crosshair').style.transform='scale(1)';
             document.getElementById('hud-status-badge').textContent='HAZIR';
             hideLiveScoreboard();
+        }
+
+        function suspendGameForWindowFocus(deps){
+            const {clearPlayerCombatInput,kissArmyBlockedKeys,kissArmyReturnMessage,arenaMatch,armyTacticalOverlay,ArenaMatch,document,canvas,ktkMenuSync}=deps;
+            clearPlayerCombatInput();
+            kissArmyBlockedKeys.clear();deps.kissArmyReturning=false;kissArmyReturnMessage.hidden=true;
+            if (arenaMatch.phase !== 'playing') return;
+            deps.armyTacticalOpen=false;
+            armyTacticalOverlay.classList.add('hidden');
+            ArenaMatch.pause(arenaMatch);
+            deps.isGameActive=false;
+            deps.activeWeaponSwing=null;
+            // No pointerlockchange is emitted if the tactical map already released it.
+            ktkMenuSync();
+            if(document.pointerLockElement===canvas&&document.exitPointerLock)
+                document.exitPointerLock();
+        }
+
+        // BUG24: input state is owned by the active, focused game view.
+        function clearPlayerCombatInput(){
+            return resetFocusedPlayerInput({player,keys,document,clearKissClassNotice,hideLiveScoreboard});
         }
         document.addEventListener('pointerlockchange', () => {
             if (document.pointerLockElement === canvas) {
@@ -15379,34 +15421,35 @@ const KTKCalmUIV25=(()=>{
             keys[e.code] = false;
         });
         function suspendUnfocusedGame(){
-            clearPlayerCombatInput();
-            kissArmyBlockedKeys.clear();kissArmyReturning=false;kissArmyReturnMessage.hidden=true;
-            if (arenaMatch.phase !== 'playing') return;
-            armyTacticalOpen=false;
-            armyTacticalOverlay.classList.add('hidden');
-            ArenaMatch.pause(arenaMatch);
-            isGameActive=false;
-            activeWeaponSwing=null;
-            if(document.pointerLockElement===canvas&&document.exitPointerLock)
-                document.exitPointerLock();
+            return suspendGameForWindowFocus({clearPlayerCombatInput,kissArmyBlockedKeys,kissArmyReturnMessage,arenaMatch,armyTacticalOverlay,ArenaMatch,document,canvas,ktkMenuSync,
+                set kissArmyReturning(value){kissArmyReturning=value;},
+                set armyTacticalOpen(value){armyTacticalOpen=value;},
+                set isGameActive(value){isGameActive=value;},
+                set activeWeaponSwing(value){activeWeaponSwing=value;}});
         }
         window.addEventListener('blur',suspendUnfocusedGame);
         document.addEventListener('visibilitychange',()=>{
             if(document.hidden)suspendUnfocusedGame();
         });
 
+        function resizeGameCanvases(deps) {
+            const {camera,renderer,speedLinesCanvas,viewport,gameSettings,ktkQualityPixelRatio,invalidateIdleScene}=deps;
+            invalidateIdleScene();
+            camera.aspect = viewport.innerWidth / viewport.innerHeight;
+            camera.updateProjectionMatrix();
+            const targetRatio=ktkQualityPixelRatio(gameSettings.quality,viewport.devicePixelRatio);
+            if(Math.abs(renderer.getPixelRatio()-targetRatio)>.001)renderer.setPixelRatio(targetRatio);
+            renderer.setSize(viewport.innerWidth, viewport.innerHeight);
+            speedLinesCanvas.width = viewport.innerWidth;
+            speedLinesCanvas.height = viewport.innerHeight;
+        }
+
         const speedLinesCanvas = document.getElementById('speed-lines-canvas');
         const speedLinesCtx = speedLinesCanvas.getContext('2d');
 
         function resizeCanvases() {
-            invalidateIdleScene();
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            const targetRatio=ktkQualityPixelRatio(gameSettings.quality,window.devicePixelRatio);
-            if(Math.abs(renderer.getPixelRatio()-targetRatio)>.001)renderer.setPixelRatio(targetRatio);
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            speedLinesCanvas.width = window.innerWidth;
-            speedLinesCanvas.height = window.innerHeight;
+            return resizeGameCanvases({camera,renderer,speedLinesCanvas,viewport:window,gameSettings,
+                ktkQualityPixelRatio,invalidateIdleScene});
         }
         window.addEventListener('resize', resizeCanvases);
         resizeCanvases();
@@ -15562,11 +15605,11 @@ const KTKCalmUIV25=(()=>{
         const radarCanvas = document.getElementById('radar-canvas');
         const radarCtx = radarCanvas.getContext('2d');
 
-        let speedLinesDrawn=false;
-        function renderSpeedLines(displaySpeed) {
-            if(speedLinesDrawn) speedLinesCtx.clearRect(0,0,speedLinesCanvas.width,speedLinesCanvas.height);
-            speedLinesDrawn=displaySpeed>=130;
-            if (!speedLinesDrawn) return;
+        function drawSpeedLines(deps,displaySpeed) {
+            const {speedLinesCtx,speedLinesCanvas,now}=deps;
+            if(deps.drawn) speedLinesCtx.clearRect(0,0,speedLinesCanvas.width,speedLinesCanvas.height);
+            deps.drawn=displaySpeed>=130;
+            if (!deps.drawn) return;
 
             const alpha = Math.min(0.45, (displaySpeed - 130) / 110);
             const cx = speedLinesCanvas.width / 2;
@@ -15576,7 +15619,7 @@ const KTKCalmUIV25=(()=>{
             speedLinesCtx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
             speedLinesCtx.lineWidth = 2;
 
-            const t = performance.now() * 0.02;
+            const t = now() * 0.02;
             for (let i = 0; i < 28; i++) {
                 const angle = (i / 28) * Math.PI * 2 + Math.sin(t + i) * 0.04;
                 const innerR = maxR * (0.58 + (Math.sin(t * 2 + i * 3) * 0.08));
@@ -15585,6 +15628,13 @@ const KTKCalmUIV25=(()=>{
                 speedLinesCtx.lineTo(cx + Math.cos(angle) * maxR, cy + Math.sin(angle) * maxR);
                 speedLinesCtx.stroke();
             }
+        }
+
+        let speedLinesDrawn=false;
+        const speedLinesDependencies={speedLinesCtx,speedLinesCanvas,now:()=>performance.now(),
+            get drawn(){return speedLinesDrawn;},set drawn(value){speedLinesDrawn=value;}};
+        function renderSpeedLines(displaySpeed) {
+            return drawSpeedLines(speedLinesDependencies,displaySpeed);
         }
 
         function renderRadar() {
@@ -15847,7 +15897,8 @@ const KTKRoundPerformance = (() => {
             return framePipeline(dt,clockDt);
         }
 
-        function updateEnvironmentFrame(dt) {
+        function stepEnvironmentFrame(deps,dt) {
+            const {muzzleLight,skyClouds,torches,barrels,player,barrelProjection,camera,THREE,particles,admitParticle,acquireEffectCube,restoreBarrel,now,random,viewport}=deps;
             // Decay muzzle flash light
             if (muzzleLight.intensity > 0) {
                 muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 28);
@@ -15861,17 +15912,17 @@ const KTKRoundPerformance = (() => {
             });
 
             // Flicker torches & spawn occasional embers
-            const nowSec = performance.now() * 0.001;
+            const nowSec = now() * 0.001;
             torches.forEach(t => {
                 t.light.intensity = 1.25 + Math.sin(nowSec * 12 + t.phase) * 0.25;
                 t.flame.scale.y = 0.9 + Math.cos(nowSec * 15 + t.phase) * 0.22;
                 if (t.innerCore) t.innerCore.scale.y = 0.85 + Math.sin(nowSec * 18 + t.phase) * 0.2;
-                if (Math.random() < 0.06 && admitParticle()) {
+                if (random() < 0.06 && admitParticle()) {
                     const ember = acquireEffectCube('opaque', 0xfbbf24, 1, 0.08);
                     ember.position.copy(t.basePos);
                     particles.push({
                         mesh: ember,
-                        vel: new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.5 + Math.random(), (Math.random() - 0.5) * 0.6),
+                        vel: new THREE.Vector3((random() - 0.5) * 0.6, 1.5 + random(), (random() - 0.5) * 0.6),
                         life: 0.45,
                         maxLife: 0.45
                     });
@@ -15893,8 +15944,8 @@ const KTKRoundPerformance = (() => {
                     if (proj.z < 1.0) {
                         const style=b.label.style;
                         if(style.display!=='block')style.display='block';
-                        const left=`${(proj.x * 0.5 + 0.5) * window.innerWidth}px`;
-                        const top=`${(-proj.y * 0.5 + 0.5) * window.innerHeight}px`;
+                        const left=`${(proj.x * 0.5 + 0.5) * viewport.innerWidth}px`;
+                        const top=`${(-proj.y * 0.5 + 0.5) * viewport.innerHeight}px`;
                         if(style.left!==left)style.left=left;
                         if(style.top!==top)style.top=top;
                     } else if(b.label.style.display!=='none') {
@@ -15903,6 +15954,14 @@ const KTKRoundPerformance = (() => {
                 }
             });
 
+        }
+
+        const environmentFrameDependencies={muzzleLight,skyClouds,torches,barrels,player,barrelProjection,camera,THREE,
+            get particles(){return particles;},
+            admitParticle:()=>admitParticle(),acquireEffectCube:(...args)=>acquireEffectCube(...args),
+            restoreBarrel:(...args)=>restoreBarrel(...args),now:()=>performance.now(),random:()=>Math.random(),viewport:window};
+        function updateEnvironmentFrame(dt) {
+            return stepEnvironmentFrame(environmentFrameDependencies,dt);
         }
 
         function updatePlayerCombatTimers(dt,cls) {
@@ -16230,9 +16289,10 @@ const KTKRoundPerformance = (() => {
             }
         }
 
-        function updatePlayerMovementFrame(dt,cls) {
+        function stepPlayerMovement(deps,dt,cls) {
+            const {player,keys,THREE,frameForward,frameRight,frameMove,frameUp,document,frameUiQueue,adjustPlayerHeight,resolvePlayerCollisions,setHudText,setHudClass,updatePlayerCameraFrame,updatePlayerViewmodelFrame,updateFieldPlayerLoadoutVisual}=deps;
             // 2. Player Movement & True Krunker Slide-Hopping Mechanic
-            if (isGameActive) {
+            if (deps.isGameActive) {
                 const wantsSlide = keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyC'];
                 player.isSliding = wantsSlide;
                 const targetHeight = wantsSlide ? player.crouchHeight : player.standHeight;
@@ -16300,6 +16360,18 @@ const KTKRoundPerformance = (() => {
 
             updateFieldPlayerLoadoutVisual();
 
+        }
+
+        const playerMovementDependencies={player,keys,THREE,frameForward,frameRight,frameMove,frameUp,document,frameUiQueue,
+            get isGameActive(){return isGameActive;},
+            adjustPlayerHeight:(...args)=>adjustPlayerHeight(...args),
+            resolvePlayerCollisions:(...args)=>resolvePlayerCollisions(...args),
+            setHudText:(...args)=>setHudText(...args),setHudClass:(...args)=>setHudClass(...args),
+            updatePlayerCameraFrame:(...args)=>updatePlayerCameraFrame(...args),
+            updatePlayerViewmodelFrame:(...args)=>updatePlayerViewmodelFrame(...args),
+            updateFieldPlayerLoadoutVisual:()=>updateFieldPlayerLoadoutVisual()};
+        function updatePlayerMovementFrame(dt,cls) {
+            return stepPlayerMovement(playerMovementDependencies,dt,cls);
         }
 
         function updateProjectileFrame(dt) {

@@ -26,7 +26,7 @@ function readSource(name){return readFileSync(sourcePath(name),'utf8');}
 // ES module declarations are used by Node; the offline browser retains the same classic scope.
 function browserSource(name){
  const source=readSource(name);
- return name.endsWith('.mjs')?source.replace(/^.* \/\/ KTK_MODULE_ONLY\r?\n/gm,''):source;
+ return name.endsWith('.mjs')?source.replace(/^[ \t]*(?:import|export)\b[^\r\n]* \/\/ KTK_MODULE_ONLY(?:\r?\n|$)/gm,''):source;
 }
 function orderedSources(name){
  if(!name.endsWith('.list'))throw Error('Expected source list: '+name);
@@ -36,12 +36,15 @@ function assemble(listOnly=false){
  const template=readSource(templatePath);
  const active=[templatePath];
  const placeholder=/\{\{KTK(_LIST)?:([^{}]+)\}\}/g;
-const html=template.replace(placeholder,(_,list,name)=>{
+ const html=template.replace(placeholder,(_,list,name)=>{
  sourcePath(name);
  if(list)active.push(name);
  const sources=list?orderedSources(name):[name];
  for(const source of sources){sourcePath(source);active.push(source);}
- return listOnly?'':sources.map(browserSource).join('');
+ return listOnly?'':sources.map(source=>{
+  const code=browserSource(source);
+  return list&&code&&!code.endsWith('\n')?code+'\n':code;
+ }).join('');
 });
  return {html,active:[...new Set(active)]};
 }

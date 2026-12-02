@@ -1,4 +1,8 @@
 # Standalone distributions are derived from src/live/game.html.
-/index.html linguist-generated=true
-/playables/*.html linguist-generated=true
-/vendor/three-r128.js linguist-vendored=true
+/index.html text eol=lf linguist-generated=true
+/playables/*.html text eol=lf linguist-generated=true
+/vendor/three-r128.js text eol=lf linguist-vendored=true
+
+# Reproducible source assembly on Windows and Unix.
+/src/live/** text eol=lf
+/tools/sync_canonical_entrypoint.mjs text eol=lf
