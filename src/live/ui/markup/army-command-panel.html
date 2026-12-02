@@ -1,0 +1,38 @@
+    <!-- Full symmetrical meadow battle: one player-led squad plus seven AI commanders. -->
+    <div id="meadow-army-hud" class="hidden fixed left-3 bottom-12 z-30 rounded-lg border border-amber-400/60 bg-slate-950/90 px-3 py-2 text-xs shadow-lg" style="position:fixed;left:12px;bottom:112px;z-index:34;max-width:min(530px,96vw);max-height:min(52vh,490px);overflow:auto;pointer-events:auto">
+        <div class="font-black text-amber-300 tracking-wide"><span id="kiss-army-hud-title">⚔️ G5.4 • MEYDAN / KALE • AYNI OYUN MOTORU</span></div>
+        <div class="mt-1 font-black"><span class="text-sky-300">MAVİ <span id="meadow-army-blue-count">70</span></span> — <span class="text-rose-300">KIRMIZI <span id="meadow-army-red-count">70</span></span></div>
+        <div id="meadow-army-own-name" class="mt-1 font-bold text-yellow-200"></div>
+        <div id="meadow-army-own-status" class="text-emerald-300"></div>
+        <details id="kiss-army-orders" class="mt-2" open><summary class="cursor-pointer text-amber-300 font-black">Kişisel bölük emirleri ve dizilişler</summary><p id="yt06-personal-scope" class="text-xs text-slate-300"></p>
+          <div class="mt-1 text-sky-300">Hareket emirleri</div>
+          <div class="army-commands">
+           <button data-army-order="follow">G · Takip</button><button data-army-order="hold">J · Mevzi tut</button>
+           <button data-army-order="advance">K · İlerle</button><button data-army-order="charge">L · Hücum</button>
+           <button data-army-order="retreat">U · Çekil</button><button data-army-order="flank">Y · Kanat</button>
+           <button data-army-order="skirmish">N · Taciz</button><button id="kiss-meadow-position-duplicate" data-army-order="position">T · Haritadan hedef</button>
+          </div>
+          <div class="mt-1 text-sky-300">Dizilişler</div>
+          <div class="army-commands">
+           <button data-army-formation="line">Z · Saf</button><button data-army-formation="column">X · Kol</button>
+           <button data-army-formation="square">O · Kare</button><button data-army-formation="wedge">B · Kama</button>
+           <button data-army-formation="loose">M · Dağınık</button><button data-army-formation="shield">I · Kalkan duvarı</button>
+          </div>
+          <div class="mt-1 text-sky-300">Saf aralığı (sadece senin birliğin)</div>
+          <div class="army-commands">
+           <button data-army-spacing="0.7">Sık</button><button data-army-spacing="1">Normal</button>
+           <button data-army-spacing="1.4">Geniş</button>
+           <button id="army-open-map">T · Taktik harita</button>
+          </div>
+          <div id="army-command-progress" class="mt-1 text-lime-300" role="status">Emir durumu: hazır</div>
+          <div id="kiss-army-fire-group"><div class="mt-1 text-sky-300">Tüfekçi / Okçu ateşi</div><div class="army-commands">
+           <button data-army-fire="free">7 · Serbest</button><button data-army-fire="volley">8 · Toplu ateş</button>
+           <button data-army-fire="hold">9 · Ateşi kes</button>
+          </div></div>
+          <div class="mt-1 text-gray-400">Oyunda T ile taktik haritayı aç. Haritada hedef veya yön seç; Esc ile oyuna dön. Saf aralığı için [ ve ] tuşlarını kullan.</div>
+        </details>
+        <div id="kiss-meadow-map-hint" hidden>T · Taktik harita</div><details id="kiss-army-intel" class="mt-2"><summary class="cursor-pointer font-bold text-amber-300">Birlik ayrıntıları</summary><div id="kiss-army-diagnostics" class="text-xs text-slate-300"></div>
+          <div id="meadow-army-hud-rows" class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1"></div>
+        </details>
+    </div>
+

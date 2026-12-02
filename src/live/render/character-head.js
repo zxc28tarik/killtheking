@@ -1,3 +1,4 @@
+        function buildCharacterHead(profile,bootMat,plumeMat,whiteFeatherMat,hairBeardMat,skinMatChar,faceFrontMat) {
             // ---------------- 4. SCULPTED HEAD, 3D MUSTACHE/BEARD & AUTHENTIC 1600s HELMETS ----------------
             const head = new THREE.Group();
             head.position.set(0, 2.52, 0);
@@ -166,4 +167,7 @@
             }
 
             helmetGroup.traverse(c => { if (c.isMesh) c.userData.isHead = true; });
+
+            return {head,helmetGroup};
+        }
 

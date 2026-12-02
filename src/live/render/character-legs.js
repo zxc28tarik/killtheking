@@ -1,3 +1,4 @@
+        function buildCharacterLegs(profile,secondaryClothMat,leatherMat,bootMat) {
             // ---------------- 1. ANATOMICAL ARTICULATED LEGS (Tapered Thighs, Winged Knee Poleyns, Greaves & Spurs) ----------------
             function buildArticulatedLeg(isLeft) {
                 const legGroup = new THREE.Group();
@@ -56,4 +57,7 @@
 
             const leftLeg = buildArticulatedLeg(true);
             const rightLeg = buildArticulatedLeg(false);
+
+            return {leftLeg,rightLeg};
+        }
 

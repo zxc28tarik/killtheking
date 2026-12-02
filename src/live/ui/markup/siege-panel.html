@@ -1,0 +1,13 @@
+    <section id="native-siege-panel" class="hidden fixed right-3 top-24 z-30 rounded-xl border border-amber-400/70 bg-slate-950/90 p-3 text-xs text-white shadow-xl" style="position:fixed;top:96px;right:12px;z-index:36;width:min(312px,95vw);max-height:calc(100vh - 112px);overflow:auto;padding:12px;background:rgba(2,6,23,.94);border:1px solid rgba(245,158,11,.8);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);color:white;pointer-events:auto">
+      <div class="text-amber-300 font-black tracking-wider">Kuşatma hedefi</div>
+      <details id="kiss-siege-tech" hidden><summary>Teknik kuşatma raporu</summary><div id="native-siege-stats" class="mt-2 text-slate-200" role="status">Kuşatma hazırlanıyor</div></details><div id="kiss-siege-commands" hidden><strong>Genel kuşatma emirleri</strong><p class="text-xs text-slate-300">Araç görevleri ilgili dost bölüklere verilir. F9 kılıçlı ve mızraklı birlikleri yönlendirir. Kişisel emirler yalnız kendi bölüğün içindir.</p>
+      <div id="kiss-siege-vehicles" aria-label="Kuşatma araçları">
+        <div data-kiss-vehicle="tower"><strong>▣ Kuşatma kulesi</strong><progress max="400" value="400" aria-label="Kule dayanıklılığı"></progress><span data-kiss-hp>400/400</span><span data-kiss-state>Emir bekliyor</span></div>
+        <div data-kiss-vehicle="ram"><strong>━ Koçbaşı</strong><progress max="340" value="340" aria-label="Koçbaşı dayanıklılığı"></progress><span data-kiss-hp>340/340</span><span data-kiss-state>Emir bekliyor</span></div>
+        <div data-kiss-vehicle="cat"><strong>◉ Mancınık</strong><progress max="280" value="280" aria-label="Mancınık dayanıklılığı"></progress><span data-kiss-hp>280/280</span><span data-kiss-state>Emir bekliyor</span></div>
+      </div><div class="flex gap-2 mt-2 flex-wrap">
+        <button id="native-siege-tower-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">F6 · Kılıçlı → Kuşatma Kulesi</button>
+        <button id="native-siege-ram-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">F7 · Mızrakçı → Koçbaşı</button>
+        <button id="native-siege-cat-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">F8 · Okçu → Mancınık</button>
+        <button id="native-siege-assault-order" type="button" disabled class="rounded border border-amber-500 bg-amber-950 px-2 py-2 disabled:opacity-40">F9 · Kapı açılınca iç avluya hücum</button></div><p id="kiss-siege-assault-condition">İç avluya hücum emri kapı açıldığında kullanılabilir.</p><div id="native-siege-notice" class="mt-2 text-sky-200" role="status">Kuşatma emrini seç.</div></div>
+    </section>

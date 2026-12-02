@@ -1,3 +1,4 @@
+        function buildCharacterHeldEquipment(profile,group,plumeMat,whiteFeatherMat,leftArm,rightArm) {
             // ---------------- 5. REALISTIC 3D WEAPONS & SHIELDS IN BOT HANDS ----------------
             const weaponMount = new THREE.Group();
             weaponMount.position.set(0, -0.88, 0.25);
@@ -123,3 +124,6 @@
                 rightArm.add(drawn);
                 group.userData.fieldDrawnSword=drawn;
             }
+            return weaponMount;
+        }
+

@@ -1,0 +1,136 @@
+    <!-- Shared KISS-A battle HUD -->
+    <div id="hud" class="fixed inset-0 pointer-events-none z-20 flex flex-col justify-between p-3 sm:p-5">
+
+        <!-- Radar, match timer, combat notifications -->
+        <div class="flex justify-between items-start w-full gap-2">
+            
+            <!-- Top-Left: Live Radar + Timer & Stats -->
+            <div class="flex items-start gap-2.5">
+                <!-- Live Minimap / Radar -->
+                <div id="kiss-arena-radar" class="hud-box p-1.5 rounded-lg flex flex-col items-center">
+                    <canvas aria-label="Radar: oyuncu yeşil ok, düşman kırmızı daire, takım arkadaşı mavi kare" id="radar-canvas" width="104" height="104" class="rounded bg-slate-950/90 border border-white/15"></canvas>
+                    <div id="kiss-arena-radar-label" class="text-[10px] font-extrabold text-amber-400 tracking-wider mt-0.5 krunker-text">RADAR</div>
+                </div>
+
+                <!-- Timer, FPS & K/D/Streak -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2">
+                        <div id="kiss-arena-timer" class="hud-box px-3 py-1.5 rounded flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block shadow-[0_0_8px_#f59e0b]"></span>
+                            <span id="kiss-arena-timer-label" class="text-base sm:text-lg font-bold tracking-wider krunker-text text-gray-100">SÜRE</span>
+                            <span id="hud-timer" class="text-lg sm:text-2xl font-extrabold text-amber-400 krunker-text">04:00</span>
+                        </div>
+                        <div id="kiss-debug-telemetry" class="hud-box px-2.5 py-1 rounded text-xs font-bold leading-tight krunker-text">
+                            <div class="text-lime-400"><span id="hud-fps">60</span> FPS</div>
+                            <div id="hud-lighting-badge" class="text-amber-300">🌅 GÜN BATIMI [H]</div>
+                        </div>
+                    </div>
+                    <div id="kiss-personal-score" class="hud-box px-3 py-1.5 rounded text-xs sm:text-sm font-bold tracking-wide krunker-text text-gray-200 leading-tight">
+                        <div class="flex gap-3 mt-1 text-xs sm:text-sm">
+                            <span class="text-emerald-400">LEŞ: <strong id="hud-kills">0</strong></span>
+                            <span class="text-rose-400">ÖLÜM: <strong id="hud-deaths">0</strong></span>
+                            <span id="kiss-arena-streak" data-kiss-zero-streak="true" class="text-amber-300">SERİ: <strong id="hud-streak">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center relative">
+                <!-- Animated Medal Container -->
+                <div id="medal-container" class="mt-2 flex flex-wrap justify-center gap-2 max-w-md"></div>
+            </div>
+
+            <!-- Top-Right: Kill Feed -->
+            <div id="kill-feed" class="flex flex-col items-end gap-1.5 max-w-xs sm:max-w-md"></div>
+        </div>
+
+        <!-- CENTER: Crosshair, Bow Charge Arc, Hitmarker, Multi-Stage Reload Bar & Score Popups -->
+        <div class="fixed inset-0 pointer-events-none flex items-center justify-center">
+            <!-- Dynamic Crosshair -->
+            <div id="crosshair" class="relative w-9 h-9 flex items-center justify-center transition-transform duration-75">
+                <div id="ch-top" class="absolute -top-1 w-0.5 h-2.5 bg-white border border-black transition-all duration-75"></div>
+                <div id="ch-bot" class="absolute -bottom-1 w-0.5 h-2.5 bg-white border border-black transition-all duration-75"></div>
+                <div id="ch-left" class="absolute -left-1 h-0.5 w-2.5 bg-white border border-black transition-all duration-75"></div>
+                <div id="ch-right" class="absolute -right-1 h-0.5 w-2.5 bg-white border border-black transition-all duration-75"></div>
+                <div id="ch-dot" class="w-1.5 h-1.5 bg-amber-400 rounded-full border border-black"></div>
+            </div>
+
+            <!-- Hitmarker -->
+            <div id="hitmarker" class="relative w-8 h-8 opacity-0 transition-opacity duration-75">
+                <div class="hitmarker-line" style="top: 4px; left: 0px; transform: rotate(45deg);"></div>
+                <div class="hitmarker-line" style="top: 4px; right: 0px; transform: rotate(-45deg);"></div>
+                <div class="hitmarker-line" style="bottom: 4px; left: 0px; transform: rotate(-45deg);"></div>
+                <div class="hitmarker-line" style="bottom: 4px; right: 0px; transform: rotate(45deg);"></div>
+            </div>
+
+            <!-- Bow Draw / Ability Charge Bar under Crosshair -->
+            <div id="bow-charge-ui" class="hidden absolute mt-14 flex flex-col items-center">
+                <div id="bow-charge-label" class="text-[11px] font-extrabold tracking-widest text-emerald-300 krunker-text mb-0.5 uppercase">
+                    YAY GERİLİYOR: %0
+                </div>
+                <div class="w-28 h-2.5 bg-black/85 border border-white/30 rounded overflow-hidden p-0.5">
+                    <div id="bow-charge-fill" class="h-full bg-emerald-400 transition-none" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Multi-Stage 1600 Musket Reload Indicator -->
+            <div id="reload-indicator" class="hidden absolute mt-16 flex flex-col items-center">
+                <div id="reload-stage-text" class="text-xs font-extrabold tracking-widest text-amber-300 krunker-text mb-1 uppercase">
+                    1/3 BARUT DÖKÜLÜYOR...
+                </div>
+                <div class="w-36 h-3 bg-black/85 border border-white/30 rounded overflow-hidden p-0.5">
+                    <div id="reload-bar-fill" class="h-full bg-amber-400 transition-none" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Center Score Popup Container -->
+            <div id="score-popup-container" class="absolute mt-28 flex flex-col items-center gap-1"></div>
+        </div>
+
+        <!-- BOTTOM SECTION: Chat + HP/Speed/Slide (Left) & Weapon/Ability/Classes (Right) -->
+        <div class="flex justify-between items-end w-full gap-4">
+            
+            <!-- Health and optional diagnostics -->
+            <div id="kiss-health-panel" class="flex flex-col gap-2.5 w-64 sm:w-80">
+                <!-- Health & Speedometer Box -->
+                <div class="hud-box rounded p-3 flex flex-col gap-2">
+                    <div class="flex justify-between items-center text-sm sm:text-base font-extrabold krunker-text">
+                        <span>CAN: <span id="hud-hp-text" class="text-lime-400">100 / 100</span></span>
+                        <span id="hud-status-badge" class="text-[11px] bg-white/10 px-2 py-0.5 rounded text-amber-300">HAZIR</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-black/80 border border-white/25 rounded overflow-hidden p-0.5">
+                        <div id="hud-hp-bar" class="h-full bg-lime-400 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                    <div id="kiss-motion-row" class="flex justify-between items-center text-xs sm:text-sm font-extrabold krunker-text pt-0.5">
+                        <span id="kiss-debug-speed">HIZ: <span id="hud-speed" class="text-white">0</span></span>
+                        <span id="hud-slide-indicator" class="text-[10px] text-sky-300 tracking-wider"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom-Right: Class Quick-Switch + Ability Box + Main Weapon Box -->
+            <div class="flex flex-col items-end gap-2">
+                <div id="kiss-class-notice" class="hud-box" hidden role="status"></div>
+                <!-- Main Weapon, Right-Click Ability & Secondary Info Box -->
+                <div id="kiss-weapon-panel" class="hud-box rounded p-3 min-w-[250px] sm:min-w-[290px] flex flex-col items-end">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span id="hud-ability-badge" class="text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded krunker-text">
+                            [F] SÜNGÜ DARBESİ: HAZIR
+                        </span>
+                        <div id="hud-weapon-icon" class="opacity-95"></div>
+                    </div>
+                    <div class="text-base sm:text-xl font-extrabold tracking-wide krunker-text text-amber-300">
+                        <span id="hud-ammo" class="text-white">1 / 1 (BARUT)</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-extrabold tracking-wider krunker-text text-gray-200 uppercase">
+                        <span id="hud-class-name" class="text-amber-400">TÜFEKÇİ</span>
+                    </div>
+                    <div id="hud-class-tip" class="text-[11px] text-sky-300 font-bold krunker-text mt-0.5">
+                        Sağ Tık: Nişan (ADS) | [R]: Barut Doldur | [F]: Hançer
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+

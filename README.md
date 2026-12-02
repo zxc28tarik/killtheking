@@ -7,7 +7,7 @@ Depoyu klonla. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden a�
 ## Kaynak haritası
 | Alan | Aktif kaynak |
 |---|---|
-| HTML ve yükleme sırası | `src/live/game.html` |
+| HTML ve yükleme sırası | `src/live/game.html`, `src/live/ui/markup/` |
 | CSS, menü ve HUD stilleri | `src/live/styles/` |
 | Çekirdek yardımcıları, ayarlar, maç akışı, çarpışma | `src/live/core/` |
 | Vuruş, hasar, silah dengesi, mermi geometrisi | `src/live/combat/` |
@@ -29,7 +29,7 @@ Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map-ren
 - Durum: `runtime/player-state.js`, `runtime/match-map-state.js`, `runtime/player-view-state.js`. Sınıf geçişi: `runtime/player-class-selection.js`. HUD: `ui/player-hud.js`.
 - Birinci şahıs modelleri: `render/*-viewmodel.js`, `render/secondary-viewmodels.js`, `render/weapon-materials.js`, `render/viewmodel-initialize.js`. Sınıflar sırayla ayrı üretim fonksiyonlarına sahiptir.
 - Oyuncu/bot tur sıfırlama: `runtime/player-life-reset.js`, `ai/arena-bot-round-reset.js`, `army/army-round-setup.js`; koordinatör `runtime/round-reset.js`.
-- Üçüncü şahıs ortak rig: `render/character-*.inc`, tek `createBotMesh` fonksiyonunun sıralı gövdesi. Bot doğuşu: `ai/arena-bot-spawn.js`.
+- Üçüncü şahıs ortak rig: `render/character-model.js` koordinatörü ve `render/character-*.js` parça üreticileri; malzeme ve model bağımlılıkları parametrelerle aktarılır. Bot doğuşu: `ai/arena-bot-spawn.js`.
 - Ortam: `render/renderer-setup.js`, `scene-lights.js`, `sky-and-atmosphere.js`; kale ve etkileşimli nesneler `maps/` altında. Kaynak dokular `render/*-texture*.js`.
 - Giriş: `runtime/mouse-input.js`, `keyboard-input.js`, `input-focus.js`, `window-focus.js`. Efektler: `render/particle-pool.js`, `combat-particles.js`, `ui/floating-damage.js`. Çim optimizasyonu `render/grass-*.js`.
 

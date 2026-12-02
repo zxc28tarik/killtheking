@@ -1,3 +1,4 @@
+        function buildCharacterArms(profile,tunicMat,leatherMat) {
             // ---------------- 3. MULTI-LAYERED ROUNDED PAULDRONS & ARTICULATED ARMS ----------------
             function buildArticulatedArm(isLeft) {
                 const armGroup = new THREE.Group();
@@ -50,4 +51,7 @@
             const leftArm = buildArticulatedArm(true);
             const rightArm = buildArticulatedArm(false);
             rightArm.rotation.x = -Math.PI / 3;
+
+            return {leftArm,rightArm};
+        }
 

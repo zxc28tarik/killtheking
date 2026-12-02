@@ -1,3 +1,4 @@
+        function buildCharacterTorso(profile,tunicMat,leatherMat,buffLeatherMat) {
             // ---------------- 2. SCULPTED 1600s PEASCOD CUIRASS, TASSETS & ROLE GEAR ----------------
             const torsoGroup = new THREE.Group();
             torsoGroup.position.set(0, 1.54, 0);
@@ -162,4 +163,7 @@
                 }
                 torsoGroup.add(brigandine, quiver);
             }
+
+            return {torsoGroup,capeMesh};
+        }
 

@@ -11993,37 +11993,7 @@ const KTKCalmUIV25=(()=>{
         const flyingHelmets = [];
         const worldLabelsContainer = document.getElementById('world-labels-container');
 
-        function createBotMesh(profile) {
-            const group = new THREE.Group();
-
-            const tunicMat = new THREE.MeshStandardMaterial({ color: profile.color, roughness: 0.62 });
-            const secondaryClothMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72 });
-            const leatherMat = new THREE.MeshStandardMaterial({
-                map: walnutTexBundle.map,
-                bumpMap: walnutTexBundle.bumpMap,
-                bumpScale: 0.04,
-                color: 0x7c4722,
-                roughness: 0.58
-            });
-            const buffLeatherMat = new THREE.MeshStandardMaterial({
-                bumpMap: walnutTexBundle.bumpMap,
-                bumpScale: 0.03,
-                color: 0xc2874e,
-                roughness: 0.64
-            });
-            const bootMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.55, metalness: 0.12 });
-            const plumeMat = new THREE.MeshStandardMaterial({ color: profile.color, roughness: 0.42 });
-            const whiteFeatherMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
-            const hairBeardMat = new THREE.MeshStandardMaterial({
-                color: profile.role === 'musket' ? 0x1c1917 : 0x3b2313,
-                roughness: 0.75
-            });
-            const skinMatChar = new THREE.MeshStandardMaterial({ color: 0xe0a96d, roughness: 0.55 });
-            const faceFrontMat = new THREE.MeshStandardMaterial({
-                map: charFaceTextures[profile.role] || charFaceTextures.knight,
-                roughness: 0.52
-            });
-
+        function buildCharacterLegs(profile,secondaryClothMat,leatherMat,bootMat) {
             // ---------------- 1. ANATOMICAL ARTICULATED LEGS (Tapered Thighs, Winged Knee Poleyns, Greaves & Spurs) ----------------
             function buildArticulatedLeg(isLeft) {
                 const legGroup = new THREE.Group();
@@ -12083,6 +12053,10 @@ const KTKCalmUIV25=(()=>{
             const leftLeg = buildArticulatedLeg(true);
             const rightLeg = buildArticulatedLeg(false);
 
+            return {leftLeg,rightLeg};
+        }
+
+        function buildCharacterTorso(profile,tunicMat,leatherMat,buffLeatherMat) {
             // ---------------- 2. SCULPTED 1600s PEASCOD CUIRASS, TASSETS & ROLE GEAR ----------------
             const torsoGroup = new THREE.Group();
             torsoGroup.position.set(0, 1.54, 0);
@@ -12248,6 +12222,10 @@ const KTKCalmUIV25=(()=>{
                 torsoGroup.add(brigandine, quiver);
             }
 
+            return {torsoGroup,capeMesh};
+        }
+
+        function buildCharacterArms(profile,tunicMat,leatherMat) {
             // ---------------- 3. MULTI-LAYERED ROUNDED PAULDRONS & ARTICULATED ARMS ----------------
             function buildArticulatedArm(isLeft) {
                 const armGroup = new THREE.Group();
@@ -12301,6 +12279,10 @@ const KTKCalmUIV25=(()=>{
             const rightArm = buildArticulatedArm(false);
             rightArm.rotation.x = -Math.PI / 3;
 
+            return {leftArm,rightArm};
+        }
+
+        function buildCharacterHead(profile,bootMat,plumeMat,whiteFeatherMat,hairBeardMat,skinMatChar,faceFrontMat) {
             // ---------------- 4. SCULPTED HEAD, 3D MUSTACHE/BEARD & AUTHENTIC 1600s HELMETS ----------------
             const head = new THREE.Group();
             head.position.set(0, 2.52, 0);
@@ -12470,6 +12452,10 @@ const KTKCalmUIV25=(()=>{
 
             helmetGroup.traverse(c => { if (c.isMesh) c.userData.isHead = true; });
 
+            return {head,helmetGroup};
+        }
+
+        function buildCharacterHeldEquipment(profile,group,plumeMat,whiteFeatherMat,leftArm,rightArm) {
             // ---------------- 5. REALISTIC 3D WEAPONS & SHIELDS IN BOT HANDS ----------------
             const weaponMount = new THREE.Group();
             weaponMount.position.set(0, -0.88, 0.25);
@@ -12595,6 +12581,10 @@ const KTKCalmUIV25=(()=>{
                 rightArm.add(drawn);
                 group.userData.fieldDrawnSword=drawn;
             }
+            return weaponMount;
+        }
+
+        function attachCharacterScabbard(profile,group,leatherMat,torsoGroup) {
             // A sheathed, visibly full-sized steel sword for field pike/bow/musket.
             // One shared rig part; the army renderer will batch its geometry.
             if(profile.fieldKit&&!profile.fieldSwordsman){
@@ -12612,6 +12602,46 @@ const KTKCalmUIV25=(()=>{
                 torsoGroup.add(scabbard);
                 group.userData.fieldScabbard=scabbard;
             }
+
+        }
+
+        function createBotMesh(profile) {
+            const group = new THREE.Group();
+
+            const tunicMat = new THREE.MeshStandardMaterial({ color: profile.color, roughness: 0.62 });
+            const secondaryClothMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72 });
+            const leatherMat = new THREE.MeshStandardMaterial({
+                map: walnutTexBundle.map,
+                bumpMap: walnutTexBundle.bumpMap,
+                bumpScale: 0.04,
+                color: 0x7c4722,
+                roughness: 0.58
+            });
+            const buffLeatherMat = new THREE.MeshStandardMaterial({
+                bumpMap: walnutTexBundle.bumpMap,
+                bumpScale: 0.03,
+                color: 0xc2874e,
+                roughness: 0.64
+            });
+            const bootMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.55, metalness: 0.12 });
+            const plumeMat = new THREE.MeshStandardMaterial({ color: profile.color, roughness: 0.42 });
+            const whiteFeatherMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+            const hairBeardMat = new THREE.MeshStandardMaterial({
+                color: profile.role === 'musket' ? 0x1c1917 : 0x3b2313,
+                roughness: 0.75
+            });
+            const skinMatChar = new THREE.MeshStandardMaterial({ color: 0xe0a96d, roughness: 0.55 });
+            const faceFrontMat = new THREE.MeshStandardMaterial({
+                map: charFaceTextures[profile.role] || charFaceTextures.knight,
+                roughness: 0.52
+            });
+
+            const {leftLeg,rightLeg} = buildCharacterLegs(profile,secondaryClothMat,leatherMat,bootMat);
+            const {torsoGroup,capeMesh} = buildCharacterTorso(profile,tunicMat,leatherMat,buffLeatherMat);
+            const {leftArm,rightArm} = buildCharacterArms(profile,tunicMat,leatherMat);
+            const {head,helmetGroup} = buildCharacterHead(profile,bootMat,plumeMat,whiteFeatherMat,hairBeardMat,skinMatChar,faceFrontMat);
+            const weaponMount = buildCharacterHeldEquipment(profile,group,plumeMat,whiteFeatherMat,leftArm,rightArm);
+            attachCharacterScabbard(profile,group,leatherMat,torsoGroup);
 
             group.add(leftLeg, rightLeg, torsoGroup, head, helmetGroup, leftArm, rightArm);
             group._parts = { leftLeg, rightLeg, leftArm, rightArm, head, torso: torsoGroup, helmetGroup, capeMesh };

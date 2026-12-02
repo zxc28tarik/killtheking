@@ -2,7 +2,7 @@
 - Kullanıcının en güncel açık kararı önceki tüm proje kararlarından üstündür. Silme talebinde ilgili aktif kodu gerçekten kaldır; gizleme. İlgisiz özellikleri, varlıkları, geçmişi ve test altyapısını koru.
 - Aktif kaynak `src/live/`; `src/live/game.html` sıralı kaynak bağlantılarını içerir. Önce README'deki ilgili sistemi bul, sadece gereken modülleri oku.
 - `game.html` hangi dosyaların ayrı betik, hangilerinin tek klasik motor betiğinin sıralı parçaları olduğunu belirler. Ortak kapsam, hoisting ve başlatma sırasını koru. Aramayı önce `src/live/` ile sınırla. Yeni kopya/alternatif motor oluşturma.
-- Model gövdeleri: `render/character-*.inc` tek `createBotMesh` fonksiyonuna aittir; parçaları bağımsız betik olarak yükleme. İlgili parçayı düzenle, tamamını bağlama yükleme.
+- Karakter üretimi: `render/character-model.js` ve `render/character-*.js` fonksiyonları; mevcut parametreleri ve üretim sırasını koru. HTML arayüzü `ui/markup/` altında.
 - Birinci şahıs modelleri sınıf bazlı `render/*-viewmodel.js`; tur koordinasyonu `runtime/round-reset.js`.
 - Ordu motoru: `src/live/army/battle-*.js`, dış API `battle-api.inc`; parçaları ayrı betik olarak yükleme.
 - `index.html` ve `playables/` içindeki güncel HTML türetilmiş, tek dosyalık dağıtımlardır; elle iki ayrı yerde düzenleme. Kaynak değişince normal geliştirmede `node tools/sync_canonical_entrypoint.mjs --write` ile ikisini eşitle. Kullanıcı derleme/test istemiyorsa çalıştırma; eşitleme sınırını açıkça belirt.

@@ -1,0 +1,27 @@
+    <!-- In-game tactical map is a real interactive world-coordinate command interface. -->
+    <div id="army-tactical-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(3,9,22,.88);pointer-events:auto">
+      <div id="kiss-army-dialog" class="rounded-xl border border-amber-400 bg-slate-900 p-3" style="width:min(540px,96vw);max-height:96vh;overflow:auto;color:#e2e8f0">
+        <div class="flex justify-between items-center gap-2"><strong id="kiss-army-dialog-title" class="text-amber-300">Taktik harita · Senin birliğin</strong><button id="army-map-close" class="army-map-control">Oyuna dön (Esc)</button></div>
+        <div id="kiss-army-tabs" hidden><button type="button" id="kiss-army-tab-orders" class="army-map-control" aria-pressed="false">F10 · Emirler</button><button type="button" id="kiss-army-tab-map" class="army-map-control" aria-pressed="true">T · Harita</button><button type="button" id="kiss-army-tab-intel" class="army-map-control" aria-pressed="false">Birlikler</button></div><div id="kiss-army-return-message" role="status" hidden></div>
+        <div id="kiss-army-command-view" hidden></div><div id="kiss-army-intel-view" hidden></div><div id="kiss-army-map-view">
+        <p class="text-xs my-2">Savaş devam ediyor. Haritadan yalnızca kendi birliğine emir verirsin.</p>
+        <div class="army-commands my-2"><button data-army-map-action="destination" class="selected">Hedef nokta</button>
+        <button data-army-map-zoom="240">Yakın</button><button data-army-map-zoom="420">Orta</button><button data-army-map-zoom="785">Tüm meydan</button></div>
+        <details id="kiss-map-advanced" open><summary>Rota, yön ve düşman hedefi</summary><div class="army-commands my-2">
+          <button data-army-map-action="waypoint">Sıraya yol noktası ekle</button>
+          <button id="army-map-clear-waypoints">Bekleyen noktaları sil</button>
+          <button data-army-map-action="facing">Bakış yönü</button>
+          <button data-army-map-action="enemy">Düşman bölüğü seç</button>
+          <button id="army-map-clear-facing">Yön kilidini kaldır</button></div></details><details id="kiss-map-formation" open><summary>Diziliş ayarları</summary><div class="army-commands my-2 flex flex-wrap gap-1 items-center" aria-label="Diziliş genişliği ve sıra derinliği">
+          <span class="text-xs">Saf genişliği:</span>
+          <button id="army-frontage-minus">−</button><strong id="army-frontage-value">—</strong><button id="army-frontage-plus">+</button>
+          <span class="text-xs ml-2">Sıra derinliği:</span>
+          <button data-army-depth="0.7">Dar</button>
+          <button data-army-depth="1">Normal</button>
+          <button data-army-depth="1.4">Derin</button>
+        </div></details>
+        <canvas id="army-tactical-canvas" width="460" height="460" role="img" aria-label="Meydan savaşı taktik haritası, çoklu yol noktaları ve birlik yönü seçimi" style="display:block;width:100%;max-width:460px;aspect-ratio:1;margin:auto;background:#1d3929;border:1px solid #7a995c;cursor:crosshair"></canvas>
+        <div id="kiss-siege-map-key" hidden>▣ Kule · ━ Koçbaşı · ◉ Mancınık · ◇ Kapı · Yeşil tarama: hâkimiyet alanı · Kahverengi: engel/sur</div><div id="kiss-army-legend" hidden aria-label="Harita simgeleri"><span><b style="color:white">▲</b> Sen</span><span><b style="color:#fbbf24">◆</b> Birliğin</span><span><b style="color:#60a5fa">■</b> Dost</span><span><b style="color:#fb7185">●</b> Düşman</span><span><b style="color:#fde047">⊕</b> Hedef</span><span>Etiket: sınıf · kalan asker (T tüfek, M mızrak, O okçu, K kılıç)</span></div><div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div><div id="yt06-map-progress" class="text-xs text-lime-300 mt-1" role="status"></div></div>
+      </div>
+    </div>
+

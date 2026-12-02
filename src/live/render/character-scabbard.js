@@ -1,3 +1,4 @@
+        function attachCharacterScabbard(profile,group,leatherMat,torsoGroup) {
             // A sheathed, visibly full-sized steel sword for field pike/bow/musket.
             // One shared rig part; the army renderer will batch its geometry.
             if(profile.fieldKit&&!profile.fieldSwordsman){
@@ -15,4 +16,6 @@
                 torsoGroup.add(scabbard);
                 group.userData.fieldScabbard=scabbard;
             }
+
+        }
 
