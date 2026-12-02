@@ -14,15 +14,21 @@ Depoyu klonla. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden a�
 | Arena bot kararları, hareket ve navigasyon | `src/live/ai/` |
 | Ordu simülasyonu ve çizimi | `src/live/army/` |
 | Meydan yerleşimi ve çim | `src/live/maps/` |
-| Karakter hareketi | `src/live/render/` |
+| Karakter hareketi | `src/live/render/` (model, malzeme, atmosfer, görünürlük ve efekt) |
 | Performans ve geliştirici tanılama | `src/live/diagnostics/` |
 | Kale kuşatması çalışma zamanı | `src/live/siege/` |
 | Menü, taktik harita, komutlar, skor ve HUD | `src/live/ui/` |
-| Entegre oyun motoru | `src/live/runtime/` (ortak durum, giriş, fizik, sahne, ses, bot modelleri, tur ve oyun döngüsü) |
+| Entegre oyun motoru | `src/live/runtime/` (ortak durum, giriş, fizik, ses, tur ve oyun döngüsü) |
 
 `game.html` sıralamayı belirler. Bağımsız yardımcı betikler kendi bloklarında yüklenir; entegre motorun dosyaları (birden fazla klasörde) **tek klasik betiğe** birleştirilir. Bunlar henüz bağımsız ES modülleri değildir; ortak kapsamı, fonksiyon hoisting davranışını ve başlatma sırasını koru. `runtime/update-game.js` yalnız kare koordinasyonunu ve ortak saat/parry başlangıcını taşır. Sırasıyla çevre (`render/environment-frame.js`), savaş zamanlayıcıları ve temas (`combat/player-combat-frame.js`), hareket (`runtime/player-movement-frame.js`), mermi/efekt (`runtime/projectile-effect-frame.js`), bot (`ai/arena-bot-frame.js`), ordu (`army/army-battle-frame.js`) ve maç/HUD zamanlaması (`runtime/match-frame.js`) çağrılır. Yeni sistem güncellemesini doğru aşamaya ekle; simülasyon dt ile maç saati clockDt ayrımını koru.
 
 Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map.js`, `combat/player-attacks.js`, `ai/arena-targeting-and-combat.js`, `siege/tower-runtime.js`, `runtime/round-reset.js`, `runtime/animate.js`. Ordu çizim ve görünürlük iyileştirmeleri `render/` altında; Meydan görselleri ve kale geometrisi `maps/` altında. Kaynakları ararken önce `src/live/` ile sınırla; dağıtım HTML'leri ve arşivlerde yalnızca gerektiğinde ara.
+
+### Oyuncu, modeller ve harita kaynakları
+- Durum: `runtime/player-state.js`, `runtime/match-map-state.js`, `runtime/player-view-state.js`. Sınıf geçişi: `runtime/player-class-selection.js`. HUD: `ui/player-hud.js`.
+- Üçüncü şahıs ortak rig: `render/character-*.inc`, tek `createBotMesh` fonksiyonunun sıralı gövdesi. Bot doğuşu: `ai/arena-bot-spawn.js`.
+- Ortam: `render/renderer-setup.js`, `scene-lights.js`, `sky-and-atmosphere.js`; kale ve etkileşimli nesneler `maps/` altında. Kaynak dokular `render/*-texture*.js`.
+- Giriş: `runtime/mouse-input.js`, `keyboard-input.js`, `input-focus.js`, `window-focus.js`. Efektler: `render/particle-pool.js`, `combat-particles.js`, `ui/floating-damage.js`. Çim optimizasyonu `render/grass-*.js`.
 
 ### Ordu motoru (`src/live/army/`)
 `ArenaArmyBattle` dış API'si tek bir klasik UMD betiği olarak kalır. Şablondaki `battle-open.inc` ve `battle-api.inc` özel kapsamı açar/kapatır; aradaki dosyalar bu kapsamın kaynak parçalarıdır, ayrı çalıştırılmaz. Sadece ilgili dosyaları oku.
