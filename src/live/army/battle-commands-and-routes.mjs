@@ -1,3 +1,5 @@
+import { FORMATIONS, ORDERS, FIRE_MODES, BOUNDS, clamp, dist, isRanged } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { formationOffset } from './battle-formations.mjs'; // KTK_MODULE_ONLY
  function issueOrder(state,squadId,order,onlyPlayer=true){
   const s=state.squads[squadId];
   if(!s||!ORDERS[order]||(onlyPlayer&&!s.playerControlled)||!s.alive)return false;
@@ -274,3 +276,4 @@
    state.playerBodyHeight=1.9+1.65*standFraction;
   }
  }
+export { issueOrder, setFormation, pointBlocked, ROUTE_CLEARANCE, routePointClear, routeSegmentClear, planSquadRoute, setTargetSquad, setFrontage, setDepthScale, NARROW_CLEARANCE, MAX_WAYPOINTS, tacticalRoute, setDestination, appendWaypoint, clearWaypoints, nearbyObstacleDistance, updateTransitFormation, setFacing, clearFacing, setSpacing, personalCommandAvailable, commandScope, describeCommandStatus, describeMapRejection, updateCommandStatus, setFireMode, setPlayerPosition }; // KTK_MODULE_ONLY

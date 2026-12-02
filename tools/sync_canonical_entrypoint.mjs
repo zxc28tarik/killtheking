@@ -21,6 +21,11 @@ function sourcePath(name){
  return path;
 }
 function readSource(name){return readFileSync(sourcePath(name),'utf8');}
+// ES module declarations are used by Node; the offline browser retains the same classic scope.
+function browserSource(name){
+ const source=readSource(name);
+ return name.endsWith('.mjs')?source.replace(/^.* \/\/ KTK_MODULE_ONLY\r?\n/gm,''):source;
+}
 function orderedSources(name){
  if(!name.endsWith('.list'))throw Error('Expected source list: '+name);
  return readSource(name).split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!line.startsWith('#'));
@@ -33,7 +38,7 @@ const html=template.replace(placeholder,(_,list,name)=>{
  if(list)active.push(name);
  const sources=list?orderedSources(name):[name];
  for(const source of sources){sourcePath(source);active.push(source);}
- return mode==='--list'?'':sources.map(readSource).join('');
+ return mode==='--list'?'':sources.map(browserSource).join('');
 });
 if(mode==='--list'){
  console.log([...new Set(active)].join('\n'));

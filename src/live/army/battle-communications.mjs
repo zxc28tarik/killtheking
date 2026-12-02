@@ -1,3 +1,5 @@
+import { BOUNDS, clamp, seeded, dist, isRanged } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { teamMembers } from './battle-team-planning.mjs'; // KTK_MODULE_ONLY
  // G3.4 -- bounded, deterministic courier messages. Every captain uses an
  // imperfect communication channel; the mission is not accepted on the same
  // frame as the request, and the human-led company is never commandeered.
@@ -167,3 +169,4 @@
     observedAt:now,enemyX:enemy.x,enemyZ:enemy.z});
   return mission;
  }
+export { sendCommanderSignal, recordSupportStatus, assessSupportResponders, deliverCommanderSignals, negotiateSupport }; // KTK_MODULE_ONLY

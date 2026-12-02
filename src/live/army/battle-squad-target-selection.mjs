@@ -1,3 +1,5 @@
+import { dist, isRanged } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { teamMembers, threatToRanged } from './battle-team-planning.mjs'; // KTK_MODULE_ONLY
  function targetScore(state,s,enemy,plan){
   const d=dist(s,enemy),frac=enemy.alive/enemy.startCount;
   const vulnerability=(1-frac)*3;
@@ -33,3 +35,4 @@
   const options=teamMembers(state,squad.team).filter(s=>isRanged(s.type));
   return options.reduce((best,s)=>!best||dist(s,squad)<dist(best,squad)?s:best,null);
  }
+export { targetScore, selectEnemySquad, nearestEnemySquad, closestFriendlyRanged }; // KTK_MODULE_ONLY

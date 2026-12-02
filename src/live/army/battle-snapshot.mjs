@@ -1,3 +1,4 @@
+import { FORMATIONS, ORDERS, FIRE_MODES, COMBAT_POSTURES, isRanged } from './battle-config.mjs'; // KTK_MODULE_ONLY
  function snapshot(state){
   const blue=state.squads.filter(s=>s.team==='blue').reduce((a,s)=>a+s.alive,0);
   const red=state.squads.filter(s=>s.team==='red').reduce((a,s)=>a+s.alive,0);
@@ -79,3 +80,4 @@
     counterGoAt:s.counterGoAt,counterPreparations:s.counterPreparations,
     fireMode:isRanged(s.type)?FIRE_MODES[s.fireMode]:null}))};
  }
+export { snapshot }; // KTK_MODULE_ONLY

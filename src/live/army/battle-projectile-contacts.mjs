@@ -1,3 +1,6 @@
+import { WeaponBalance, TYPES, BOUNDS, ARROW_SPEED, ARROW_GRAVITY, MAX_ARROWS, ARROW_LIFETIME, clamp, seeded, dist, isRanged, bodyFeetY } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { firstWorldObstacle } from './battle-obstacles.mjs'; // KTK_MODULE_ONLY
+import { damageSoldier, raycastSoldier } from './battle-damage-and-hit-resolution.mjs'; // KTK_MODULE_ONLY
  function awarenessScore(soldier){return (soldier.awareness+soldier.discipline)*.5;}
  // Facing matters: only a ready, front-facing shield can deflect an attack.
  // Muskets remain fully effective against these shields; pike bracing protects
@@ -181,3 +184,4 @@
   if(obstacle!==null&&obstacle<=player.distance+.01)return null;
   return player;
  }
+export { awarenessScore, soldierGuard, traceRangedAttack, makeArrowAim, launchArrow, raycastPlayer, damagePlayer, advanceProjectiles, tracePlayerMusket }; // KTK_MODULE_ONLY

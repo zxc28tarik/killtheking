@@ -1,3 +1,5 @@
+import { clamp, dist } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { squadCohesionEstimate } from './battle-formations.mjs'; // KTK_MODULE_ONLY
  function updateMorale(state){
   for(const squad of state.squads){
    if(!squad.alive){squad.morale=0;continue;}
@@ -38,3 +40,4 @@
    activeRank[soldier.id]=nextRank[soldier.squadId]++;
   return scratch;
  }
+export { updateMorale, formationRankScratch, computeActiveRanks }; // KTK_MODULE_ONLY

@@ -1,3 +1,5 @@
+import { BOUNDS, clamp, dist, isRanged, frontDir } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { sendCommanderSignal } from './battle-communications.mjs'; // KTK_MODULE_ONLY
  // All commanders on the same team share a limited, periodically refreshed plan.
  // The player's squad is never issued orders by this layer.
  function teamMembers(state,team){return state.squads.filter(s=>s.team===team&&s.alive>0);}
@@ -212,3 +214,4 @@
   op.breakthrough=op.stage==='assault';
   return op;
  }
+export { teamMembers, threatToRanged, readEnemyDoctrine, flankUnitFallback, buildOperation }; // KTK_MODULE_ONLY

@@ -1,3 +1,7 @@
+import { BOUNDS, clamp, seeded, dist, isRanged, frontDir } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { localAssessment } from './battle-spatial.mjs'; // KTK_MODULE_ONLY
+import { teamMembers } from './battle-team-planning.mjs'; // KTK_MODULE_ONLY
+import { closestFriendlyRanged } from './battle-squad-target-selection.mjs'; // KTK_MODULE_ONLY
  function decideAI(state,squad,enemy){
   if(squad.playerControlled||!enemy||squad.aiCooldown>0)return;
   const role=squad.type,d=dist(squad,enemy),fraction=squad.alive/squad.startCount;
@@ -261,3 +265,4 @@
   const tempo=1.32-squad.judgement*.42-squad.initiative*.18;
   squad.aiCooldown=(2.6+seeded(state.seed,squad.id,squad.decisionCount+29)*3.1)*tempo;
  }
+export { decideAI }; // KTK_MODULE_ONLY

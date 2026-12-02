@@ -1,3 +1,4 @@
+import { FORMATIONS, COMBAT_POSTURES, clamp, seeded, dist, isRanged } from './battle-config.mjs'; // KTK_MODULE_ONLY
  function squadCohesionEstimate(state,squad){
   let count=0,spread=0;
   for(const u of state.soldiers){
@@ -82,3 +83,4 @@
   }
   return squad.combatPosture;
  }
+export { squadCohesionEstimate, formationOffset, updateCombatPosture }; // KTK_MODULE_ONLY

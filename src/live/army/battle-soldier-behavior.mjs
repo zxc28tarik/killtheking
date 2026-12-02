@@ -1,3 +1,6 @@
+import { TYPES, seeded, dist, isRanged } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { nearbySoldiers } from './battle-spatial.mjs'; // KTK_MODULE_ONLY
+import { awarenessScore } from './battle-projectile-contacts.mjs'; // KTK_MODULE_ONLY
  function nearestEnemy(state,soldier,range,preferredSquadId=null){
   let best=range*range,target=null,preferred=null,preferredD=range*range;
   let remembered=null,rememberedDist=Infinity;
@@ -141,3 +144,4 @@
   soldier.nextMicroDecision=now+duration+.24+(1-soldier.awareness)*.35;
   return next;
  }
+export { nearestEnemy, incomingMeleeWarning, findSupportOpportunity, updatePersonalTactics }; // KTK_MODULE_ONLY

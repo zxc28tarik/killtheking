@@ -1,3 +1,5 @@
+import { bodyFeetY } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { raycastSoldier } from './battle-damage-and-hit-resolution.mjs'; // KTK_MODULE_ONLY
  // Physical ray paths shared by the army and the human player.
  // Decorations are not colliders; each true meadow AABB may stop a shot.
  function setWorldObstacles(state,boxes=[]){
@@ -69,3 +71,4 @@
   }
   return false;
  }
+export { setWorldObstacles, boxRayEntry, firstWorldObstacle, worldLineBlocked, rangedBodyBlocked, friendlyFireLaneBlocked }; // KTK_MODULE_ONLY

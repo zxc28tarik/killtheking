@@ -1,3 +1,4 @@
+import ArenaWeaponBalance from '../combat/weapon-balance.js'; // KTK_MODULE_ONLY
  // The same immutable weapon damage table powers the actual player and AI.
  const WeaponBalance=typeof ArenaWeaponBalance!=='undefined'?ArenaWeaponBalance:
   (typeof require==='function'?require('../combat/weapon-balance.js'):null);
@@ -57,3 +58,4 @@
  // Perception radii used by 7 AI captains and 140 soldiers. Avoid relying on
  // per-frame randomness: a commander has a persistent personality.
  const CLOSE_THREAT=64;
+export { WeaponBalance, TYPES, TYPE_ORDER, FORMATIONS, ORDERS, FIRE_MODES, COMBAT_POSTURES, DEPLOYMENTS, BOUNDS, ARROW_SPEED, ARROW_GRAVITY, MAX_ARROWS, ARROW_LIFETIME, clamp, seeded, dist, isRanged, bodyFeetY, meleeElevationReach, frontDir, CLOSE_THREAT }; // KTK_MODULE_ONLY

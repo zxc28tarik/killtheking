@@ -1,3 +1,11 @@
+import { TYPES, BOUNDS, clamp, seeded, dist, isRanged, bodyFeetY } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { nearbySoldiers, distanceManeuver } from './battle-spatial.mjs'; // KTK_MODULE_ONLY
+import { worldLineBlocked, rangedBodyBlocked, friendlyFireLaneBlocked } from './battle-obstacles.mjs'; // KTK_MODULE_ONLY
+import { formationOffset } from './battle-formations.mjs'; // KTK_MODULE_ONLY
+import { routeSegmentClear, planSquadRoute } from './battle-commands-and-routes.mjs'; // KTK_MODULE_ONLY
+import { nearestEnemy, updatePersonalTactics } from './battle-soldier-behavior.mjs'; // KTK_MODULE_ONLY
+import { strike, firstBodyBeforePlayer, strikePlayer } from './battle-damage-and-hit-resolution.mjs'; // KTK_MODULE_ONLY
+import { step } from './battle-simulation.mjs'; // KTK_MODULE_ONLY
  function updateSoldierBatch(state,dt,nextRank,activeRank){
   for(const soldier of state.soldiers){
    if(!soldier.alive)continue;
@@ -219,3 +227,4 @@
    else strike(state,soldier,enemy,role);
   }
  }
+export { updateSoldierBatch }; // KTK_MODULE_ONLY

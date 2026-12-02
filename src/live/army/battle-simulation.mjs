@@ -1,3 +1,12 @@
+import { buildSpatialGrid } from './battle-spatial.mjs'; // KTK_MODULE_ONLY
+import { updateCombatPosture } from './battle-formations.mjs'; // KTK_MODULE_ONLY
+import { updateCommandStatus } from './battle-commands-and-routes.mjs'; // KTK_MODULE_ONLY
+import { deliverCommanderSignals } from './battle-communications.mjs'; // KTK_MODULE_ONLY
+import { updateTeamPlan } from './battle-team-plan-update.mjs'; // KTK_MODULE_ONLY
+import { moveSquad } from './battle-squad-movement.mjs'; // KTK_MODULE_ONLY
+import { advanceProjectiles } from './battle-projectile-contacts.mjs'; // KTK_MODULE_ONLY
+import { updateMorale, computeActiveRanks } from './battle-morale-and-ranks.mjs'; // KTK_MODULE_ONLY
+import { updateSoldierBatch } from './battle-soldier-update.mjs'; // KTK_MODULE_ONLY
  function oneTick(state,dt){
   state.elapsed+=dt;state.tick++;
   state.playerHitCooldown=Math.max(0,state.playerHitCooldown-dt);
@@ -35,3 +44,4 @@
   state.accumulator=Math.min(.35,state.accumulator+dt);
   while(state.accumulator>=.08&&!state.winner){oneTick(state,.08);state.accumulator-=.08;}
  }
+export { oneTick, step }; // KTK_MODULE_ONLY

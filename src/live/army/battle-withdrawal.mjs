@@ -1,3 +1,6 @@
+import { BOUNDS, clamp, dist, isRanged, frontDir } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { teamMembers } from './battle-team-planning.mjs'; // KTK_MODULE_ONLY
+import { interpositionPoint } from './battle-support-plan.mjs'; // KTK_MODULE_ONLY
  // G5.2 — phased withdrawal is a team-level *support plan*, not an order
  // to the human captain. A bounded rear-guard allows retreating firing lines
  // to reach a fixed rally point, while leaving all player commands intact.
@@ -155,3 +158,4 @@
   return {x:clamp(base.x-dz/d*lateral,-BOUNDS,BOUNDS),
    z:clamp(base.z+dx/d*lateral,-BOUNDS,BOUNDS)};
  }
+export { finishWithdrawal, withdrawalRally, rotateWithdrawalGuards, updateWithdrawalPlan, withdrawalGuardPost }; // KTK_MODULE_ONLY

@@ -1,3 +1,6 @@
+import { WeaponBalance, TYPES, clamp, seeded, dist, isRanged, bodyFeetY, meleeElevationReach } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { firstWorldObstacle, worldLineBlocked } from './battle-obstacles.mjs'; // KTK_MODULE_ONLY
+import { soldierGuard, traceRangedAttack, launchArrow, damagePlayer, tracePlayerMusket } from './battle-projectile-contacts.mjs'; // KTK_MODULE_ONLY
  // Gameplay-authoritative damage path shared by soldier AI and player weapons.
  function damageSoldier(state,targetId,amount,opts={}){
   const target=state.soldiers[targetId];
@@ -194,3 +197,4 @@
  }
  function drainPlayerHits(state){return state.playerHits.splice(0);}
  function drainCombatEvents(state){return state.combatEvents.splice(0);}
+export { damageSoldier, strike, raycastSoldier, soldierInCone, firstBodyBeforePlayer, strikePlayer, setPlayerHealth, drainPlayerHits, drainCombatEvents }; // KTK_MODULE_ONLY

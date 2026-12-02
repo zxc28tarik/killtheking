@@ -5,7 +5,7 @@
 - Kaynak listelerindeki dosya sırasını ve klasik betik kapsamını koru. `--list` seçeneği derlemeden aktif kaynak yollarını verir. Ortak kapsam, hoisting ve başlatma sırasını koru. Aramayı önce `src/live/` ile sınırla. Yeni kopya/alternatif motor oluşturma.
 - Karakter üretimi: `render/character-model.js` ve `render/character-*.js` fonksiyonları; mevcut parametreleri ve üretim sırasını koru. HTML arayüzü `ui/markup/` altında.
 - Birinci şahıs modelleri sınıf bazlı `render/*-viewmodel.js`; tur koordinasyonu `runtime/round-reset.js`.
-- Ordu motoru: `src/live/army/battle-*.js`, dış API `battle-api.inc`; parçaları ayrı betik olarak yükleme.
+- Ordu motoru: `src/live/army/battle-*.mjs`, Node giriş noktası `battle-api.mjs`. Açık import/export bağımlılıklarını koru; yalnız modül bildirimi satırları `// KTK_MODULE_ONLY` ile işaretlenir. Tarayıcıda kaynak sırası ve özel kapsam korunur.
 - `index.html` ve `playables/` içindeki güncel HTML türetilmiş, tek dosyalık dağıtımlardır; elle iki ayrı yerde düzenleme. Kaynak değişince normal geliştirmede `node tools/sync_canonical_entrypoint.mjs --write` ile ikisini eşitle. Kullanıcı derleme/test istemiyorsa çalıştırma; eşitleme sınırını açıkça belirt.
 - `src/oyun.js`, diğer eski `src/*.js`, `styles/game.css` ve `recovered/` tarihsel kaynaklar/test bağımlılıklarıdır. Aktif geliştirmede eski kodu temel alma; tarihsel içerikleri sebepsiz silme.
 - `.ignore` varsayılan kod aramasını arşiv, vendor ve türetilmiş HTML'den ayırır; eski kaynak gerektiğinde doğrudan yol veya `rg --no-ignore` kullan. Aktif şablona yalnız `src/live/` ve sabit Three.js vendor dosyası bağlanabilir.

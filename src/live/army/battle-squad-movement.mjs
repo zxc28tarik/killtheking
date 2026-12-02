@@ -1,3 +1,9 @@
+import { TYPES, BOUNDS, clamp, dist, isRanged, frontDir } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { tacticalRoute, updateTransitFormation } from './battle-commands-and-routes.mjs'; // KTK_MODULE_ONLY
+import { interpositionPoint } from './battle-support-plan.mjs'; // KTK_MODULE_ONLY
+import { withdrawalRally, withdrawalGuardPost } from './battle-withdrawal.mjs'; // KTK_MODULE_ONLY
+import { nearestEnemySquad, closestFriendlyRanged } from './battle-squad-target-selection.mjs'; // KTK_MODULE_ONLY
+import { decideAI } from './battle-commander-decisions.mjs'; // KTK_MODULE_ONLY
  function moveSquad(state,s,dt){
   const enemy=s.playerControlled
    ?state.squads.find(e=>e.alive>0&&e.team!==s.team&&e.id===s.targetSquadId)||
@@ -201,3 +207,4 @@
    }
   }
  }
+export { moveSquad }; // KTK_MODULE_ONLY

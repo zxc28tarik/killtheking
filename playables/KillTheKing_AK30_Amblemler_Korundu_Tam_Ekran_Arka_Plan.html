@@ -5784,7 +5784,7 @@ window.addEventListener('error', function(event) {
     counterGoAt:s.counterGoAt,counterPreparations:s.counterPreparations,
     fireMode:isRanged(s.type)?FIRE_MODES[s.fireMode]:null}))};
  }
- return {TYPES,TYPE_ORDER,FORMATIONS,COMBAT_POSTURES,ORDERS,FIRE_MODES,DEPLOYMENTS,BOUNDS,
+ const armyApi = {TYPES,TYPE_ORDER,FORMATIONS,COMBAT_POSTURES,ORDERS,FIRE_MODES,DEPLOYMENTS,BOUNDS,
   updateCombatPosture,
   create,issueOrder,setFormation,setFireMode,setPlayerPosition,
   setDestination,appendWaypoint,clearWaypoints,setFacing,clearFacing,setSpacing,setFrontage,setDepthScale,
@@ -5798,6 +5798,7 @@ window.addEventListener('error', function(event) {
   localAssessment,friendlyFireLaneBlocked,squadCohesionEstimate,
   updatePersonalTactics,incomingMeleeWarning,findSupportOpportunity,
   buildSpatialGrid,nearbySoldiers,distanceManeuver};
+ return armyApi;
 });
 
 </script>

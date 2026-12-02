@@ -1,3 +1,8 @@
+import { dist, isRanged } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { teamMembers, threatToRanged, readEnemyDoctrine, buildOperation } from './battle-team-planning.mjs'; // KTK_MODULE_ONLY
+import { buildSupportPlan } from './battle-support-plan.mjs'; // KTK_MODULE_ONLY
+import { finishWithdrawal, updateWithdrawalPlan } from './battle-withdrawal.mjs'; // KTK_MODULE_ONLY
+import { recordSupportStatus, negotiateSupport } from './battle-communications.mjs'; // KTK_MODULE_ONLY
  // Observe active defender counter-charges at strategy cadence. A squad's
  // contribution is judged by actual attrition and distance from friendly shooters.
  function evaluateCounterCharges(state,team,plan){
@@ -86,3 +91,4 @@
   plan.rallies++;
   return plan;
  }
+export { evaluateCounterCharges, updateTeamPlan }; // KTK_MODULE_ONLY

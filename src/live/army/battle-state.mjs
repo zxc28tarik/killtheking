@@ -1,3 +1,5 @@
+import { TYPES, DEPLOYMENTS, BOUNDS, clamp, seeded, isRanged } from './battle-config.mjs'; // KTK_MODULE_ONLY
+import { formationOffset } from './battle-formations.mjs'; // KTK_MODULE_ONLY
  function create(seed=1600,playerType='sword',playerTeam='blue'){
   if(!TYPES[playerType])throw new RangeError('Unknown player troop type');
   if(playerTeam!=='blue'&&playerTeam!=='red')throw new RangeError('Unknown player team');
@@ -84,3 +86,4 @@
      intelligence:{observations:0,enemyRecords:{},doctrine:'unknown',weakFlankSide:1,exposedId:null,
       mode:'observe',reason:'Düşman gözlemleniyor',failedAssaults:0,lastModeAt:-Infinity}}}};
  }
+export { create }; // KTK_MODULE_ONLY
