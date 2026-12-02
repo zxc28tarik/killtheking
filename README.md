@@ -24,6 +24,21 @@ Depoyu klonla. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden a�
 
 Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map.js`, `combat/player-attacks.js`, `ai/arena-targeting-and-combat.js`, `siege/tower-runtime.js`, `runtime/round-reset.js`, `runtime/animate.js`. Ordu çizim ve görünürlük iyileştirmeleri `render/` altında; Meydan görselleri ve kale geometrisi `maps/` altında. Kaynakları ararken önce `src/live/` ile sınırla; dağıtım HTML'leri ve arşivlerde yalnızca gerektiğinde ara.
 
+### Ordu motoru (`src/live/army/`)
+`ArenaArmyBattle` dış API'si tek bir klasik UMD betiği olarak kalır. Şablondaki `battle-open.inc` ve `battle-api.inc` özel kapsamı açar/kapatır; aradaki dosyalar bu kapsamın kaynak parçalarıdır, ayrı çalıştırılmaz. Sadece ilgili dosyaları oku.
+
+| İş | Dosya (battle- öneki) |
+|---|---|
+| Sınıf, formasyon ve sabitler | `config.js` |
+| Durum oluşturma | `state.js` |
+| Yakınlık, engeller ve formasyon yerleşimi | `spatial.js`, `obstacles.js`, `formations.js` |
+| Emirler ve rota | `commands-and-routes.js` |
+| Takım stratejisi, destek, komutan iletişimi | `team-planning.js`, `support-and-withdrawal.js`, `communications.js`, `commander-decisions.js` |
+| Birlik hareketi ve bireysel davranış | `squad-movement.js`, `soldier-behavior.js` |
+| Temas, mermi ve hasar | `projectile-contacts.js`, `damage-and-hit-resolution.js` |
+| Sabit adımlı simülasyon, durum özeti | `simulation.js`, `snapshot.js` |
+| Dış API | `battle-api.inc` |
+
 ## Dağıtım
 `index.html` ve `playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html` aynı tek dosyalık oyunun türetilmiş çıktılarıdır.
 - Kaynaktan iki çıktıyı yenile: `node tools/sync_canonical_entrypoint.mjs --write`

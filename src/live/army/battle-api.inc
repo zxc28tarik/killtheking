@@ -1,0 +1,16 @@
+ return {TYPES,TYPE_ORDER,FORMATIONS,COMBAT_POSTURES,ORDERS,FIRE_MODES,DEPLOYMENTS,BOUNDS,
+  updateCombatPosture,
+  create,issueOrder,setFormation,setFireMode,setPlayerPosition,
+  setDestination,appendWaypoint,clearWaypoints,setFacing,clearFacing,setSpacing,setFrontage,setDepthScale,
+  setTargetSquad,planSquadRoute,routeSegmentClear,updateCommandStatus,describeCommandStatus,describeMapRejection,personalCommandAvailable,commandScope,formationOffset,step,snapshot,
+  updateTeamPlan,buildOperation,buildSupportPlan,interpositionPoint,negotiateSupport,
+  updateWithdrawalPlan,withdrawalGuardPost,finishWithdrawal,
+  deliverCommanderSignals,sendCommanderSignal,readEnemyDoctrine,selectEnemySquad,threatToRanged,nearestEnemy,
+  damageSoldier,soldierGuard,traceRangedAttack,raycastSoldier,soldierInCone,meleeElevationReach,setPlayerHealth,drainPlayerHits,drainCombatEvents,
+  launchArrow,advanceProjectiles,raycastPlayer,tracePlayerMusket,ARROW_SPEED,ARROW_GRAVITY,MAX_ARROWS,
+  setWorldObstacles,firstWorldObstacle,worldLineBlocked,rangedBodyBlocked,firstBodyBeforePlayer,
+  localAssessment,friendlyFireLaneBlocked,squadCohesionEstimate,
+  updatePersonalTactics,incomingMeleeWarning,findSupportOpportunity,
+  buildSpatialGrid,nearbySoldiers,distanceManeuver};
+});
+
