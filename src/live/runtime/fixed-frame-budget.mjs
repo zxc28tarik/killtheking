@@ -13,3 +13,4 @@
         // Stable soldier slots/matrices are restored before the next simulation
         // step; no model, animation, collision, AI or soldier count is changed.
         // Siege is deliberately excluded until elevated actor bounds are audited.
+export { runActiveFrame }; // KTK_MODULE_ONLY

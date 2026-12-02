@@ -131,3 +131,4 @@
         // material batches of one rig joint; the tower offset does the same.
         // Bound all geometry for each joint, not just the torso/actor origin.
         // OPT27: conservative upper bound of the affine linear stretch.
+export { createMeadowArmyVisibility }; // KTK_MODULE_ONLY

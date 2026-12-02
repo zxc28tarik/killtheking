@@ -67,3 +67,4 @@
             }
             return {prepare,restore,status:()=>({...stats})};
         }
+export { createGrassDrawCompaction }; // KTK_MODULE_ONLY

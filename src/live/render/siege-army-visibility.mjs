@@ -1,3 +1,4 @@
+import { createMeadowArmyVisibility } from './meadow-army-visibility.mjs'; // KTK_MODULE_ONLY
         // Largest eigenvalue of A^T A is bounded by its maximum absolute row sum
         // and by its trace. Rigid rotations no longer inflate the radius by sqrt(3).
         function siegeAffineRadiusScale(e){
@@ -106,3 +107,4 @@
             };
             return createMeadowArmyVisibility(THREE,visual,policy);
         }
+export { siegeAffineRadiusScale, siegeJointBoxIntersects, createSiegeArmyVisibility }; // KTK_MODULE_ONLY

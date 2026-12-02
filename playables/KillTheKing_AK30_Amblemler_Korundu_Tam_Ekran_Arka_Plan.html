@@ -6912,11 +6912,6 @@ window.addEventListener('error', function(event) {
         const armorPlateBundle = createArmorPlateTexture();
         const walnutTexBundle = createWalnutWoodTexture();
 
-        // ============================================================================
-        // 4. THREE.JS HD RENDERER, SKY DOME, CLOUDS, TORCHES & CASTLE ARENA
-        // ============================================================================
-        const idleSceneState={dirty:true,rendered:0,skipped:0,wasPlaying:false};
-        function invalidateIdleScene(){idleSceneState.dirty=true;}
         function shouldRenderScene(state,playing,hidden){
             if(hidden){state.dirty=true;state.wasPlaying=false;state.skipped++;return false;}
             const needed=playing||state.dirty||state.wasPlaying;
@@ -6925,6 +6920,11 @@ window.addEventListener('error', function(event) {
             return needed;
         }
         function acknowledgeSceneRender(state){state.dirty=false;state.rendered++;}
+        // ============================================================================
+        // 4. THREE.JS HD RENDERER, SKY DOME, CLOUDS, TORCHES & CASTLE ARENA
+        // ============================================================================
+        const idleSceneState={dirty:true,rendered:0,skipped:0,wasPlaying:false};
+        function invalidateIdleScene(){idleSceneState.dirty=true;}
         window.ktkIdleRenderStatus=()=>({...idleSceneState});
         const canvas = document.getElementById('game-canvas');
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -15659,9 +15659,6 @@ const KTKRoundPerformance = (() => {
     return {create,begin,record,step,snapshot};
 })();
         const performanceSamples = KTKRoundPerformance.create();
-        let fpsFrames = 0;
-        let fpsTimer = 0;
-        let radarRefreshElapsed = 1 / 30;
         // OPT15: multiple physics steps can occur before ONE rendered frame.
         // Keep the original simulated timers but only draw the final UI state.
         function createFrameUiQueue(){
@@ -15685,6 +15682,9 @@ const KTKRoundPerformance = (() => {
                 status:()=>({...counts})
             };
         }
+        let fpsFrames = 0;
+        let fpsTimer = 0;
+        let radarRefreshElapsed = 1 / 30;
         const frameUiQueue=createFrameUiQueue();
         window.ktkFrameUiStatus=()=>frameUiQueue.status();
         let lastProjectedFov = camera.fov;
@@ -15738,29 +15738,48 @@ const KTKRoundPerformance = (() => {
             bot.strikePoseTime = Math.max(0, bot.strikePoseTime - dt);
         }
 
+        // Simulation orchestration has no browser or global game-state dependency.
+        function createFramePipeline(deps) {
+            return function stepFrame(dt,clockDt=dt) {
+                deps.advanceClock(dt);
+                const player=deps.player;
+                if (player.shieldParryTime > 0) {
+                    player.shieldParryTime = Math.max(0, player.shieldParryTime - dt);
+                    if (player.shieldParryTime === 0 && player.isShielding) deps.onParryEnd();
+                }
+                player.shieldParryCooldown = Math.max(0, player.shieldParryCooldown - dt);
+                const cls = deps.classes[player.classIdx];
+                deps.environment(dt);
+                deps.combatTimers(dt,cls);
+                deps.movement(dt,cls);
+                deps.weaponSwing(dt);
+                deps.projectiles(dt);
+                deps.effects(dt);
+                deps.arenaBots(dt);
+                deps.armyBattle(dt);
+                deps.match(dt,clockDt);
+            };
+        }
+
         const frameForward=new THREE.Vector3(),frameRight=new THREE.Vector3(),
             frameMove=new THREE.Vector3(),frameUp=new THREE.Vector3(0,1,0),
             frameCamBack=new THREE.Vector3(),barrelProjection=new THREE.Vector3();
+        const framePipeline=createFramePipeline({
+            player,classes:CLASSES,
+            advanceClock:dt=>{arenaClock+=dt;},
+            onParryEnd:()=>{document.getElementById('hud-status-badge').textContent='🛡️ KALKAN AÇIK';},
+            environment:dt=>updateEnvironmentFrame(dt),
+            combatTimers:(dt,cls)=>updatePlayerCombatTimers(dt,cls),
+            movement:(dt,cls)=>updatePlayerMovementFrame(dt,cls),
+            weaponSwing:dt=>updatePlayerWeaponSwing(dt),
+            projectiles:dt=>updateProjectileFrame(dt),
+            effects:dt=>updateTransientEffectFrame(dt),
+            arenaBots:dt=>updateArenaBotFrame(dt),
+            armyBattle:dt=>updateArmyBattleFrame(dt),
+            match:(dt,clockDt)=>updateMatchFrame(dt,clockDt)
+        });
         function updateGame(dt,clockDt=dt) {
-            arenaClock += dt;
-            if (player.shieldParryTime > 0) {
-                player.shieldParryTime = Math.max(0, player.shieldParryTime - dt);
-                if (player.shieldParryTime === 0 && player.isShielding) {
-                    document.getElementById('hud-status-badge').textContent = '🛡️ KALKAN AÇIK';
-                }
-            }
-            player.shieldParryCooldown = Math.max(0, player.shieldParryCooldown - dt);
-            const cls = CLASSES[player.classIdx];
-
-            updateEnvironmentFrame(dt);
-            updatePlayerCombatTimers(dt,cls);
-            updatePlayerMovementFrame(dt,cls);
-            updatePlayerWeaponSwing(dt);
-            updateProjectileFrame(dt);
-            updateTransientEffectFrame(dt);
-            updateArenaBotFrame(dt);
-            updateArmyBattleFrame(dt);
-            updateMatchFrame(dt,clockDt);
+            return framePipeline(dt,clockDt);
         }
 
         function updateEnvironmentFrame(dt) {

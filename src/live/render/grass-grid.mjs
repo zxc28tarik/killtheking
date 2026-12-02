@@ -9,3 +9,4 @@
         }
         // r128 has no per-instance culling. Keep 25 small shared-geometry batches
         // and use conservative world-space boxes (including toroidal wrap seams).
+export { OPT_GRASS_GRID, OPT_GRASS_SLOTS, optGrassMod, optGrassRandom }; // KTK_MODULE_ONLY
