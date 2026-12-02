@@ -2,7 +2,17 @@
 Tek Three.js r128 motorlu, tarayıcıda ve çevrimdışı çalışan tarihsel FPS prototipi: Arena/TDM, 140 askerlik Meydan ve Kale Kuşatması.
 
 ## Yerel geliştirme
-`git clone https://github.com/zxc28tarik/killtheking.git` ile depoyu klonla, `killtheking/` klasörünü Codex'te çalışma alanı olarak aç. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden aç. Bağımlılık kurulumu gerekmez; Three.js depoda bulunur. OYNA doğrudan mevcut sınıf ve haritayla maçı başlatır; başlangıç sınıf/harita seçim ekranları yoktur. Oyun içindeki sınıf mekanikleri korunur.
+Git ve Node.js 22+ ile:
+```sh
+git clone https://github.com/zxc28tarik/killtheking.git
+cd killtheking
+npm start
+```
+`killtheking/` klasörünü Codex'te çalışma alanı olarak aç. Windows'ta `OYNA.cmd` dosyası da aynı yerel sunucuyu açar. Tarayıcı adresi: **http://127.0.0.1:5173/**. Dosya değişikliklerinden sonra sayfayı yenile; sunucu her istekte doğrudan `src/live/` kaynaklarını okur. Durdurmak için Ctrl+C. Paket kurulumu gerekmez; Three.js depoda bulunur. Sunucu yalnız yerel bilgisayardan erişilebilir.
+
+OYNA doğrudan mevcut sınıf ve haritayla maçı başlatır; başlangıç sınıf/harita seçim ekranları yoktur. Oyun içindeki sınıf mekanikleri korunur.
+
+**Tek düzenleme kaynağı `src/live/`.** Kökteki `index.html` ve `playables/` eski veya güncel dağıtım çıktıları olabilir; yerel geliştirmede bunları açmak yerine yukarıdaki adresi kullan. Sunucu dosya oluşturmaz, kaynakları değiştirmez ve test çalıştırmaz.
 
 ## Kaynak haritası
 | Alan | Aktif kaynak |
@@ -53,12 +63,14 @@ Ordu motoru gerçek ES modüllerinden (`battle-*.mjs`) oluşur; bağımlılıkla
 
 ## Dağıtım
 `index.html` ve `playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html` aynı tek dosyalık oyunun türetilmiş çıktılarıdır.
-- Aktif kaynak yollarını derleme yapmadan listele: `node tools/sync_canonical_entrypoint.mjs --list`
-- Kaynaktan iki çıktıyı yenile: `node tools/sync_canonical_entrypoint.mjs --write`
-- Eşitlik kontrolü: `node tools/sync_canonical_entrypoint.mjs --check`
-- Çevrimdışı kopya: `python3 tools/build_offline.py --out dist/KillTheKing_Oyna.html`
+- `npm start`: güncel modüler oyunu yerelde aç (elle yenile, çıktı yazılmaz).
+- `npm run sources`: aktif kaynak yollarını listele.
+- `npm run export`: güncel kaynaklardan `dist/KillTheKing_Oyna.html` oluştur; eski HTML'ye bağlı değildir.
+- `npm run build`: iki takip edilen dağıtım HTML'sini güncelle.
+- `npm run check:html`: takip edilen dağıtımların kaynakla eşitliğini kontrol et.
+- İsteğe bağlı Python aracı: `python tools/build_offline.py --out dist/KillTheKing_Oyna.html` (aynı Node birleştiricisini kullanır).
 
-Bunlar yerel kullanım komutlarıdır; test/derleme yasaklanan görevlerde çalıştırılmaz.
+Yerel geliştirmede her değişiklik için dağıtım üretmek gerekmez. Testler ve yayın derlemesi ayrı işlemlerdir; kullanıcı istemedikçe otomatik çalıştırılmaz.
 
 ## Tarihsel kaynaklar ve kararlar
 Varsayılan `rg`/`fd` aramaları `.ignore` sayesinde dağıtım HTML'lerini, eski kaynakları, kurtarma arşivini ve vendor dosyalarını atlar. Aktif kod için `rg 'aranan' src/live` kullan. Tarihsel inceleme gerektiğinde `rg --no-ignore 'aranan' recovered` veya doğrudan dosya yolunu kullan. Testler, QA, iş akışları ve karar belgeleri yerinde korunur. Aynı içerikli tarihsel bağımlılıklar aktif kaynağa bağlanmaz; eski testlerin sabit referansı olarak kalır.

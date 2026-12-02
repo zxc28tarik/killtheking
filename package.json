@@ -1,0 +1,16 @@
+{
+  "name": "kill-the-king",
+  "private": true,
+  "description": "Local source-first development for Kill the King",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node tools/sync_canonical_entrypoint.mjs --serve",
+    "dev": "node tools/sync_canonical_entrypoint.mjs --serve",
+    "sources": "node tools/sync_canonical_entrypoint.mjs --list",
+    "export": "node tools/sync_canonical_entrypoint.mjs --out dist/KillTheKing_Oyna.html",
+    "build": "node tools/sync_canonical_entrypoint.mjs --write",
+    "check:html": "node tools/sync_canonical_entrypoint.mjs --check"
+  }
+}

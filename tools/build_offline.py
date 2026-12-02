@@ -41,14 +41,11 @@ def main():
                         help="Only for reconstructing the archived October 2026 arena source")
     args = parser.parse_args()
     if not args.legacy:
-        # The tracked offline outputs are generated from src/live, not recovered sources.
-        candidate = ROOT / "index.html"
+        # Assemble directly from current modular sources, never from a stale tracked HTML.
         out = (ROOT / args.out).resolve()
         if not out.is_relative_to(ROOT):
             raise RuntimeError("Refusing output outside repository")
-        subprocess.run(["node", "tools/sync_canonical_entrypoint.mjs", "--check"], cwd=ROOT, check=True)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(candidate.read_bytes())
+        subprocess.run(["node", "tools/sync_canonical_entrypoint.mjs", "--out", str(out.relative_to(ROOT))], cwd=ROOT, check=True)
         print(f"Built canonical playable HTML: {out}, bytes={out.stat().st_size}")
         return
 
