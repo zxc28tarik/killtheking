@@ -9,4 +9,5 @@
 - `src/oyun.js`, diğer eski `src/*.js`, `styles/game.css` ve `recovered/` tarihsel kaynaklar/test bağımlılıklarıdır. Aktif geliştirmede eski kodu temel alma; tarihsel içerikleri sebepsiz silme.
 - `.ignore` varsayılan kod aramasını arşiv, vendor ve türetilmiş HTML'den ayırır; eski kaynak gerektiğinde doğrudan yol veya `rg --no-ignore` kullan. Aktif şablona yalnız `src/live/` ve sabit Three.js vendor dosyası bağlanabilir.
 - Test, derleme ve Actions yalnız kullanıcı izin verdiğinde çalıştırılır. Sonuç uydurma. Mevcut testler korunur; açık kullanıcı değişiklikleriyle çelişen testler gerektiğinde güncellenir.
+- Bot yeniden doğma/tur sıfırlama ortak yardımcıları `ai/bot-recovery-state.js` içindedir; yeni kopya oluşturma. Kamera ve görsel hareketi fizik koduyla karıştırma.
 - Büyük, ilişkili değişiklikleri güncel çalışma dalına güvenli commit et; kullanıcı değişikliklerini ezme. Yeni yönetim/rapor katmanı üretme.

@@ -2,65 +2,7 @@
             // 5. Existing six arena bots do not run during the 70-soldier battle.
             if(!meadowBattleMode)bots.forEach(bot => {
                 if (bot.dead) {
-                    // Brief readable collapse, then a clean respawn with restored pose.
-                    bot.respawnTimer -= dt;
-                    bot.label.style.display = 'none';
-                    const fallen = THREE.MathUtils.clamp((1.15 - bot.respawnTimer) / 0.32, 0, 1);
-                    bot.mesh.rotation.z = bot.fallDirection * fallen * 1.22;
-                    bot.mesh.rotation.x = -fallen * 0.20;
-                    bot.mesh.scale.set(1.07, 1 - fallen * 0.18, 1.03);
-                    const deathPose = ArenaCharacterMotion.deathPose(fallen, bot.fallDirection);
-                    const parts = bot.mesh._parts;
-                    parts.leftLeg.rotation.x = deathPose.leftLeg;
-                    parts.rightLeg.rotation.x = deathPose.rightLeg;
-                    if (parts.leftArm) parts.leftArm.rotation.x = deathPose.leftArm;
-                    if (parts.rightArm) parts.rightArm.rotation.x = deathPose.rightArm;
-                    if (parts.torso) {
-                        parts.torso.rotation.x = deathPose.torsoX;
-                        parts.torso.rotation.z = deathPose.torsoZ;
-                    }
-                    if (parts.head) parts.head.rotation.x = deathPose.headX;
-                    if (bot.respawnTimer <= 0) {
-                        bot.dead = false;
-                        bot.hp = bot.maxHp;
-                        bot.hasHelmet = true;
-                        bot.mesh._parts.helmetGroup.visible = true;
-                        const spawns = arenaSpawnPool(bot.preferWall);
-                        bot.mesh.position.copy(chooseArenaRespawn(spawns, bot, true));
-                        bot.navPath.length = 0;
-                        bot.navGoal = null;
-                        bot.navRefresh = 0;
-                        bot.navStuck = 0;
-                        ArenaBotRecovery.reset(bot.navRecovery);
-                        bot.navLastPosition.copy(bot.mesh.position);
-                        bot.tacticGoal = null;
-                        bot.tacticTargetKey = null;
-                        bot.tacticLastTarget = null;
-                        bot.tacticRefresh = 0;
-                        bot.tacticMode = 'patrol';
-                        bot.mesh.rotation.x = 0;
-                        bot.mesh.rotation.z = 0;
-                        bot.mesh.scale.set(1, 1, 1);
-                        bot.hitReactionTime = 0;
-                        bot.underFireUntil = 0;
-                        bot.staggerTime = 0;
-                        bot.meleeWindup = 0;
-                        bot.rangedWindup = 0;
-                        bot.windupTargetKey = null;
-                        bot.strikePoseTime = 0;
-                        bot.motionState = ArenaCharacterMotion.createState();
-                        bot.guardTime = 0;
-                        bot.guardParryTime = 0;
-                        bot.guardCooldown = 0;
-                        ArenaBotDuel.reset(bot.duel);
-                        bot.attackTimer = 0.8 + Math.random() * 0.8;
-                        bot.arenaTargetType = null;
-                        bot.arenaTargetId = null;
-                        bot.arenaLockTime = 0;
-                        bot.arenaAggroType = null;
-                        bot.arenaAggroId = null;
-                        bot.arenaAggroUntil = 0;
-                    }
+                    updateDeadArenaBot(bot,dt);
                     return;
                 }
                 if (bot.staggerTime > 0) {
@@ -418,29 +360,10 @@
 
                 applyBotMotion(bot, dt, animationTravel, travelSlope);
 
-                // Project bot nameplate in place without temporary frame allocations.
-                const projected = distToPlayer<75 ? botHeadProjection.set(
-                    bot.mesh.position.x, bot.mesh.position.y + 3.4,
-                    bot.mesh.position.z).project(camera):null;
-                if (projected && projected.z < 1.0) {
-                    const sx = (projected.x * 0.5 + 0.5) * window.innerWidth;
-                    const sy = (-projected.y * 0.5 + 0.5) * window.innerHeight;
-                    bot.label.style.display = 'flex';
-                    bot.label.style.left = `${sx}px`;
-                    bot.label.style.top = `${sy}px`;
-                    bot.hpFill.style.width = `${Math.max(0, (bot.hp / bot.maxHp) * 100)}%`;
-                } else {
-                    bot.label.style.display = 'none';
-                }
+                updateArenaBotNameplate(bot,distToPlayer);
             });
 
-            // Observations every game-time second; pausing stops updateGame entirely.
-            // Sampling is measurement-only: never influences targeting or damage.
-            telemetrySampleAccumulator += dt;
-            if (telemetrySampleAccumulator >= 1) {
-                ArenaTelemetry.sampleTargets(arenaTelemetry, bots);
-                telemetrySampleAccumulator -= 1;
-            }
+            sampleArenaFrameTelemetry(dt);
 
         }
 

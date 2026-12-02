@@ -22,9 +22,10 @@ Depoyu klonla. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden a�
 
 `game.html` sıralamayı belirler. Bağımsız yardımcı betikler kendi bloklarında yüklenir; entegre motorun dosyaları (birden fazla klasörde) **tek klasik betiğe** birleştirilir. Bunlar henüz bağımsız ES modülleri değildir; ortak kapsamı, fonksiyon hoisting davranışını ve başlatma sırasını koru. `runtime/update-game.js` yalnız kare koordinasyonunu ve ortak saat/parry başlangıcını taşır. Sırasıyla çevre (`render/environment-frame.js`), savaş zamanlayıcıları ve temas (`combat/player-combat-frame.js`), hareket (`runtime/player-movement-frame.js`), mermi/efekt (`runtime/projectile-effect-frame.js`), bot (`ai/arena-bot-frame.js`), ordu (`army/army-battle-frame.js`) ve maç/HUD zamanlaması (`runtime/match-frame.js`) çağrılır. Yeni sistem güncellemesini doğru aşamaya ekle; simülasyon dt ile maç saati clockDt ayrımını koru.
 
-Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map.js`, `combat/player-attacks.js`, `ai/arena-targeting-and-combat.js`, `siege/tower-runtime.js`, `runtime/round-reset.js`, `runtime/animate.js`. Ordu çizim ve görünürlük iyileştirmeleri `render/` altında; Meydan görselleri ve kale geometrisi `maps/` altında. Kaynakları ararken önce `src/live/` ile sınırla; dağıtım HTML'leri ve arşivlerde yalnızca gerektiğinde ara.
+Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map-render.js`, `ui/army-tactical-map-lifecycle.js`, `combat/player-primary-attack.js`, `combat/player-contact-queries.js`, `ai/arena-target-selection.js`, `siege/tower-runtime.js`, `runtime/round-reset.js`, `runtime/animate.js`. Ordu çizim ve görünürlük iyileştirmeleri `render/` altında; Meydan görselleri ve kale geometrisi `maps/` altında. Kaynakları ararken önce `src/live/` ile sınırla; dağıtım HTML'leri ve arşivlerde yalnızca gerektiğinde ara.
 
 ### Oyuncu, modeller ve harita kaynakları
+- Ortak bot sıfırlama: `ai/bot-recovery-state.js`; tur ve ölüm sonrası aynı navigasyon/savaş sıfırlamalarını kullanır. Kamera ve silah hareketi `render/player-camera-frame.js`, `render/player-viewmodel-frame.js`; fizik `runtime/player-movement-frame.js`.
 - Durum: `runtime/player-state.js`, `runtime/match-map-state.js`, `runtime/player-view-state.js`. Sınıf geçişi: `runtime/player-class-selection.js`. HUD: `ui/player-hud.js`.
 - Birinci şahıs modelleri: `render/*-viewmodel.js`, `render/secondary-viewmodels.js`, `render/weapon-materials.js`, `render/viewmodel-initialize.js`. Sınıflar sırayla ayrı üretim fonksiyonlarına sahiptir.
 - Oyuncu/bot tur sıfırlama: `runtime/player-life-reset.js`, `ai/arena-bot-round-reset.js`, `army/army-round-setup.js`; koordinatör `runtime/round-reset.js`.
@@ -41,10 +42,10 @@ Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map.js`
 | Durum oluşturma | `state.js` |
 | Yakınlık, engeller ve formasyon yerleşimi | `spatial.js`, `obstacles.js`, `formations.js` |
 | Emirler ve rota | `commands-and-routes.js` |
-| Takım stratejisi, destek, komutan iletişimi | `team-planning.js`, `support-and-withdrawal.js`, `communications.js`, `commander-decisions.js` |
+| Takım stratejisi, destek, komutan iletişimi | `team-planning.js`, `support-and-withdrawal.js`, `communications.js`, `team-plan-update.js`, `squad-target-selection.js`, `commander-decisions.js` |
 | Birlik hareketi ve bireysel davranış | `squad-movement.js`, `soldier-behavior.js` |
 | Temas, mermi ve hasar | `projectile-contacts.js`, `damage-and-hit-resolution.js` |
-| Sabit adımlı simülasyon, durum özeti | `simulation.js`, `snapshot.js` |
+| Sabit adımlı simülasyon, durum özeti | `simulation.js`, `soldier-update.js`, `morale-and-ranks.js`, `snapshot.js` |
 | Dış API | `battle-api.inc` |
 
 ## Dağıtım

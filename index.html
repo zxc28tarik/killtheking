@@ -5500,25 +5500,7 @@ window.addEventListener('error', function(event) {
    activeRank[soldier.id]=nextRank[soldier.squadId]++;
   return scratch;
  }
- function oneTick(state,dt){
-  state.elapsed+=dt;state.tick++;
-  state.playerHitCooldown=Math.max(0,state.playerHitCooldown-dt);
-  deliverCommanderSignals(state,'blue');
-  deliverCommanderSignals(state,'red');
-  if(state.tick===1||state.tick%54===0){
-   updateMorale(state);
-   updateTeamPlan(state,'blue',true);
-   updateTeamPlan(state,'red',true);
-  }
-  for(const s of state.squads)if(s.alive)moveSquad(state,s,dt);
-  for(const s of state.squads)if(s.alive)updateCombatPosture(state,s);
-  // Build ONCE per physics tick. Querying a 2.5/8/13m radius should not
-  // scan all 140 soldiers for every person in a large open field.
-  state._spatialIndex=buildSpatialGrid(state);
-  // Keep rows compact as casualties open gaps in the line. Stable original
-  // soldier order prevents shuffling every frame, and player commands remain
-  // authoritative over which formation is used.
-  const {nextRank,activeRank}=computeActiveRanks(state);
+ function updateSoldierBatch(state,dt,nextRank,activeRank){
   for(const soldier of state.soldiers){
    if(!soldier.alive)continue;
    const squad=state.squads[soldier.squadId],role=TYPES[soldier.type];
@@ -5738,6 +5720,27 @@ window.addEventListener('error', function(event) {
    if(playerThreat)strikePlayer(state,soldier,role);
    else strike(state,soldier,enemy,role);
   }
+ }
+ function oneTick(state,dt){
+  state.elapsed+=dt;state.tick++;
+  state.playerHitCooldown=Math.max(0,state.playerHitCooldown-dt);
+  deliverCommanderSignals(state,'blue');
+  deliverCommanderSignals(state,'red');
+  if(state.tick===1||state.tick%54===0){
+   updateMorale(state);
+   updateTeamPlan(state,'blue',true);
+   updateTeamPlan(state,'red',true);
+  }
+  for(const s of state.squads)if(s.alive)moveSquad(state,s,dt);
+  for(const s of state.squads)if(s.alive)updateCombatPosture(state,s);
+  // Build ONCE per physics tick. Querying a 2.5/8/13m radius should not
+  // scan all 140 soldiers for every person in a large open field.
+  state._spatialIndex=buildSpatialGrid(state);
+  // Keep rows compact as casualties open gaps in the line. Stable original
+  // soldier order prevents shuffling every frame, and player commands remain
+  // authoritative over which formation is used.
+  const {nextRank,activeRank}=computeActiveRanks(state);
+  updateSoldierBatch(state,dt,nextRank,activeRank);
   // Acknowledgement reflects actual troop locations, never just a button click.
   if(state.tick%3===0)updateCommandStatus(state);
   // No indexed data escapes this tick; arrow/raycast handlers read live poses.
@@ -14786,6 +14789,45 @@ const KTKCalmUIV25=(()=>{
             for(const id of ['medal-container','score-popup-container'])document.getElementById(id).replaceChildren();
         }
 
+        function resetBotNavigation(bot) {
+            bot.navPath.length = 0;
+            bot.navGoal = null;
+            bot.navRefresh = 0;
+            bot.navStuck = 0;
+            ArenaBotRecovery.reset(bot.navRecovery);
+            bot.navLastPosition.copy(bot.mesh.position);
+            bot.tacticGoal = null;
+            bot.tacticTargetKey = null;
+            bot.tacticLastTarget = null;
+            bot.tacticRefresh = 0;
+            bot.tacticMode = 'patrol';
+        }
+
+        function resetBotCombatRecovery(bot) {
+            bot.hitReactionTime = 0;
+            bot.underFireUntil = 0;
+            bot.staggerTime = 0;
+            bot.meleeWindup = 0;
+            bot.rangedWindup = 0;
+            bot.windupTargetKey = null;
+            bot.strikePoseTime = 0;
+            bot.motionState = ArenaCharacterMotion.createState();
+            bot.guardTime = 0;
+            bot.guardParryTime = 0;
+            bot.guardCooldown = 0;
+            ArenaBotDuel.reset(bot.duel);
+            bot.attackTimer = 0.8 + Math.random() * 0.8;
+            bot.arenaTargetType = null;
+            bot.arenaTargetId = null;
+            bot.arenaLockTime = 0;
+        }
+
+        function clearBotAggro(bot) {
+            bot.arenaAggroType = null;
+            bot.arenaAggroId = null;
+            bot.arenaAggroUntil = 0;
+        }
+
         function resetArenaBotsForRound() {
             bots.forEach(bot => {
                 const patrolPool=arenaSpawnPool(bot.preferWall);
@@ -14803,37 +14845,10 @@ const KTKCalmUIV25=(()=>{
                 bot.mesh.scale.set(1, 1, 1);
                 bot.mesh.position.copy(chooseArenaRespawn(
                     arenaSpawnPool(bot.preferWall), bot, false));
-                bot.navPath.length = 0;
-                bot.navGoal = null;
-                bot.navRefresh = 0;
-                bot.navStuck = 0;
-                ArenaBotRecovery.reset(bot.navRecovery);
-                bot.navLastPosition.copy(bot.mesh.position);
-                bot.tacticGoal = null;
-                bot.tacticTargetKey = null;
-                bot.tacticLastTarget = null;
-                bot.tacticRefresh = 0;
-                bot.tacticMode = 'patrol';
-                bot.hitReactionTime = 0;
-                bot.underFireUntil = 0;
-                bot.staggerTime = 0;
-                bot.meleeWindup = 0;
-                bot.rangedWindup = 0;
-                bot.windupTargetKey = null;
-                bot.strikePoseTime = 0;
-                bot.motionState = ArenaCharacterMotion.createState();
-                bot.guardTime = 0;
-                bot.guardParryTime = 0;
-                bot.guardCooldown = 0;
-                ArenaBotDuel.reset(bot.duel);
-                bot.attackTimer = 0.8 + Math.random() * 0.8;
-                bot.arenaTargetType = null;
-                bot.arenaTargetId = null;
-                bot.arenaLockTime = 0;
+                resetBotNavigation(bot);
+                resetBotCombatRecovery(bot);
                 bot.brainTargetRefresh = 0;
-                bot.arenaAggroType = null;
-                bot.arenaAggroId = null;
-                bot.arenaAggroUntil = 0;
+                clearBotAggro(bot);
             });
         }
 
@@ -16018,70 +16033,7 @@ const KTKRoundPerformance = (() => {
 
         }
 
-        function updatePlayerMovementFrame(dt,cls) {
-            // 2. Player Movement & True Krunker Slide-Hopping Mechanic
-            if (isGameActive) {
-                const wantsSlide = keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyC'];
-                player.isSliding = wantsSlide;
-                const targetHeight = wantsSlide ? player.crouchHeight : player.standHeight;
-                adjustPlayerHeight(THREE.MathUtils.lerp(player.currentHeight, targetHeight, dt * 14));
-
-                const forward = frameForward.set(0,0,-1).applyAxisAngle(frameUp,player.yaw);
-                const right = frameRight.set(1,0,0).applyAxisAngle(frameUp,player.yaw);
-
-                const moveDir = frameMove.set(0,0,0);
-                if (keys['KeyW'] || keys['ArrowUp']) moveDir.add(forward);
-                if (keys['KeyS'] || keys['ArrowDown']) moveDir.sub(forward);
-                if (keys['KeyD'] || keys['ArrowRight']) moveDir.add(right);
-                if (keys['KeyA'] || keys['ArrowLeft']) moveDir.sub(right);
-                if (moveDir.lengthSq() > 0) moveDir.normalize();
-
-                // Slide-Hop & Bunny-Hop Jump
-                if (keys['Space'] && player.onGround) {
-                    player.vel.y = 12.6;
-                    player.onGround = false;
-                    if (moveDir.lengthSq() > 0) {
-                        // Jumping out of a slide (Shift/C) grants huge Krunker slide-hop boost!
-                        const gain = wantsSlide ? 1.45 : 0.85;
-                        player.bhopChain = Math.min(6.5, player.bhopChain + gain);
-                        if (wantsSlide && player.bhopChain > 2.5) {
-                            document.getElementById('hud-slide-indicator').textContent = `⚡ SLIDE-HOP x${player.bhopChain.toFixed(1)}!`;
-                        }
-                    }
-                } else if (player.onGround && !keys['Space']) {
-                    // Sliding on ground preserves momentum much longer than walking!
-                    const decayRate = wantsSlide ? 1.8 : 6.5;
-                    player.bhopChain = Math.max(0, player.bhopChain - dt * decayRate);
-                    if (player.bhopChain < 0.5) {
-                        document.getElementById('hud-slide-indicator').textContent = '';
-                    }
-                }
-
-                const slowFactor = (player.isShielding || player.isDrawingBow) ? 0.76 : 1.0;
-                const baseMoveSpeed = (cls.speed / 100) * 14.5 * slowFactor;
-                const bhopMultiplier = 1.0 + player.bhopChain * 0.135;
-                const targetSpeed = baseMoveSpeed * bhopMultiplier;
-
-                const accel = player.onGround ? (wantsSlide ? 8.0 : 14.0) : 5.2;
-                player.vel.x = THREE.MathUtils.lerp(player.vel.x, moveDir.x * targetSpeed, accel * dt);
-                player.vel.z = THREE.MathUtils.lerp(player.vel.z, moveDir.z * targetSpeed, accel * dt);
-
-                player.vel.y -= 30.0 * dt;
-                // Drive TPS footfall by actual post-collision translation, not velocity
-                // (bots and players may have high velocity while pressed against walls).
-                const oldTPSX = player.pos.x, oldTPSZ = player.pos.z;
-                resolvePlayerCollisions(dt);
-                const actualGroundTravel = Math.hypot(player.pos.x-oldTPSX, player.pos.z-oldTPSZ);
-                const safeGroundTravel = actualGroundTravel < 3.5 ? actualGroundTravel : 0;
-
-                const horizSpeed = Math.hypot(player.vel.x, player.vel.z);
-                const displaySpeed = Math.round((horizSpeed / 14.5) * cls.speed);
-                const speedEl = document.getElementById('hud-speed');
-                setHudText(speedEl,displaySpeed > 5 ? displaySpeed : 0);
-                setHudClass(speedEl,displaySpeed > 135 ? 'text-sky-300' : displaySpeed > 110 ? 'text-amber-400' : 'text-white');
-
-                frameUiQueue.speed(displaySpeed);
-
+        function updatePlayerCameraFrame(dt,displaySpeed,wantsSlide,safeGroundTravel) {
                 // Dynamic FOV & Screen Shake
                 const isZoomed = (player.classIdx === 3 || player.classIdx === 2) && player.isRMBDown;
                 const targetFov = isZoomed ? 48 : (80 + Math.max(0, displaySpeed - 100) * 0.18);
@@ -16124,6 +16076,10 @@ const KTKRoundPerformance = (() => {
                     camera.position.copy(player.pos);
                 }
 
+            return isZoomed;
+        }
+
+        function updatePlayerViewmodelFrame(dt,horizSpeed,wantsSlide,isZoomed) {
                 // Relax weapon sway back to center
                 player.swayX = THREE.MathUtils.lerp(player.swayX, 0, dt * 10);
                 player.swayY = THREE.MathUtils.lerp(player.swayY, 0, dt * 10);
@@ -16214,8 +16170,9 @@ const KTKRoundPerformance = (() => {
                         active.rotation.x=-sAnim*.4;
                     }
                 }
-            }
+        }
 
+        function updateFieldPlayerLoadoutVisual() {
             // Third-person field loadout really draws the carried sword.
             const fieldModel=fieldPlayerClassModels[player.classIdx];
             if(fieldModel?.userData.fieldDrawnSword){
@@ -16225,6 +16182,77 @@ const KTKRoundPerformance = (() => {
                 if(fieldModel.userData.fieldScabbard)
                     fieldModel.userData.fieldScabbard.visible=!drawn;
             }
+        }
+
+        function updatePlayerMovementFrame(dt,cls) {
+            // 2. Player Movement & True Krunker Slide-Hopping Mechanic
+            if (isGameActive) {
+                const wantsSlide = keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyC'];
+                player.isSliding = wantsSlide;
+                const targetHeight = wantsSlide ? player.crouchHeight : player.standHeight;
+                adjustPlayerHeight(THREE.MathUtils.lerp(player.currentHeight, targetHeight, dt * 14));
+
+                const forward = frameForward.set(0,0,-1).applyAxisAngle(frameUp,player.yaw);
+                const right = frameRight.set(1,0,0).applyAxisAngle(frameUp,player.yaw);
+
+                const moveDir = frameMove.set(0,0,0);
+                if (keys['KeyW'] || keys['ArrowUp']) moveDir.add(forward);
+                if (keys['KeyS'] || keys['ArrowDown']) moveDir.sub(forward);
+                if (keys['KeyD'] || keys['ArrowRight']) moveDir.add(right);
+                if (keys['KeyA'] || keys['ArrowLeft']) moveDir.sub(right);
+                if (moveDir.lengthSq() > 0) moveDir.normalize();
+
+                // Slide-Hop & Bunny-Hop Jump
+                if (keys['Space'] && player.onGround) {
+                    player.vel.y = 12.6;
+                    player.onGround = false;
+                    if (moveDir.lengthSq() > 0) {
+                        // Jumping out of a slide (Shift/C) grants huge Krunker slide-hop boost!
+                        const gain = wantsSlide ? 1.45 : 0.85;
+                        player.bhopChain = Math.min(6.5, player.bhopChain + gain);
+                        if (wantsSlide && player.bhopChain > 2.5) {
+                            document.getElementById('hud-slide-indicator').textContent = `⚡ SLIDE-HOP x${player.bhopChain.toFixed(1)}!`;
+                        }
+                    }
+                } else if (player.onGround && !keys['Space']) {
+                    // Sliding on ground preserves momentum much longer than walking!
+                    const decayRate = wantsSlide ? 1.8 : 6.5;
+                    player.bhopChain = Math.max(0, player.bhopChain - dt * decayRate);
+                    if (player.bhopChain < 0.5) {
+                        document.getElementById('hud-slide-indicator').textContent = '';
+                    }
+                }
+
+                const slowFactor = (player.isShielding || player.isDrawingBow) ? 0.76 : 1.0;
+                const baseMoveSpeed = (cls.speed / 100) * 14.5 * slowFactor;
+                const bhopMultiplier = 1.0 + player.bhopChain * 0.135;
+                const targetSpeed = baseMoveSpeed * bhopMultiplier;
+
+                const accel = player.onGround ? (wantsSlide ? 8.0 : 14.0) : 5.2;
+                player.vel.x = THREE.MathUtils.lerp(player.vel.x, moveDir.x * targetSpeed, accel * dt);
+                player.vel.z = THREE.MathUtils.lerp(player.vel.z, moveDir.z * targetSpeed, accel * dt);
+
+                player.vel.y -= 30.0 * dt;
+                // Drive TPS footfall by actual post-collision translation, not velocity
+                // (bots and players may have high velocity while pressed against walls).
+                const oldTPSX = player.pos.x, oldTPSZ = player.pos.z;
+                resolvePlayerCollisions(dt);
+                const actualGroundTravel = Math.hypot(player.pos.x-oldTPSX, player.pos.z-oldTPSZ);
+                const safeGroundTravel = actualGroundTravel < 3.5 ? actualGroundTravel : 0;
+
+                const horizSpeed = Math.hypot(player.vel.x, player.vel.z);
+                const displaySpeed = Math.round((horizSpeed / 14.5) * cls.speed);
+                const speedEl = document.getElementById('hud-speed');
+                setHudText(speedEl,displaySpeed > 5 ? displaySpeed : 0);
+                setHudClass(speedEl,displaySpeed > 135 ? 'text-sky-300' : displaySpeed > 110 ? 'text-amber-400' : 'text-white');
+
+                frameUiQueue.speed(displaySpeed);
+
+                const isZoomed=updatePlayerCameraFrame(dt,displaySpeed,wantsSlide,safeGroundTravel);
+                updatePlayerViewmodelFrame(dt,horizSpeed,wantsSlide,isZoomed);
+            }
+
+            updateFieldPlayerLoadoutVisual();
 
         }
 
@@ -16371,10 +16399,7 @@ const KTKRoundPerformance = (() => {
 
         }
 
-        function updateArenaBotFrame(dt) {
-            // 5. Existing six arena bots do not run during the 70-soldier battle.
-            if(!meadowBattleMode)bots.forEach(bot => {
-                if (bot.dead) {
+        function updateDeadArenaBot(bot,dt) {
                     // Brief readable collapse, then a clean respawn with restored pose.
                     bot.respawnTimer -= dt;
                     bot.label.style.display = 'none';
@@ -16400,40 +16425,47 @@ const KTKRoundPerformance = (() => {
                         bot.mesh._parts.helmetGroup.visible = true;
                         const spawns = arenaSpawnPool(bot.preferWall);
                         bot.mesh.position.copy(chooseArenaRespawn(spawns, bot, true));
-                        bot.navPath.length = 0;
-                        bot.navGoal = null;
-                        bot.navRefresh = 0;
-                        bot.navStuck = 0;
-                        ArenaBotRecovery.reset(bot.navRecovery);
-                        bot.navLastPosition.copy(bot.mesh.position);
-                        bot.tacticGoal = null;
-                        bot.tacticTargetKey = null;
-                        bot.tacticLastTarget = null;
-                        bot.tacticRefresh = 0;
-                        bot.tacticMode = 'patrol';
+                        resetBotNavigation(bot);
                         bot.mesh.rotation.x = 0;
                         bot.mesh.rotation.z = 0;
                         bot.mesh.scale.set(1, 1, 1);
-                        bot.hitReactionTime = 0;
-                        bot.underFireUntil = 0;
-                        bot.staggerTime = 0;
-                        bot.meleeWindup = 0;
-                        bot.rangedWindup = 0;
-                        bot.windupTargetKey = null;
-                        bot.strikePoseTime = 0;
-                        bot.motionState = ArenaCharacterMotion.createState();
-                        bot.guardTime = 0;
-                        bot.guardParryTime = 0;
-                        bot.guardCooldown = 0;
-                        ArenaBotDuel.reset(bot.duel);
-                        bot.attackTimer = 0.8 + Math.random() * 0.8;
-                        bot.arenaTargetType = null;
-                        bot.arenaTargetId = null;
-                        bot.arenaLockTime = 0;
-                        bot.arenaAggroType = null;
-                        bot.arenaAggroId = null;
-                        bot.arenaAggroUntil = 0;
+                        resetBotCombatRecovery(bot);
+                        clearBotAggro(bot);
                     }
+        }
+
+        function updateArenaBotNameplate(bot,distToPlayer) {
+                // Project bot nameplate in place without temporary frame allocations.
+                const projected = distToPlayer<75 ? botHeadProjection.set(
+                    bot.mesh.position.x, bot.mesh.position.y + 3.4,
+                    bot.mesh.position.z).project(camera):null;
+                if (projected && projected.z < 1.0) {
+                    const sx = (projected.x * 0.5 + 0.5) * window.innerWidth;
+                    const sy = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+                    bot.label.style.display = 'flex';
+                    bot.label.style.left = `${sx}px`;
+                    bot.label.style.top = `${sy}px`;
+                    bot.hpFill.style.width = `${Math.max(0, (bot.hp / bot.maxHp) * 100)}%`;
+                } else {
+                    bot.label.style.display = 'none';
+                }
+        }
+
+        function sampleArenaFrameTelemetry(dt) {
+            // Observations every game-time second; pausing stops updateGame entirely.
+            // Sampling is measurement-only: never influences targeting or damage.
+            telemetrySampleAccumulator += dt;
+            if (telemetrySampleAccumulator >= 1) {
+                ArenaTelemetry.sampleTargets(arenaTelemetry, bots);
+                telemetrySampleAccumulator -= 1;
+            }
+        }
+
+        function updateArenaBotFrame(dt) {
+            // 5. Existing six arena bots do not run during the 70-soldier battle.
+            if(!meadowBattleMode)bots.forEach(bot => {
+                if (bot.dead) {
+                    updateDeadArenaBot(bot,dt);
                     return;
                 }
                 if (bot.staggerTime > 0) {
@@ -16791,29 +16823,10 @@ const KTKRoundPerformance = (() => {
 
                 applyBotMotion(bot, dt, animationTravel, travelSlope);
 
-                // Project bot nameplate in place without temporary frame allocations.
-                const projected = distToPlayer<75 ? botHeadProjection.set(
-                    bot.mesh.position.x, bot.mesh.position.y + 3.4,
-                    bot.mesh.position.z).project(camera):null;
-                if (projected && projected.z < 1.0) {
-                    const sx = (projected.x * 0.5 + 0.5) * window.innerWidth;
-                    const sy = (-projected.y * 0.5 + 0.5) * window.innerHeight;
-                    bot.label.style.display = 'flex';
-                    bot.label.style.left = `${sx}px`;
-                    bot.label.style.top = `${sy}px`;
-                    bot.hpFill.style.width = `${Math.max(0, (bot.hp / bot.maxHp) * 100)}%`;
-                } else {
-                    bot.label.style.display = 'none';
-                }
+                updateArenaBotNameplate(bot,distToPlayer);
             });
 
-            // Observations every game-time second; pausing stops updateGame entirely.
-            // Sampling is measurement-only: never influences targeting or damage.
-            telemetrySampleAccumulator += dt;
-            if (telemetrySampleAccumulator >= 1) {
-                ArenaTelemetry.sampleTargets(arenaTelemetry, bots);
-                telemetrySampleAccumulator -= 1;
-            }
+            sampleArenaFrameTelemetry(dt);
 
         }
 
