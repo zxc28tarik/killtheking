@@ -3,6 +3,7 @@
 - Aktif kaynak `src/live/`; `src/live/game.html` sıralı kaynak bağlantılarını içerir. Önce README'deki ilgili sistemi bul, sadece gereken modülleri oku.
 - `game.html` hangi dosyaların ayrı betik, hangilerinin tek klasik motor betiğinin sıralı parçaları olduğunu belirler. Ortak kapsam, hoisting ve başlatma sırasını koru. Aramayı önce `src/live/` ile sınırla. Yeni kopya/alternatif motor oluşturma.
 - Model gövdeleri: `render/character-*.inc` tek `createBotMesh` fonksiyonuna aittir; parçaları bağımsız betik olarak yükleme. İlgili parçayı düzenle, tamamını bağlama yükleme.
+- Birinci şahıs modelleri sınıf bazlı `render/*-viewmodel.js`; tur koordinasyonu `runtime/round-reset.js`.
 - Ordu motoru: `src/live/army/battle-*.js`, dış API `battle-api.inc`; parçaları ayrı betik olarak yükleme.
 - `index.html` ve `playables/` içindeki güncel HTML türetilmiş, tek dosyalık dağıtımlardır; elle iki ayrı yerde düzenleme. Kaynak değişince normal geliştirmede `node tools/sync_canonical_entrypoint.mjs --write` ile ikisini eşitle. Kullanıcı derleme/test istemiyorsa çalıştırma; eşitleme sınırını açıkça belirt.
 - `src/oyun.js`, diğer eski `src/*.js`, `styles/game.css` ve `recovered/` tarihsel kaynaklar/test bağımlılıklarıdır. Aktif geliştirmede eski kodu temel alma; tarihsel içerikleri sebepsiz silme.

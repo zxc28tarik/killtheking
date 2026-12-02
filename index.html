@@ -9809,7 +9809,7 @@ const KTKCalmUIV25=(()=>{
             return armGroup;
         }
 
-        function buildViewmodels() {
+        function buildKnightViewmodel() {
             // [0] KNIGHT: REALISTIC FORGED ARMING SWORD / RAPIER-HILT BROADSWORDS (Right) + CURVED HEATER SHIELD (Left)
             const swordGroup = new THREE.Group();
             const rightArm0 = createDetailedFirstPersonArm(0x991b1b, false);
@@ -9887,6 +9887,9 @@ const KTKCalmUIV25=(()=>{
             weaponHolder.add(swordGroup);
             viewmodels.push(swordGroup);
 
+        }
+
+        function buildPikemanViewmodel() {
             // [1] PIKEMAN: REALISTIC 1600s TERCIO HALBERD / PARTISAN POLEARM
             const spearGroup = new THREE.Group();
             const rightArm1 = createDetailedFirstPersonArm(0x1d4ed8, false);
@@ -9934,6 +9937,9 @@ const KTKCalmUIV25=(()=>{
             weaponHolder.add(spearGroup);
             viewmodels.push(spearGroup);
 
+        }
+
+        function buildArcherViewmodel() {
             // [2] ARCHER: COMPOSITE RECURVE LONGBOW & BODKIN ARROW
             const bowGroup = new THREE.Group();
             const leftBowArm = createDetailedFirstPersonArm(0x15803d, true);
@@ -9978,6 +9984,9 @@ const KTKCalmUIV25=(()=>{
             weaponHolder.add(bowGroup);
             viewmodels.push(bowGroup);
 
+        }
+
+        function buildMusketViewmodel() {
             // [3] MUSKETEER: ULTRA-DETAILED 1600 FLINTLOCK MUSKET (Octagonal-to-round barrel, Flash Pan, Frizzen, S-Hammer & Flint, Trigger Guard)
             const musketGroup = new THREE.Group();
             const rightArm3 = createDetailedFirstPersonArm(0x78350f, false);
@@ -10100,6 +10109,9 @@ const KTKCalmUIV25=(()=>{
             weaponHolder.add(musketGroup);
             viewmodels.push(musketGroup);
 
+        }
+
+        function buildSecondaryViewmodels() {
             // Secondary Quick Melee Poignard / Bayonet Dagger (Shown on [F] / [V] slash)
             quickDaggerGroup = new THREE.Group();
             const dHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.024, 0.22, 10), darkWoodMat);
@@ -10145,6 +10157,14 @@ const KTKCalmUIV25=(()=>{
             meleeSlashTrailMesh.position.set(0, -0.05, -1.05);
             meleeSlashTrailMesh.rotation.x = Math.PI / 2.2;
             weaponHolder.add(meleeSlashTrailMesh);
+        }
+
+        function buildViewmodels() {
+            buildKnightViewmodel();
+            buildPikemanViewmodel();
+            buildArcherViewmodel();
+            buildMusketViewmodel();
+            buildSecondaryViewmodels();
         }
         buildViewmodels();
 
@@ -14766,21 +14786,7 @@ const KTKCalmUIV25=(()=>{
             for(const id of ['medal-container','score-popup-container'])document.getElementById(id).replaceChildren();
         }
 
-        function resetFreeForAllRound() {
-            const roundSetupStarted=performance.now();
-            clearRoundTransients();
-            resetRoundBarrels(castleMapData,meadowMapData,arenaMap);
-            frameUiQueue.clear();
-            renderSpeedLines(0);
-            KTKNativeArmyMatchFinish.restoreHud(document);
-            KTKBattlefieldVisualV19.setBattleUi(document,meadowBattleMode);
-            hideLiveScoreboard();
-            scoreboardRefreshSeconds = 0;
-            ArenaTelemetry.reset(arenaTelemetry);
-            telemetrySampleAccumulator = 0;
-            resetPlayerRoundState();
-            const safeSpawn = chooseArenaRespawn(arenaSpawnPool(false), null, false);
-            respawnPlayerAt(safeSpawn);
+        function resetArenaBotsForRound() {
             bots.forEach(bot => {
                 const patrolPool=arenaSpawnPool(bot.preferWall);
                 bot.targetPoint=patrolPool[(bot.id+2)%patrolPool.length].clone();
@@ -14829,6 +14835,9 @@ const KTKCalmUIV25=(()=>{
                 bot.arenaAggroId = null;
                 bot.arenaAggroUntil = 0;
             });
+        }
+
+        function setupArmyRound() {
             armyTacticalOpen=false;armyTacticalOverlay.classList.add('hidden');
             // F10 shows the new 624m siege field; Meadow stays at 240.
             armyMapZoom=nativeSiegeMode?312:240;
@@ -14895,6 +14904,25 @@ const KTKCalmUIV25=(()=>{
                 if(meadowBattleVisual)meadowBattleVisual.group.visible=false;
                 for(const bot of bots){bot.mesh.visible=true;bot.dead=false;}
             }
+        }
+
+        function resetFreeForAllRound() {
+            const roundSetupStarted=performance.now();
+            clearRoundTransients();
+            resetRoundBarrels(castleMapData,meadowMapData,arenaMap);
+            frameUiQueue.clear();
+            renderSpeedLines(0);
+            KTKNativeArmyMatchFinish.restoreHud(document);
+            KTKBattlefieldVisualV19.setBattleUi(document,meadowBattleMode);
+            hideLiveScoreboard();
+            scoreboardRefreshSeconds = 0;
+            ArenaTelemetry.reset(arenaTelemetry);
+            telemetrySampleAccumulator = 0;
+            resetPlayerRoundState();
+            const safeSpawn = chooseArenaRespawn(arenaSpawnPool(false), null, false);
+            respawnPlayerAt(safeSpawn);
+            resetArenaBotsForRound();
+            setupArmyRound();
             armyBattleHud.classList.toggle('hidden',!meadowBattleMode);
             nativeSiegePanel.classList.toggle('hidden',!nativeSiegeMode);
             KTKNativeSiegeHud.setMode(nativeSiegeMode);

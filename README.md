@@ -26,6 +26,8 @@ Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map.js`
 
 ### Oyuncu, modeller ve harita kaynakları
 - Durum: `runtime/player-state.js`, `runtime/match-map-state.js`, `runtime/player-view-state.js`. Sınıf geçişi: `runtime/player-class-selection.js`. HUD: `ui/player-hud.js`.
+- Birinci şahıs modelleri: `render/*-viewmodel.js`, `render/secondary-viewmodels.js`, `render/weapon-materials.js`, `render/viewmodel-initialize.js`. Sınıflar sırayla ayrı üretim fonksiyonlarına sahiptir.
+- Oyuncu/bot tur sıfırlama: `runtime/player-life-reset.js`, `ai/arena-bot-round-reset.js`, `army/army-round-setup.js`; koordinatör `runtime/round-reset.js`.
 - Üçüncü şahıs ortak rig: `render/character-*.inc`, tek `createBotMesh` fonksiyonunun sıralı gövdesi. Bot doğuşu: `ai/arena-bot-spawn.js`.
 - Ortam: `render/renderer-setup.js`, `scene-lights.js`, `sky-and-atmosphere.js`; kale ve etkileşimli nesneler `maps/` altında. Kaynak dokular `render/*-texture*.js`.
 - Giriş: `runtime/mouse-input.js`, `keyboard-input.js`, `input-focus.js`, `window-focus.js`. Efektler: `render/particle-pool.js`, `combat-particles.js`, `ui/floating-damage.js`. Çim optimizasyonu `render/grass-*.js`.
