@@ -23,6 +23,18 @@
             if(armyTacticalOpen||arenaMatch.phase==='results')return;
             sfx.init();
             if(arenaMatch.phase==='menu')resetFreeForAllRound();
+            ktkRequestGameLock();
+        }
+        // Both first play and replay wait for actual pointer-lock acquisition.
+        function ktkRequestGameLock(){
+            if(document.pointerLockElement===canvas){
+                if(arenaMatch.phase==='paused'){ArenaMatch.resume(arenaMatch);lastTime=performance.now();}
+                isGameActive=arenaMatch.phase==='playing';
+                ktkMainMenu.hidden=true;
+                ktkMainMenu.setAttribute('aria-hidden','true');
+                return;
+            }
+            isGameActive=false;
             ktkMainMenu.hidden=true;
             ktkMainMenu.setAttribute('aria-hidden','true');
             if(canvas.requestPointerLock){
@@ -33,11 +45,16 @@
             }else ktkMenuLockFailed();
         }
         function ktkMenuLockFailed(){
-            if(document.pointerLockElement===canvas)return;
+            if(document.pointerLockElement===canvas||armyTacticalOpen||
+                (arenaMatch.phase!=='playing'&&arenaMatch.phase!=='paused'))return;
             if(arenaMatch.phase==='playing')ArenaMatch.pause(arenaMatch);
             isGameActive=false;
             ktkMenuSync();
         }
+        // Some browsers signal a rejected lock via an event, not a Promise.
+        document.addEventListener('pointerlockerror',()=>{
+            if(ktkMainMenu.hidden&&!armyTacticalOpen)ktkMenuLockFailed();
+        });
         ktkMenuQuality.value=gameSettings.quality;
         ktkMenuVolume.value=String(gameSettings.volume);
         ktkMenuSensitivity.value=String(gameSettings.sensitivity);

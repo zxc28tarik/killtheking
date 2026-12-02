@@ -1,7 +1,7 @@
         document.getElementById('match-replay-btn').addEventListener('click', () => {
+            if(arenaMatch.phase!=='results')return;
             resetFreeForAllRound();
-            isGameActive = true;
-            if (canvas.requestPointerLock) canvas.requestPointerLock();
+            ktkRequestGameLock();
         });
         // Optional local diagnostic export after a round; no network or gameplay mutation.
         document.getElementById('match-qa-export-btn').addEventListener('click', () => {

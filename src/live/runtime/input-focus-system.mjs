@@ -17,7 +17,7 @@
         }
 
         function suspendGameForWindowFocus(deps){
-            const {clearPlayerCombatInput,kissArmyBlockedKeys,kissArmyReturnMessage,arenaMatch,armyTacticalOverlay,ArenaMatch,document,canvas}=deps;
+            const {clearPlayerCombatInput,kissArmyBlockedKeys,kissArmyReturnMessage,arenaMatch,armyTacticalOverlay,ArenaMatch,document,canvas,ktkMenuSync}=deps;
             clearPlayerCombatInput();
             kissArmyBlockedKeys.clear();deps.kissArmyReturning=false;kissArmyReturnMessage.hidden=true;
             if (arenaMatch.phase !== 'playing') return;
@@ -26,6 +26,8 @@
             ArenaMatch.pause(arenaMatch);
             deps.isGameActive=false;
             deps.activeWeaponSwing=null;
+            // No pointerlockchange is emitted if the tactical map already released it.
+            ktkMenuSync();
             if(document.pointerLockElement===canvas&&document.exitPointerLock)
                 document.exitPointerLock();
         }

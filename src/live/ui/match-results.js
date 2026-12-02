@@ -1,6 +1,12 @@
         function showMatchResults() {
-            hideLiveScoreboard();
             const result = ArenaMatch.finish(arenaMatch, player, bots);
+            // Tactical commands may keep the battle running without pointer lock.
+            // Clear that interface before displaying results or starting a replay.
+            if(armyTacticalOpen)finishArmyTacticalReturn();
+            else clearPlayerCombatInput();
+            kissArmyBlockedKeys.clear();
+            isGameActive=false;
+            activeWeaponSwing=null;
             if(meadowBattleMode&&meadowBattleState){
                 const summary=ArenaArmyBattle.snapshot(meadowBattleState);
                 KTKNativeArmyMatchFinish.decorate(arenaMatch,result,summary,nativeSiegeMode,
@@ -33,7 +39,6 @@
                         ' asker • '+unit.kills+' etkisiz hâle getirilen düşman';
                     matchResultsTable.appendChild(row);
                 }
-                isGameActive=false;
                 armyBattleHud.classList.add('hidden');
                 matchResultsOverlay.classList.remove('hidden');
                 KTKNativeArmyMatchFinish.showResults(document);
@@ -56,9 +61,6 @@
                 teamResults.textContent = 'MAVİ '+teamResult.scores.blue+
                     ' — '+teamResult.scores.red+' KIRMIZI';
             }
-            isGameActive = false;
-            activeWeaponSwing = null;
-            Object.keys(keys).forEach(key => { keys[key] = false; });
             matchResultsTable.replaceChildren();
             matchWinnerTitle.textContent = arenaMode === 'tdm'
                 ? (teamResult.winner === 'draw' ? '🤝 TAKIMLAR BERABERE!'

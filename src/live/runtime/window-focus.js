@@ -1,5 +1,5 @@
         function suspendUnfocusedGame(){
-            return suspendGameForWindowFocus({clearPlayerCombatInput,kissArmyBlockedKeys,kissArmyReturnMessage,arenaMatch,armyTacticalOverlay,ArenaMatch,document,canvas,
+            return suspendGameForWindowFocus({clearPlayerCombatInput,kissArmyBlockedKeys,kissArmyReturnMessage,arenaMatch,armyTacticalOverlay,ArenaMatch,document,canvas,ktkMenuSync,
                 set kissArmyReturning(value){kissArmyReturning=value;},
                 set armyTacticalOpen(value){armyTacticalOpen=value;},
                 set isGameActive(value){isGameActive=value;},

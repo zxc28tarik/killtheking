@@ -5,7 +5,6 @@ import { formationOffset } from './battle-formations.mjs'; // KTK_MODULE_ONLY
 import { routeSegmentClear, planSquadRoute } from './battle-commands-and-routes.mjs'; // KTK_MODULE_ONLY
 import { nearestEnemy, updatePersonalTactics } from './battle-soldier-behavior.mjs'; // KTK_MODULE_ONLY
 import { strike, firstBodyBeforePlayer, strikePlayer } from './battle-damage-and-hit-resolution.mjs'; // KTK_MODULE_ONLY
-import { step } from './battle-simulation.mjs'; // KTK_MODULE_ONLY
  function updateSoldierBatch(state,dt,nextRank,activeRank){
   for(const soldier of state.soldiers){
    if(!soldier.alive)continue;

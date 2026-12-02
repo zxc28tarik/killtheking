@@ -1,5 +1,7 @@
         function resetFreeForAllRound() {
             const roundSetupStarted=performance.now();
+            if(armyTacticalOpen)finishArmyTacticalReturn();
+            kissArmyBlockedKeys.clear();
             clearRoundTransients();
             resetRoundBarrels(castleMapData,meadowMapData,arenaMap);
             frameUiQueue.clear();

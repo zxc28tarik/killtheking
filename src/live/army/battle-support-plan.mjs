@@ -2,7 +2,6 @@ import { BOUNDS, clamp, dist, isRanged, frontDir } from './battle-config.mjs'; /
 import { pointBlocked } from './battle-commands-and-routes.mjs'; // KTK_MODULE_ONLY
 import { teamMembers } from './battle-team-planning.mjs'; // KTK_MODULE_ONLY
 import { nearestEnemy } from './battle-soldier-behavior.mjs'; // KTK_MODULE_ONLY
-import { step } from './battle-simulation.mjs'; // KTK_MODULE_ONLY
  // Geometry is recomputed at decision cadence; the move-level escort uses
  // live positions to avoid a stale guard post while the shooters retreat.
  function interpositionPoint(shooter,attacker,distance=15){

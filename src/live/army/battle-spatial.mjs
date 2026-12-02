@@ -1,5 +1,4 @@
 import { dist, isRanged, CLOSE_THREAT } from './battle-config.mjs'; // KTK_MODULE_ONLY
-import { step } from './battle-simulation.mjs'; // KTK_MODULE_ONLY
  // G2.3: a rebuilt, tick-local fixed grid for SHORT-RANGE soldier lookups.
  // Large-range weapon raycasts retain the authoritative full-body scan.
  const GRID_CELL=12;
