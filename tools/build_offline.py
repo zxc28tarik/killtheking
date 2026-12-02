@@ -41,16 +41,15 @@ def main():
                         help="Only for reconstructing the archived October 2026 arena source")
     args = parser.parse_args()
     if not args.legacy:
-        # Main / release MUST match the same single native G5.4 FPS and three
-        # battle maps as the repo entrypoint; no old S3D1 three-iframe bundle.
-        candidate = ROOT / "playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html"
+        # The tracked offline outputs are generated from src/live, not recovered sources.
+        candidate = ROOT / "index.html"
         out = (ROOT / args.out).resolve()
         if not out.is_relative_to(ROOT):
             raise RuntimeError("Refusing output outside repository")
         subprocess.run(["node", "tools/sync_canonical_entrypoint.mjs", "--check"], cwd=ROOT, check=True)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(candidate.read_bytes())
-        print(f"Built UI32 playable HTML: {out}, bytes={out.stat().st_size}")
+        print(f"Built canonical playable HTML: {out}, bytes={out.stat().st_size}")
         return
 
     # Historical mode is explicitly opt-in. The canonical build above is the default.

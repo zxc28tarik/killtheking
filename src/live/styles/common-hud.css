@@ -1,0 +1,14 @@
+
+
+body:not(.ktk-kiss-debug) :is(#kiss-debug-telemetry,#kiss-debug-speed,#match-qa-export-btn){display:none!important}
+#kiss-motion-row:has(#hud-slide-indicator:empty){display:none}
+body.ktk-kiss-debug #kiss-motion-row{display:flex}
+#hud-slide-indicator:empty{display:none}
+#kiss-health-panel{width:clamp(120px,23vw,270px)}
+#kiss-weapon-panel{min-width:0!important;width:clamp(125px,24vw,260px);max-width:42vw;overflow-wrap:anywhere}
+#kiss-weapon-panel #hud-ability-badge{white-space:normal}
+
+#kiss-class-notice[hidden]{display:none!important}
+#kiss-class-notice{font:600 12px system-ui;padding:6px 10px;text-align:center}
+#medal-container .medal-anim,#kill-feed>div{border-width:1px!important;box-shadow:none!important;font-size:11px!important}
+#score-popup-container>div{font-size:14px!important;font-style:normal!important}

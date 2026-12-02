@@ -1,15 +1,8 @@
-# KTK — ANA KURAL 00: Kullanıcının güncel kararı üstündür
-30 Kasım 2026 — Oyun sahibi tarafından verilen proje kuralı.
-
-**Kill the King projesinde dokunulamaz hiçbir oyun içeriği, dosya, belge, kural, tasarım, mekanik, test, varlık, dal veya eski onay yoktur. Kullanıcının en güncel açık talimatı, önceki tüm proje kararlarından ve koruma hükümlerinden üstündür.**
-
-1. Kullanıcı bir şeyi sil dediğinde istenen kapsamda gerçekten sil; görünmez yapmak, CSS ile gizlemek, devre dışı bırakıp aktif kaynakta tutmak veya başka bir katmanla örtmek silme değildir.
-2. Kullanıcı eski bir menüyü ya da sistemi sıfırdan değiştirmek isterse eski uygulamanın ilgili HTML, CSS, JavaScript, varlık, kontrol, bağlantı ve artık kullanılmayan bağımlılıklarını kaldır. Yalnız yeni tasarımın gerçekten gerektirdiği ortak motor arayüzlerini, eski menüden bağımsız biçimde yeniden bağla.
-3. Eski karar, "onaylı", "korunacak", "değişmez", "immutable", arşiv, AI dondurması, test veya belge, daha yeni açık kullanıcı talimatını engelleyemez. Önceki tercihlerin geçerliliği, kullanıcı onları değiştirmediği sürece devam eder.
-4. Yeni kararın kapsamıyla çelişen testleri ve belgeleri yeni sözleşmeye uygun olarak güncelle; silinen özelliği test uğruna geri getirme. İlgisiz çalışan sistemlerin regresyon testlerini koru. Test sonucunu uydurma.
-5. Değişiklik kapsamını güncel ana dal, kanonik HTML, indirilebilir çıktı ve ilgili belgeler arasında tutarlı uygula. Eski sürümü güncel diye dağıtma. Silme doğrulamasında hem kaynak hem gerçek çalışma zamanı kontrol edilir.
-6. Açık talimat dışında ilgisiz verileri silme. Git geçmişi veya uzak dal silme gibi ayrı işlemlerde kullanıcının belirttiği kapsamı esas al; aktif kaynaktan silmek, geçmişteki Git nesnelerini silmekle aynı şey değildir.
-7. Bu proje kuralı, önceki proje belgelerindeki aksi hükümleri geçersiz kılar. Kullanıcı bu kuralı da değiştirebilir. Bir işlemi yapamıyorsan gerçek teknik engeli belirt; geçmiş bir tasarım kararını engel olarak kullanma.
-
-## Uygulama önceliği
-Başlangıç menüsünde kullanıcının silinmesini istediği eski görselleri ve menü katmanlarını korumaya yönelik önceki kararlar yeniden değerlendirilmelidir. Yeni talimatla çelişen eski görseli, stili veya testi sırf önceden onaylandığı için geri yükleme. Yeni menünün somut kabulü ayrı bir uygulama ve tarayıcı testi gerektirir; bu kuralın eklenmesi tek başına menüyü düzeltmiş sayılmaz.
+# Kill the King — Codex
+- Kullanıcının en güncel açık kararı önceki tüm proje kararlarından üstündür. Silme talebinde ilgili aktif kodu gerçekten kaldır; gizleme. İlgisiz özellikleri, varlıkları, geçmişi ve test altyapısını koru.
+- Aktif kaynak `src/live/`; `src/live/game.html` sıralı kaynak bağlantılarını içerir. Önce README'deki ilgili sistemi bul, sadece gereken modülleri oku.
+- `src/live/runtime/` klasik betiğin sıralı parçalarıdır; ortak kapsam ve başlatma sırası korunmalıdır. Bağımsız yardımcı modüller diğer alt klasörlerdedir. Yeni kopya/alternatif motor oluşturma.
+- `index.html` ve `playables/` içindeki güncel HTML türetilmiş, tek dosyalık dağıtımlardır; elle iki ayrı yerde düzenleme. Kaynak değişince normal geliştirmede `node tools/sync_canonical_entrypoint.mjs --write` ile ikisini eşitle. Kullanıcı derleme/test istemiyorsa çalıştırma; eşitleme sınırını açıkça belirt.
+- `src/oyun.js`, diğer eski `src/*.js`, `styles/game.css` ve `recovered/` tarihsel kaynaklar/test bağımlılıklarıdır. Aktif geliştirmede eski kodu temel alma; tarihsel içerikleri sebepsiz silme.
+- Test, derleme ve Actions yalnız kullanıcı izin verdiğinde çalıştırılır. Sonuç uydurma. Mevcut testler korunur; açık kullanıcı değişiklikleriyle çelişen testler gerektiğinde güncellenir.
+- Büyük, ilişkili değişiklikleri güncel çalışma dalına güvenli commit et; kullanıcı değişikliklerini ezme. Yeni yönetim/rapor katmanı üretme.

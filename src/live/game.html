@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kill the King</title>
+    
+    
+    <script>
+{{KTK:vendor/three-r128.js}}
+</script>
+    
+    <style>{{KTK:src/live/styles/base.css}}</style>
+<style id="ktk-kiss-a01">{{KTK:src/live/styles/common-hud.css}}</style>
+<style id="ktk-kiss-b-arena">{{KTK:src/live/styles/arena-hud.css}}</style>
+<style id="ktk-kiss-c-meadow">{{KTK:src/live/styles/meadow-hud.css}}</style>
+<style id="ktk-kiss-c06-c10">{{KTK:src/live/styles/meadow-tactical-hud.css}}</style>
+<style id="ktk-kiss-d01-d05">{{KTK:src/live/styles/siege-command-hud.css}}</style>
+<style id="ktk-kiss-d06-d10">{{KTK:src/live/styles/siege-vehicle-hud.css}}</style>
+
+<style id="ktk-main-menu-style">{{KTK:src/live/styles/main-menu.css}}</style>
+</head>
+<body class="relative w-full h-full overflow-hidden text-white">
+<script>{{KTK:src/live/core/startup-diagnostics.js}}</script>
+
+    <!-- 3D Three.js Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- New minimal home menu. No class, map, duration or retired startup selector. -->
+    <section id="ktk-main-menu" role="dialog" aria-modal="true" aria-labelledby="ktk-main-menu-title">
+      <div class="ktk-menu-shell">
+        <div id="ktk-menu-home">
+          <div class="ktk-menu-eyebrow">ORTA ÇAĞ SAVAŞI</div>
+          <h1 id="ktk-main-menu-title">KILL THE KING</h1>
+          <div class="ktk-menu-rule"></div>
+          <p class="ktk-menu-intro">Kılıcını kuşan. Arenaya gir ve savaş.</p>
+          <div class="ktk-menu-actions">
+            <button type="button" id="ktk-menu-play" class="ktk-primary">OYNA</button>
+            <button type="button" id="ktk-menu-settings">AYARLAR</button>
+            <button type="button" id="ktk-menu-help">KONTROLLER</button>
+          </div>
+          <p class="ktk-menu-footer">ESC — DURAKLAT · TAB — SKOR</p>
+        </div>
+        <div id="ktk-menu-class-panel" hidden>
+          <div class="ktk-menu-eyebrow">SAVAŞA HAZIRLAN</div>
+          <h2 class="ktk-menu-panel-title">KARAKTER SEÇİMİ</h2>
+          <p class="ktk-class-subtitle">Oynamak istediğin sınıfı seç.</p>
+          <div class="ktk-class-grid" role="group" aria-label="Karakter sınıfları">
+            <button type="button" class="ktk-class-choice" data-ktk-class="0" aria-pressed="false">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5V35M19 11l5-6 5 6M14 29h20M21 36h6M24 35v7"/><path d="M8 9l9 3v9c0 7-4 11-9 13C3 32 1 28 1 21v-9z" transform="translate(6 3) scale(.62)"/></svg>
+              <span class="ktk-class-copy"><strong>ŞÖVALYE</strong><small>Kılıç · Kalkan</small></span>
+              <span class="ktk-class-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="ktk-class-choice" data-ktk-class="1" aria-pressed="false">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 39 36 10"/><path d="m35 4 8 2-2 8-8 2 2-12Z"/><path d="m13 32 5 5M20 25l5 5"/><path d="m5 40 5 3"/></svg>
+              <span class="ktk-class-copy"><strong>PİYADE</strong><small>Kargı · Yakın dövüş</small></span>
+              <span class="ktk-class-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="ktk-class-choice" data-ktk-class="2" aria-pressed="false">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4c27 12 27 28 0 40M10 4v40M13 24h30m-7-5 7 5-7 5"/></svg>
+              <span class="ktk-class-copy"><strong>OKÇU</strong><small>Yay · Uzak menzil</small></span>
+              <span class="ktk-class-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="ktk-class-choice" data-ktk-class="3" aria-pressed="false">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 16h40M17 12h26M19 16l-4 14-9 10H2l7-17 8-7M20 23l7 5M29 9v7M37 13v3"/></svg>
+              <span class="ktk-class-copy"><strong>TÜFEKÇİ</strong><small>Tüfek · Ateşli silah</small></span>
+              <span class="ktk-class-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+          <p class="ktk-class-detail" id="ktk-class-detail" aria-live="polite"></p>
+          <div class="ktk-class-actions">
+            <button type="button" id="ktk-class-back" class="ktk-secondary">GERİ</button>
+            <button type="button" id="ktk-class-confirm" class="ktk-primary">SAVAŞA BAŞLA</button>
+          </div>
+        </div>
+        <div id="ktk-menu-settings-panel" hidden>
+          <h2 class="ktk-menu-panel-title">AYARLAR</h2>
+          <label for="ktk-menu-quality">Görüntü kalitesi</label>
+          <select id="ktk-menu-quality">
+            <option value="low">Düşük</option><option value="medium">Orta</option><option value="high">Yüksek</option>
+          </select>
+          <label for="ktk-menu-volume">Ses seviyesi</label>
+          <input type="range" id="ktk-menu-volume" min="0" max="1" step=".05" value=".8">
+          <label for="ktk-menu-sensitivity">Fare hassasiyeti</label>
+          <input type="range" id="ktk-menu-sensitivity" min=".3" max="2.5" step=".1" value="1">
+          <button type="button" class="ktk-menu-back">GERİ</button>
+        </div>
+        <div id="ktk-menu-help-panel" hidden>
+          <h2 class="ktk-menu-panel-title">KONTROLLER</h2>
+          <p class="ktk-menu-help"><strong>W A S D</strong> — Hareket
+            <br><strong>Fare</strong> — Bakış ve nişan
+            <br><strong>Sol tık</strong> — Saldırı
+            <br><strong>Sağ tık</strong> — Nişan / savunma
+            <br><strong>Space</strong> — Zıpla
+            <br><strong>Tab</strong> — Skor tablosu
+            <br><strong>Esc</strong> — Duraklat</p>
+          <button type="button" class="ktk-menu-back">GERİ</button>
+        </div>
+      </div>
+    </section>
+<!-- High-Speed Anime/Krunker Speed Lines Overlay Canvas -->
+    <canvas id="speed-lines-canvas" class="fixed inset-0 w-full h-full z-10"></canvas>
+
+    <!-- Ambient Cinematic Vignette -->
+    <div id="cinematic-vignette" class="fixed inset-0 z-10"></div>
+
+    <!-- Damage, ADS & Shield Vignettes -->
+    <div id="damage-overlay" class="fixed inset-0 opacity-0 z-10"></div>
+    <div id="ads-overlay" class="fixed inset-0 opacity-0 z-10"></div>
+    <div id="shield-overlay" class="fixed inset-0 opacity-0 z-10"></div>
+
+    <!-- Added: weighty, short-lived hit confirmation layers -->
+    <div id="impact-vignette" aria-hidden="true"></div>
+    <div id="impact-text" aria-hidden="true"></div>
+
+    <section id="native-siege-panel" class="hidden fixed right-3 top-24 z-30 rounded-xl border border-amber-400/70 bg-slate-950/90 p-3 text-xs text-white shadow-xl" style="position:fixed;top:96px;right:12px;z-index:36;width:min(312px,95vw);max-height:calc(100vh - 112px);overflow:auto;padding:12px;background:rgba(2,6,23,.94);border:1px solid rgba(245,158,11,.8);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);color:white;pointer-events:auto">
+      <div class="text-amber-300 font-black tracking-wider">Kuşatma hedefi</div>
+      <details id="kiss-siege-tech" hidden><summary>Teknik kuşatma raporu</summary><div id="native-siege-stats" class="mt-2 text-slate-200" role="status">Kuşatma hazırlanıyor</div></details><div id="kiss-siege-commands" hidden><strong>Genel kuşatma emirleri</strong><p class="text-xs text-slate-300">Araç görevleri ilgili dost bölüklere verilir. F9 kılıçlı ve mızraklı birlikleri yönlendirir. Kişisel emirler yalnız kendi bölüğün içindir.</p>
+      <div id="kiss-siege-vehicles" aria-label="Kuşatma araçları">
+        <div data-kiss-vehicle="tower"><strong>▣ Kuşatma kulesi</strong><progress max="400" value="400" aria-label="Kule dayanıklılığı"></progress><span data-kiss-hp>400/400</span><span data-kiss-state>Emir bekliyor</span></div>
+        <div data-kiss-vehicle="ram"><strong>━ Koçbaşı</strong><progress max="340" value="340" aria-label="Koçbaşı dayanıklılığı"></progress><span data-kiss-hp>340/340</span><span data-kiss-state>Emir bekliyor</span></div>
+        <div data-kiss-vehicle="cat"><strong>◉ Mancınık</strong><progress max="280" value="280" aria-label="Mancınık dayanıklılığı"></progress><span data-kiss-hp>280/280</span><span data-kiss-state>Emir bekliyor</span></div>
+      </div><div class="flex gap-2 mt-2 flex-wrap">
+        <button id="native-siege-tower-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">F6 · Kılıçlı → Kuşatma Kulesi</button>
+        <button id="native-siege-ram-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">F7 · Mızrakçı → Koçbaşı</button>
+        <button id="native-siege-cat-order" type="button" class="rounded border border-amber-500 bg-amber-950 px-2 py-2">F8 · Okçu → Mancınık</button>
+        <button id="native-siege-assault-order" type="button" disabled class="rounded border border-amber-500 bg-amber-950 px-2 py-2 disabled:opacity-40">F9 · Kapı açılınca iç avluya hücum</button></div><p id="kiss-siege-assault-condition">İç avluya hücum emri kapı açıldığında kullanılabilir.</p><div id="native-siege-notice" class="mt-2 text-sky-200" role="status">Kuşatma emrini seç.</div></div>
+    </section>
+    <style id="ktk-native-siege-control-style">{{KTK:src/live/styles/siege-controls.css}}</style>
+    <!-- Full symmetrical meadow battle: one player-led squad plus seven AI commanders. -->
+    <div id="meadow-army-hud" class="hidden fixed left-3 bottom-12 z-30 rounded-lg border border-amber-400/60 bg-slate-950/90 px-3 py-2 text-xs shadow-lg" style="position:fixed;left:12px;bottom:112px;z-index:34;max-width:min(530px,96vw);max-height:min(52vh,490px);overflow:auto;pointer-events:auto">
+        <div class="font-black text-amber-300 tracking-wide"><span id="kiss-army-hud-title">⚔️ G5.4 • MEYDAN / KALE • AYNI OYUN MOTORU</span></div>
+        <div class="mt-1 font-black"><span class="text-sky-300">MAVİ <span id="meadow-army-blue-count">70</span></span> — <span class="text-rose-300">KIRMIZI <span id="meadow-army-red-count">70</span></span></div>
+        <div id="meadow-army-own-name" class="mt-1 font-bold text-yellow-200"></div>
+        <div id="meadow-army-own-status" class="text-emerald-300"></div>
+        <details id="kiss-army-orders" class="mt-2" open><summary class="cursor-pointer text-amber-300 font-black">Kişisel bölük emirleri ve dizilişler</summary><p id="yt06-personal-scope" class="text-xs text-slate-300"></p>
+          <div class="mt-1 text-sky-300">Hareket emirleri</div>
+          <div class="army-commands">
+           <button data-army-order="follow">G · Takip</button><button data-army-order="hold">J · Mevzi tut</button>
+           <button data-army-order="advance">K · İlerle</button><button data-army-order="charge">L · Hücum</button>
+           <button data-army-order="retreat">U · Çekil</button><button data-army-order="flank">Y · Kanat</button>
+           <button data-army-order="skirmish">N · Taciz</button><button id="kiss-meadow-position-duplicate" data-army-order="position">T · Haritadan hedef</button>
+          </div>
+          <div class="mt-1 text-sky-300">Dizilişler</div>
+          <div class="army-commands">
+           <button data-army-formation="line">Z · Saf</button><button data-army-formation="column">X · Kol</button>
+           <button data-army-formation="square">O · Kare</button><button data-army-formation="wedge">B · Kama</button>
+           <button data-army-formation="loose">M · Dağınık</button><button data-army-formation="shield">I · Kalkan duvarı</button>
+          </div>
+          <div class="mt-1 text-sky-300">Saf aralığı (sadece senin birliğin)</div>
+          <div class="army-commands">
+           <button data-army-spacing="0.7">Sık</button><button data-army-spacing="1">Normal</button>
+           <button data-army-spacing="1.4">Geniş</button>
+           <button id="army-open-map">T · Taktik harita</button>
+          </div>
+          <div id="army-command-progress" class="mt-1 text-lime-300" role="status">Emir durumu: hazır</div>
+          <div id="kiss-army-fire-group"><div class="mt-1 text-sky-300">Tüfekçi / Okçu ateşi</div><div class="army-commands">
+           <button data-army-fire="free">7 · Serbest</button><button data-army-fire="volley">8 · Toplu ateş</button>
+           <button data-army-fire="hold">9 · Ateşi kes</button>
+          </div></div>
+          <div class="mt-1 text-gray-400">Oyunda T ile taktik haritayı aç. Haritada hedef veya yön seç; Esc ile oyuna dön. Saf aralığı için [ ve ] tuşlarını kullan.</div>
+        </details>
+        <div id="kiss-meadow-map-hint" hidden>T · Taktik harita</div><details id="kiss-army-intel" class="mt-2"><summary class="cursor-pointer font-bold text-amber-300">Birlik ayrıntıları</summary><div id="kiss-army-diagnostics" class="text-xs text-slate-300"></div>
+          <div id="meadow-army-hud-rows" class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1"></div>
+        </details>
+    </div>
+
+    <!-- In-game tactical map is a real interactive world-coordinate command interface. -->
+    <div id="army-tactical-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(3,9,22,.88);pointer-events:auto">
+      <div id="kiss-army-dialog" class="rounded-xl border border-amber-400 bg-slate-900 p-3" style="width:min(540px,96vw);max-height:96vh;overflow:auto;color:#e2e8f0">
+        <div class="flex justify-between items-center gap-2"><strong id="kiss-army-dialog-title" class="text-amber-300">Taktik harita · Senin birliğin</strong><button id="army-map-close" class="army-map-control">Oyuna dön (Esc)</button></div>
+        <div id="kiss-army-tabs" hidden><button type="button" id="kiss-army-tab-orders" class="army-map-control" aria-pressed="false">F10 · Emirler</button><button type="button" id="kiss-army-tab-map" class="army-map-control" aria-pressed="true">T · Harita</button><button type="button" id="kiss-army-tab-intel" class="army-map-control" aria-pressed="false">Birlikler</button></div><div id="kiss-army-return-message" role="status" hidden></div>
+        <div id="kiss-army-command-view" hidden></div><div id="kiss-army-intel-view" hidden></div><div id="kiss-army-map-view">
+        <p class="text-xs my-2">Savaş devam ediyor. Haritadan yalnızca kendi birliğine emir verirsin.</p>
+        <div class="army-commands my-2"><button data-army-map-action="destination" class="selected">Hedef nokta</button>
+        <button data-army-map-zoom="240">Yakın</button><button data-army-map-zoom="420">Orta</button><button data-army-map-zoom="785">Tüm meydan</button></div>
+        <details id="kiss-map-advanced" open><summary>Rota, yön ve düşman hedefi</summary><div class="army-commands my-2">
+          <button data-army-map-action="waypoint">Sıraya yol noktası ekle</button>
+          <button id="army-map-clear-waypoints">Bekleyen noktaları sil</button>
+          <button data-army-map-action="facing">Bakış yönü</button>
+          <button data-army-map-action="enemy">Düşman bölüğü seç</button>
+          <button id="army-map-clear-facing">Yön kilidini kaldır</button></div></details><details id="kiss-map-formation" open><summary>Diziliş ayarları</summary><div class="army-commands my-2 flex flex-wrap gap-1 items-center" aria-label="Diziliş genişliği ve sıra derinliği">
+          <span class="text-xs">Saf genişliği:</span>
+          <button id="army-frontage-minus">−</button><strong id="army-frontage-value">—</strong><button id="army-frontage-plus">+</button>
+          <span class="text-xs ml-2">Sıra derinliği:</span>
+          <button data-army-depth="0.7">Dar</button>
+          <button data-army-depth="1">Normal</button>
+          <button data-army-depth="1.4">Derin</button>
+        </div></details>
+        <canvas id="army-tactical-canvas" width="460" height="460" role="img" aria-label="Meydan savaşı taktik haritası, çoklu yol noktaları ve birlik yönü seçimi" style="display:block;width:100%;max-width:460px;aspect-ratio:1;margin:auto;background:#1d3929;border:1px solid #7a995c;cursor:crosshair"></canvas>
+        <div id="kiss-siege-map-key" hidden>▣ Kule · ━ Koçbaşı · ◉ Mancınık · ◇ Kapı · Yeşil tarama: hâkimiyet alanı · Kahverengi: engel/sur</div><div id="kiss-army-legend" hidden aria-label="Harita simgeleri"><span><b style="color:white">▲</b> Sen</span><span><b style="color:#fbbf24">◆</b> Birliğin</span><span><b style="color:#60a5fa">■</b> Dost</span><span><b style="color:#fb7185">●</b> Düşman</span><span><b style="color:#fde047">⊕</b> Hedef</span><span>Etiket: sınıf · kalan asker (T tüfek, M mızrak, O okçu, K kılıç)</span></div><div id="army-map-message" class="text-xs text-lime-300 mt-2" role="status">Haritaya tıklayarak emir ver. Çoklu rota için “Sıraya yol noktası ekle”yi kullan.</div><div id="yt06-map-progress" class="text-xs text-lime-300 mt-1" role="status"></div></div>
+      </div>
+    </div>
+
+    <!-- Floating Bot Health Bars, Barrel Labels & Floating Damage Numbers -->
+    <div id="world-labels-container" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+    <div id="damage-numbers-container" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+    <!-- Shared KISS-A battle HUD -->
+    <div id="hud" class="fixed inset-0 pointer-events-none z-20 flex flex-col justify-between p-3 sm:p-5">
+
+        <!-- Radar, match timer, combat notifications -->
+        <div class="flex justify-between items-start w-full gap-2">
+            
+            <!-- Top-Left: Live Radar + Timer & Stats -->
+            <div class="flex items-start gap-2.5">
+                <!-- Live Minimap / Radar -->
+                <div id="kiss-arena-radar" class="hud-box p-1.5 rounded-lg flex flex-col items-center">
+                    <canvas aria-label="Radar: oyuncu yeşil ok, düşman kırmızı daire, takım arkadaşı mavi kare" id="radar-canvas" width="104" height="104" class="rounded bg-slate-950/90 border border-white/15"></canvas>
+                    <div id="kiss-arena-radar-label" class="text-[10px] font-extrabold text-amber-400 tracking-wider mt-0.5 krunker-text">RADAR</div>
+                </div>
+
+                <!-- Timer, FPS & K/D/Streak -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2">
+                        <div id="kiss-arena-timer" class="hud-box px-3 py-1.5 rounded flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block shadow-[0_0_8px_#f59e0b]"></span>
+                            <span id="kiss-arena-timer-label" class="text-base sm:text-lg font-bold tracking-wider krunker-text text-gray-100">SÜRE</span>
+                            <span id="hud-timer" class="text-lg sm:text-2xl font-extrabold text-amber-400 krunker-text">04:00</span>
+                        </div>
+                        <div id="kiss-debug-telemetry" class="hud-box px-2.5 py-1 rounded text-xs font-bold leading-tight krunker-text">
+                            <div class="text-lime-400"><span id="hud-fps">60</span> FPS</div>
+                            <div id="hud-lighting-badge" class="text-amber-300">🌅 GÜN BATIMI [H]</div>
+                        </div>
+                    </div>
+                    <div id="kiss-personal-score" class="hud-box px-3 py-1.5 rounded text-xs sm:text-sm font-bold tracking-wide krunker-text text-gray-200 leading-tight">
+                        <div class="flex gap-3 mt-1 text-xs sm:text-sm">
+                            <span class="text-emerald-400">LEŞ: <strong id="hud-kills">0</strong></span>
+                            <span class="text-rose-400">ÖLÜM: <strong id="hud-deaths">0</strong></span>
+                            <span id="kiss-arena-streak" data-kiss-zero-streak="true" class="text-amber-300">SERİ: <strong id="hud-streak">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center relative">
+                <!-- Animated Medal Container -->
+                <div id="medal-container" class="mt-2 flex flex-wrap justify-center gap-2 max-w-md"></div>
+            </div>
+
+            <!-- Top-Right: Kill Feed -->
+            <div id="kill-feed" class="flex flex-col items-end gap-1.5 max-w-xs sm:max-w-md"></div>
+        </div>
+
+        <!-- CENTER: Crosshair, Bow Charge Arc, Hitmarker, Multi-Stage Reload Bar & Score Popups -->
+        <div class="fixed inset-0 pointer-events-none flex items-center justify-center">
+            <!-- Dynamic Crosshair -->
+            <div id="crosshair" class="relative w-9 h-9 flex items-center justify-center transition-transform duration-75">
+                <div id="ch-top" class="absolute -top-1 w-0.5 h-2.5 bg-white border border-black transition-all duration-75"></div>
+                <div id="ch-bot" class="absolute -bottom-1 w-0.5 h-2.5 bg-white border border-black transition-all duration-75"></div>
+                <div id="ch-left" class="absolute -left-1 h-0.5 w-2.5 bg-white border border-black transition-all duration-75"></div>
+                <div id="ch-right" class="absolute -right-1 h-0.5 w-2.5 bg-white border border-black transition-all duration-75"></div>
+                <div id="ch-dot" class="w-1.5 h-1.5 bg-amber-400 rounded-full border border-black"></div>
+            </div>
+
+            <!-- Hitmarker -->
+            <div id="hitmarker" class="relative w-8 h-8 opacity-0 transition-opacity duration-75">
+                <div class="hitmarker-line" style="top: 4px; left: 0px; transform: rotate(45deg);"></div>
+                <div class="hitmarker-line" style="top: 4px; right: 0px; transform: rotate(-45deg);"></div>
+                <div class="hitmarker-line" style="bottom: 4px; left: 0px; transform: rotate(-45deg);"></div>
+                <div class="hitmarker-line" style="bottom: 4px; right: 0px; transform: rotate(45deg);"></div>
+            </div>
+
+            <!-- Bow Draw / Ability Charge Bar under Crosshair -->
+            <div id="bow-charge-ui" class="hidden absolute mt-14 flex flex-col items-center">
+                <div id="bow-charge-label" class="text-[11px] font-extrabold tracking-widest text-emerald-300 krunker-text mb-0.5 uppercase">
+                    YAY GERİLİYOR: %0
+                </div>
+                <div class="w-28 h-2.5 bg-black/85 border border-white/30 rounded overflow-hidden p-0.5">
+                    <div id="bow-charge-fill" class="h-full bg-emerald-400 transition-none" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Multi-Stage 1600 Musket Reload Indicator -->
+            <div id="reload-indicator" class="hidden absolute mt-16 flex flex-col items-center">
+                <div id="reload-stage-text" class="text-xs font-extrabold tracking-widest text-amber-300 krunker-text mb-1 uppercase">
+                    1/3 BARUT DÖKÜLÜYOR...
+                </div>
+                <div class="w-36 h-3 bg-black/85 border border-white/30 rounded overflow-hidden p-0.5">
+                    <div id="reload-bar-fill" class="h-full bg-amber-400 transition-none" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Center Score Popup Container -->
+            <div id="score-popup-container" class="absolute mt-28 flex flex-col items-center gap-1"></div>
+        </div>
+
+        <!-- BOTTOM SECTION: Chat + HP/Speed/Slide (Left) & Weapon/Ability/Classes (Right) -->
+        <div class="flex justify-between items-end w-full gap-4">
+            
+            <!-- Health and optional diagnostics -->
+            <div id="kiss-health-panel" class="flex flex-col gap-2.5 w-64 sm:w-80">
+                <!-- Health & Speedometer Box -->
+                <div class="hud-box rounded p-3 flex flex-col gap-2">
+                    <div class="flex justify-between items-center text-sm sm:text-base font-extrabold krunker-text">
+                        <span>CAN: <span id="hud-hp-text" class="text-lime-400">100 / 100</span></span>
+                        <span id="hud-status-badge" class="text-[11px] bg-white/10 px-2 py-0.5 rounded text-amber-300">HAZIR</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-black/80 border border-white/25 rounded overflow-hidden p-0.5">
+                        <div id="hud-hp-bar" class="h-full bg-lime-400 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                    <div id="kiss-motion-row" class="flex justify-between items-center text-xs sm:text-sm font-extrabold krunker-text pt-0.5">
+                        <span id="kiss-debug-speed">HIZ: <span id="hud-speed" class="text-white">0</span></span>
+                        <span id="hud-slide-indicator" class="text-[10px] text-sky-300 tracking-wider"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom-Right: Class Quick-Switch + Ability Box + Main Weapon Box -->
+            <div class="flex flex-col items-end gap-2">
+                <div id="kiss-class-notice" class="hud-box" hidden role="status"></div>
+                <!-- Main Weapon, Right-Click Ability & Secondary Info Box -->
+                <div id="kiss-weapon-panel" class="hud-box rounded p-3 min-w-[250px] sm:min-w-[290px] flex flex-col items-end">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span id="hud-ability-badge" class="text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded krunker-text">
+                            [F] SÜNGÜ DARBESİ: HAZIR
+                        </span>
+                        <div id="hud-weapon-icon" class="opacity-95"></div>
+                    </div>
+                    <div class="text-base sm:text-xl font-extrabold tracking-wide krunker-text text-amber-300">
+                        <span id="hud-ammo" class="text-white">1 / 1 (BARUT)</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-extrabold tracking-wider krunker-text text-gray-200 uppercase">
+                        <span id="hud-class-name" class="text-amber-400">TÜFEKÇİ</span>
+                    </div>
+                    <div id="hud-class-tip" class="text-[11px] text-sky-300 font-bold krunker-text mt-0.5">
+                        Sağ Tık: Nişan (ADS) | [R]: Barut Doldur | [F]: Hançer
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Optional offline team match scoreboard, hidden in default FFA. -->
+    <div id="hud-team-score" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none hud-box rounded-lg px-4 py-2 text-xs sm:text-base font-black krunker-text text-center">
+        <span class="text-sky-300">MAVİ <strong id="hud-team-blue">0</strong></span>
+        <span class="mx-3 text-gray-300">—</span>
+        <span class="text-rose-400">KIRMIZI <strong id="hud-team-red">0</strong></span>
+    </div>
+
+    <!-- Hold TAB during play: uses the exact same FFA standings as match results. -->
+    <div id="match-live-scoreboard" class="hidden" aria-hidden="true">
+        <section class="match-live-panel" aria-label="Canlı maç skor tablosu">
+            <div class="match-live-heading"><strong id="match-live-mode">SERBEST ARENA</strong><span>CANLI SIRALAMA • TAB</span></div>
+            <p id="match-live-team-score" class="hidden text-center font-bold text-xs text-sky-200 mb-2"></p>
+            <div class="match-live-head"><span>#</span><span id="match-live-actor-label">OYUNCU</span><span>ÖLD.</span><span>ÖLÜM</span><span>K/D</span></div>
+            <div id="match-live-table" class="match-live-table"></div>
+            <p class="match-live-hint" id="match-live-hint">En çok öldürme kazanır • Eşitlikte az ölüm öne geçer</p>
+        </section>
+    </div>
+
+    <!-- End-of-match scoreboard: matches existing HUD style without changing arena art. -->
+    <div id="match-results-overlay" class="hidden fixed inset-0 z-40 bg-slate-950/95 backdrop-blur-lg flex items-center justify-center p-4 overflow-y-auto">
+        <section class="w-full max-w-2xl rounded-xl border-2 border-amber-500/70 bg-slate-900/95 p-5 sm:p-8 shadow-2xl my-auto">
+            <div class="text-center mb-5">
+                <div class="text-xs font-black tracking-widest text-sky-300 krunker-text"><span id="match-results-mode-label">SERBEST ARENA</span> • <span id="match-duration-label">04:00</span> <span id="match-results-duration-description">DAKİKALIK MAÇ</span></div>
+                <h2 id="match-winner-title" class="text-2xl sm:text-4xl font-black text-amber-400 krunker-text mt-3">MAÇ SONUCU</h2>
+                <div id="match-team-results" class="hidden mt-3 p-2 rounded border border-sky-500/50 font-extrabold text-base text-sky-200 krunker-text"></div>
+                <div id="yt08-result-reason" class="text-sm text-slate-300 mt-2"></div><div id="yt08-result-contribution" class="text-sm text-slate-200 mt-1"></div>
+            </div>
+            <div class="grid grid-cols-[2.5rem_1fr_3rem_3rem_3.5rem] gap-2 px-3 py-2 text-xs font-extrabold text-amber-300 krunker-text">
+                <span>#</span><span>OYUNCU</span><span>ÖLD.</span><span>ÖLÜM</span><span>K/D</span>
+            </div>
+            <div id="match-results-table" class="flex flex-col gap-1.5 max-h-[45vh] overflow-y-auto"></div>
+            <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="match-replay-btn" class="px-7 py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black krunker-text">TEKRAR OYNA</button>
+                <button id="match-qa-export-btn" class="px-5 py-3 rounded-lg bg-sky-800 hover:bg-sky-700 border border-sky-400/50 text-sky-100 font-black krunker-text">TEST RAPORU (JSON)</button>
+            </div>
+        </section>
+    </div>
+
+    <script>{{KTK:src/live/combat/arrow-collision.js}}</script>
+    <script>{{KTK:src/live/core/spawn-safety.js}}</script>
+    <script>{{KTK:src/live/ai/arena-navigation.js}}</script>
+    <script>{{KTK:src/live/ai/combat-tactics.js}}</script>
+    <script>{{KTK:src/live/combat/combat-defense.js}}</script>
+    <script>{{KTK:src/live/combat/melee-contact.js}}</script>
+    <script>{{KTK:src/live/combat/weapon-sweep.js}}</script>
+    <script>{{KTK:src/live/combat/model-weapon-contact.js}}</script>
+    <script>{{KTK:src/live/render/character-motion.js}}</script>
+    <script>{{KTK:src/live/core/player-collision.js}}</script>
+    <script>{{KTK:src/live/core/match-flow.js}}</script>
+    <script>{{KTK:src/live/diagnostics/arena-qa-report.js}}</script>
+    <script>{{KTK:src/live/diagnostics/arena-telemetry.js}}</script>
+    <script>{{KTK:src/live/ai/bot-recovery.js}}</script>
+    <script>{{KTK:src/live/ai/bot-offense.js}}</script>
+    <script>{{KTK:src/live/ai/bot-duel.js}}</script>
+    <script>{{KTK:src/live/ai/bot-brain.js}}</script>
+    <script>{{KTK:src/live/combat/weapon-balance.js}}</script>
+    <script>{{KTK:src/live/combat/hit-3d.js}}</script>
+    <script>{{KTK:src/live/core/teams.js}}</script>
+    <script>{{KTK:src/live/diagnostics/performance.js}}</script>
+    <script>{{KTK:src/live/core/settings.js}}</script>
+    <script>{{KTK:src/live/maps/meadow-grass.js}}</script>
+    <script>{{KTK:src/live/maps/meadow-layout.js}}</script>
+    <script>{{KTK:src/live/army/army-battle.js}}</script>
+    <script>{{KTK:src/live/army/army-render.js}}</script>
+    <script>{{KTK:src/live/runtime/settings-bootstrap.js}}{{KTK:src/live/runtime/audio.js}}{{KTK:src/live/runtime/class-definitions.js}}{{KTK:src/live/runtime/environment-textures.js}}{{KTK:src/live/runtime/character-textures.js}}{{KTK:src/live/runtime/scene-environment.js}}{{KTK:src/live/runtime/castle-arena.js}}{{KTK:src/live/runtime/meadow-grass-assets.js}}{{KTK:src/live/runtime/meadow-visuals.js}}{{KTK:src/live/runtime/army-results-and-native-presentation.js}}{{KTK:src/live/runtime/meadow-map.js}}{{KTK:src/live/runtime/weapon-viewmodels.js}}{{KTK:src/live/runtime/player-state.js}}{{KTK:src/live/runtime/army-and-siege-runtime.js}}{{KTK:src/live/runtime/arena-bots.js}}{{KTK:src/live/runtime/projectiles-and-effects.js}}{{KTK:src/live/runtime/combat-feedback.js}}{{KTK:src/live/runtime/arena-ai-and-player-attacks.js}}{{KTK:src/live/runtime/army-command-and-hud.js}}{{KTK:src/live/runtime/main-menu-and-input.js}}{{KTK:src/live/runtime/player-physics.js}}{{KTK:src/live/runtime/radar.js}}{{KTK:src/live/runtime/game-loop.js}}{{KTK:src/live/runtime/grass-optimization.js}}{{KTK:src/live/runtime/army-visibility-and-render-optimization.js}}</script>
+
+</body></html>

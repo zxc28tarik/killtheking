@@ -1,0 +1,12 @@
+
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim{top:122px!important;left:12px!important;width:min(286px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;padding:7px 9px!important;max-height:none!important;line-height:1.3;backdrop-filter:none}
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim #meadow-army-own-status{max-height:none!important;overflow:visible!important}
+#kiss-army-tabs{flex-wrap:wrap}
+#kiss-army-legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:11px;margin:6px 0;color:#e2e8f0}
+#kiss-army-legend b{font-size:14px;display:inline-block;width:16px;text-align:center}
+#kiss-army-intel-view #meadow-army-hud-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+#kiss-army-intel-view #meadow-army-hud-rows>div{padding:6px 8px;border:1px solid #54685c;border-radius:5px}
+#kiss-army-return-message{color:#fcd68b;font-size:12px;margin:5px 0}
+#kiss-army-intel-view #kiss-army-intel>summary{display:none}
+@media(max-width:740px){body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim{top:110px!important;left:8px!important;width:min(270px,calc(100vw - 16px))!important;font-size:11px}}
+@media(max-height:450px){body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim{top:104px!important;width:min(245px,calc(100vw - 16px))!important;padding:4px 7px!important}#army-tactical-overlay.ktk-kiss-meadow #army-tactical-canvas{max-width:min(460px,42vh)!important}}

@@ -1,0 +1,14 @@
+
+#kiss-siege-commands[hidden],#kiss-siege-tech[hidden],#native-siege-assault-order[hidden],#kiss-siege-assault-condition[hidden]{display:none!important}
+#kiss-siege-commands{margin:8px 0 12px;padding:10px;border:1px solid #8a7656;border-radius:7px;background:#202e2b}
+#kiss-siege-commands button{font-size:12px;min-height:34px;background:#473b28;color:#f4e1b7;border:1px solid #a98b53;border-radius:5px;padding:5px 8px}
+#kiss-siege-commands button:disabled{opacity:.45}
+#kiss-siege-assault-condition{font-size:11px;color:#e6cf9b;margin-top:5px}
+#kiss-siege-tech{margin-top:8px;overflow-wrap:anywhere}
+#army-tactical-overlay.ktk-kiss-siege #kiss-army-dialog{width:min(580px,96vw)!important}
+#army-tactical-overlay.ktk-kiss-siege :is(#kiss-meadow-position-duplicate,#army-open-map){display:none!important}
+#army-tactical-overlay.ktk-kiss-siege #kiss-army-intel-view #kiss-army-intel>summary{display:none}
+#meadow-army-hud.ktk-kiss-siege-hud .ktk-siege-toggle{display:none!important}
+body.ktk-native-battle-ui #native-siege-panel.ktk-siege-slim{max-height:none!important;width:min(260px,43vw)!important}
+#native-siege-panel .ktk-siege-summary{font-size:12px;line-height:1.45}
+@media(max-width:600px){body.ktk-native-battle-ui #native-siege-panel.ktk-siege-slim{width:42vw!important;padding:6px!important;font-size:10px}#native-siege-panel .ktk-siege-summary{font-size:10px}}

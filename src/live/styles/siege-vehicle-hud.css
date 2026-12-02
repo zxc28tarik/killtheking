@@ -1,0 +1,14 @@
+
+#kiss-siege-vehicles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:8px 0}
+#kiss-siege-vehicles>div{border:1px solid #667365;border-radius:5px;padding:7px;background:#172421}
+#kiss-siege-vehicles strong{font-size:12px;color:#e9d3a6}
+#kiss-siege-vehicles span{display:block;font-size:11px;line-height:1.4}
+#kiss-siege-vehicles progress,#kiss-siege-progress{display:block;width:100%;height:6px;accent-color:#b5bf91;margin:4px 0}
+#kiss-siege-vehicles [data-damaged=true]{border-color:#be8060}
+#kiss-siege-vehicles [data-damaged=true] progress{accent-color:#d68a65}
+#kiss-siege-map-key{font-size:11px;line-height:1.5;color:#dbe6d9;margin:6px 0}
+#kiss-siege-map-key[hidden],#kiss-siege-event[hidden],#kiss-siege-progress[hidden]{display:none!important}
+#native-siege-panel.ktk-siege-slim .ktk-siege-summary #kiss-siege-event{color:#f4d399;font-size:11px;padding-top:4px}
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud.ktk-siege-slim{top:122px!important;width:min(272px,45vw)!important;max-width:45vw!important;max-height:none!important;padding:7px 9px!important;backdrop-filter:none}
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud #meadow-army-own-status{max-height:none!important;overflow:visible!important}
+@media(max-width:740px){body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-siege-hud.ktk-siege-slim{top:110px!important;left:8px!important;width:43vw!important;padding:5px!important;font-size:10px}}

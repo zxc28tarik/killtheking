@@ -1,0 +1,8 @@
+
+      #native-siege-panel button {font-size:12px;font-weight:800;background:#51331b;color:#fde68a;
+        border:1px solid #d99b31;padding:8px 10px;border-radius:6px;cursor:pointer}
+      #native-siege-panel button:disabled {opacity:.4;cursor:not-allowed}
+      #native-siege-stats {line-height:1.65;margin-top:9px;color:#e2e8f0}
+      #native-siege-notice {margin-top:9px;line-height:1.45;color:#bae6fd}
+      #native-siege-panel .flex {margin-top:9px}
+    

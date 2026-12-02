@@ -1,0 +1,19 @@
+
+/* Arena-only presentation; army HUD keeps its own sizing and hierarchy. */
+body:not(.ktk-native-battle-ui) #kiss-arena-radar{padding:3px!important;border-radius:8px!important}
+body:not(.ktk-native-battle-ui) #radar-canvas{width:clamp(72px,8vw,96px)!important;height:clamp(72px,8vw,96px)!important;display:block}
+body:not(.ktk-native-battle-ui) #kiss-arena-radar-label{display:none!important}
+body:not(.ktk-native-battle-ui) #kiss-personal-score{padding:4px 8px!important;font-size:12px!important}
+body:not(.ktk-native-battle-ui) #kiss-personal-score>div{margin-top:0!important;gap:8px!important;flex-wrap:wrap}
+body:not(.ktk-native-battle-ui) #kiss-personal-score [data-kiss-zero-streak="true"]{display:none!important}
+body:not(.ktk-native-battle-ui) #kiss-arena-timer-label{display:none!important}
+body:not(.ktk-native-battle-ui) #kiss-arena-timer{padding:4px 8px!important}
+body:not(.ktk-native-battle-ui) #hud-team-score:not(.hidden){top:12px!important;padding:5px 12px!important}
+body:not(.ktk-native-battle-ui):has(#hud-team-score:not(.hidden)) #medal-container{margin-top:45px!important}
+body:not(.ktk-native-battle-ui) #kill-feed{max-width:min(36vw,240px)!important;gap:3px!important;overflow-wrap:anywhere}
+body:not(.ktk-native-battle-ui) #kiss-weapon-panel{padding:8px!important}
+body:not(.ktk-native-battle-ui) #hud-class-tip{font-size:10px!important}
+@media(max-width:600px){
+ body:not(.ktk-native-battle-ui) #hud-team-score:not(.hidden){top:108px!important}
+ body:not(.ktk-native-battle-ui):has(#hud-team-score:not(.hidden)) #medal-container{margin-top:132px!important}
+}

@@ -1,0 +1,12 @@
+
+#army-tactical-overlay [hidden],#meadow-army-hud [hidden]{display:none!important}
+#army-tactical-overlay.ktk-kiss-meadow :is(#kiss-meadow-position-duplicate,#army-open-map){display:none!important}
+#army-tactical-overlay:not(.ktk-kiss-meadow) :is(#kiss-map-advanced,#kiss-map-formation)>summary{display:none}
+#army-tactical-overlay.ktk-kiss-meadow #kiss-army-dialog{width:min(580px,96vw)!important;max-height:94vh}
+#army-tactical-overlay.ktk-kiss-meadow .army-commands button{min-height:34px;font-size:12px}
+#army-tactical-overlay.ktk-kiss-meadow details>summary{cursor:pointer;color:#e6cc93;padding:6px 0;font-weight:700}
+#army-tactical-overlay.ktk-kiss-meadow #army-tactical-canvas{max-width:min(460px,55vh)!important}
+#kiss-army-tabs{display:flex;gap:8px;margin:8px 0}
+#kiss-army-tabs button[aria-pressed=true]{background:#80531d;border-color:#fbbf24}
+#kiss-meadow-map-hint{font-size:11px;color:#a5c6b4}
+body.ktk-native-battle-ui #meadow-army-hud.ktk-kiss-meadow-hud.ktk-siege-slim{max-height:none!important;width:min(310px,calc(100vw - 24px))!important}
