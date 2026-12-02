@@ -2,7 +2,7 @@
  * --write refreshes both tracked standalone distributions; --check is read-only.
  */
 import {readFileSync,writeFileSync} from 'node:fs';
-import {resolve,relative,isAbsolute} from 'node:path';
+import {resolve,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const template=resolve(root,'src/live/game.html');
@@ -12,6 +12,10 @@ if(!['--write','--check'].includes(mode))throw Error('Expected --write or --chec
 const html=readFileSync(template,'utf8').replace(/\{\{KTK:([^{}]+)\}\}/g,(_,name)=>{
  const path=resolve(root,name), rel=relative(root,path);
  if(isAbsolute(rel)||rel==='..'||rel.startsWith('../')||rel.startsWith('..\\'))throw Error('Invalid source path: '+name);
+ // Canonical sources may never silently fall back to archived engines.
+ const normalized=rel.split(sep).join('/');
+ if(!normalized.startsWith('src/live/')&&normalized!=='vendor/three-r128.js')
+  throw Error('Non-live source in canonical template: '+name);
  return readFileSync(path,'utf8');
 });
 if(mode==='--write'){

@@ -1,0 +1,4 @@
+# Standalone distributions are derived from src/live/game.html.
+/index.html linguist-generated=true
+/playables/*.html linguist-generated=true
+/vendor/three-r128.js linguist-vendored=true

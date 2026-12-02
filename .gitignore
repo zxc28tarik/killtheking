@@ -1,0 +1,5 @@
+# Local output and caches only; historical assets remain tracked.
+/dist/
+/node_modules/
+__pycache__/
+*.pyc

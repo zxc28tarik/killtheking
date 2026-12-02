@@ -73,9 +73,9 @@ jobs:
             git reset --hard "origin/$GITHUB_REF_NAME"
             node tools/sync_canonical_entrypoint.mjs --write
             node tools/sync_canonical_entrypoint.mjs --check
-            git add index.html
+            git add index.html playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html
             if git diff --cached --quiet; then
-              echo "Root index already exactly canonical"
+              echo "Both tracked distributions already exactly canonical"
               exit 0
             fi
             git commit -m "build: synchronize default index.html with tested native three-map FPS"

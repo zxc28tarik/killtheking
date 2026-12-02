@@ -1,0 +1,9 @@
+# Default ripgrep/fd source discovery: active code first.
+# Historical files and generated distributions remain tracked and accessible.
+/recovered/
+/src/*.js
+/styles/game.css
+/index.html
+/playables/
+/vendor/
+/dist/

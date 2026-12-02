@@ -48,4 +48,6 @@ Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map.js`
 Bunlar yerel kullanım komutlarıdır; test/derleme yasaklanan görevlerde çalıştırılmaz.
 
 ## Tarihsel kaynaklar ve kararlar
+Varsayılan `rg`/`fd` aramaları `.ignore` sayesinde dağıtım HTML'lerini, eski kaynakları, kurtarma arşivini ve vendor dosyalarını atlar. Aktif kod için `rg 'aranan' src/live` kullan. Tarihsel inceleme gerektiğinde `rg --no-ignore 'aranan' recovered` veya doğrudan dosya yolunu kullan. Testler, QA, iş akışları ve karar belgeleri yerinde korunur. Aynı içerikli tarihsel bağımlılıklar aktif kaynağa bağlanmaz; eski testlerin sabit referansı olarak kalır.
+
 `src/oyun.js`, eski kök `src/*.js` yardımcıları, `styles/game.css` ve `recovered/` eski kaynaklar ve regresyon bağımlılıklarıdır. Güncel oyunun yerine bunları kullanma. `tests/`, `qa/` ve `.github/workflows/` mevcut kontrol altyapısıdır. Geçmiş bilgiler ve planlar [docs/](docs/) altında korunur; [eski README](docs/README_HISTORY_2026_11_30.md) tarihsel bağlamdır, güncel mimari talimatı değildir. [AGENTS.md](AGENTS.md) güncel çalışma kurallarını içerir.
