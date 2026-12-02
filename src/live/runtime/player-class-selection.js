@@ -1,4 +1,4 @@
-        window.selectClass = function(idx) {
+        const selectClass = window.selectClass = function(idx) {
             // Switching class mid battle would illegally grant a second squad.
             if(meadowBattleMode && arenaMatch.phase==='playing')return;
             if(meadowBattleMode&&idx===0)idx=1;

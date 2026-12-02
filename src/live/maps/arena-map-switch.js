@@ -24,8 +24,9 @@
             // Old navigator instances must not retain the shared mutable arrays.
             navigator=ArenaNavigation.createNavigator(colliders,ramps,selected.navigation);
             arenaMap=map;
-            window.__ktkMeadowLightActive=map==='meadow';
-            window.setAtmosphere(currentAtmosphereIdx);
+            meadowLightActive=map==='meadow';
+            window.__ktkMeadowLightActive=meadowLightActive;
+            setAtmosphere(currentAtmosphereIdx);
             // New ~1697-unit meadow requires enough draw distance for its edges.
             // The original castle retains its 350-unit camera clip.
             camera.far=map==='meadow'?2400:350;

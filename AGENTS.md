@@ -2,7 +2,7 @@
 - Kullanıcının en güncel açık kararı önceki tüm proje kararlarından üstündür. Silme talebinde ilgili aktif kodu gerçekten kaldır; gizleme. İlgisiz özellikleri, varlıkları, geçmişi ve test altyapısını koru.
 - Başlangıçta sınıf veya harita seçimi açma; OYNA mevcut sınıf/haritayla doğrudan başlatır. Oyun içi sınıf sistemini koru.
 - Aktif kaynak `src/live/`; `src/live/game.html` HTML ve betik bağlantılarını, `runtime/sources.list` ile `army/sources.list` ortak kapsamın kaynak sırasını içerir. Önce README'deki ilgili sistemi bul, sadece gereken modülleri oku.
-- Kaynak listelerindeki dosya sırasını ve klasik betik kapsamını koru. `--list` seçeneği derlemeden aktif kaynak yollarını verir. Ortak kapsam, hoisting ve başlatma sırasını koru. Aramayı önce `src/live/` ile sınırla. Yeni kopya/alternatif motor oluşturma.
+- Kaynak sırasını ve özel runtime kapsamını koru; tarayıcı motoruna dış servisleri açıkça aktar. Yeni global durum oluşturma. `--list` derlemeden aktif kaynak yollarını verir. Aramayı önce `src/live/` ile sınırla; yeni motor kopyası oluşturma.
 - Karakter üretimi: `render/character-model.js` ve `render/character-*.js` fonksiyonları; mevcut parametreleri ve üretim sırasını koru. HTML arayüzü `ui/markup/` altında.
 - Birinci şahıs modelleri sınıf bazlı `render/*-viewmodel.js`; tur koordinasyonu `runtime/round-reset.js`.
 - Ordu motoru: `src/live/army/battle-*.mjs`, Node giriş noktası `battle-api.mjs`. Açık import/export bağımlılıklarını koru; yalnız modül bildirimi satırları `// KTK_MODULE_ONLY` ile işaretlenir. Tarayıcıda kaynak sırası ve özel kapsam korunur.
@@ -10,5 +10,6 @@
 - `src/oyun.js`, diğer eski `src/*.js`, `styles/game.css` ve `recovered/` tarihsel kaynaklar/test bağımlılıklarıdır. Aktif geliştirmede eski kodu temel alma; tarihsel içerikleri sebepsiz silme.
 - `.ignore` varsayılan kod aramasını arşiv, vendor ve türetilmiş HTML'den ayırır; eski kaynak gerektiğinde doğrudan yol veya `rg --no-ignore` kullan. Aktif şablona yalnız `src/live/` ve sabit Three.js vendor dosyası bağlanabilir.
 - Test, derleme ve Actions yalnız kullanıcı izin verdiğinde çalıştırılır. Sonuç uydurma. Mevcut testler korunur; açık kullanıcı değişiklikleriyle çelişen testler gerektiğinde güncellenir.
+- Kare akışı `runtime/frame-pipeline.mjs`; `runtime/update-game.js` servisleri bağlar. Eski QA erişimi yalnız otomasyon/`?ktkQa=1` modunda `diagnostics/runtime-qa-compatibility.js` üzerinden açılır; tarayıcı yerleşik özelliklerini ezme.
 - Bot yeniden doğma/tur sıfırlama ortak yardımcıları `ai/bot-recovery-state.js` içindedir; yeni kopya oluşturma. Kamera ve görsel hareketi fizik koduyla karıştırma.
 - Büyük, ilişkili değişiklikleri güncel çalışma dalına güvenli commit et; kullanıcı değişikliklerini ezme. Yeni yönetim/rapor katmanı üretme.

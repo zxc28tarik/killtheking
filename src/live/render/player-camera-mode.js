@@ -1,4 +1,4 @@
-        window.toggleThirdPerson = function() {
+        const toggleThirdPerson = window.toggleThirdPerson = function() {
             invalidateIdleScene();
             player.isThirdPerson = !player.isThirdPerson;
             player.tpsMotionState = ArenaCharacterMotion.createState();

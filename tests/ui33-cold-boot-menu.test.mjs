@@ -9,9 +9,9 @@ test('MENU-START01 new main menu exists while obsolete selectors are absent',()=
  assert.match(h,/id="ktk-menu-play"/);
  assert.match(h,/id="ktk-menu-settings"/);
  assert.match(h,/id="ktk-menu-help"/);
- assert.match(h,/id="ktk-menu-class-panel"/);
- assert.match(h,/id="ktk-class-confirm"/);
- for(let i=0;i<4;i++)assert.match(h,new RegExp('data-ktk-class="'+i+'"'));
+ assert.doesNotMatch(h,/id="ktk-menu-class-panel"/);
+ assert.doesNotMatch(h,/id="ktk-class-confirm"/);
+ assert.doesNotMatch(h,/data-ktk-class=/);
  assert.match(h,/id="ktk-startup-error"|getElementById\('ktk-startup-error'\)/);
 });
 test('MENU-START02 removed legacy class and map selectors stay absent',()=>{

@@ -1,4 +1,5 @@
         // Procedural Sky Dome, Glowing Sun Orb & Drifting Voxel Clouds
+        let meadowLightActive=false;
         let skyDomeMesh = null;
         let sunDiscMesh = null;
         let sunHaloMesh = null;
@@ -98,12 +99,12 @@
             }
         }
 
-        window.setAtmosphere = function(idx) {
+        const setAtmosphere = window.setAtmosphere = function(idx) {
             invalidateIdleScene();
             currentAtmosphereIdx = idx % ATMOSPHERES.length;
             const atmo = ATMOSPHERES[currentAtmosphereIdx];
 
-            if (skyDomeMesh&&!window.__ktkMeadowLightActive) {
+            if (skyDomeMesh&&!meadowLightActive) {
                 refreshSkyGradient(skyDomeMesh,createSkyGradientTexture,atmo.topCol,atmo.midCol,atmo.botCol);
             }
             scene.fog.color.setHex(atmo.fogCol);
@@ -124,7 +125,7 @@
             hemiLight.groundColor.setHex(atmo.hemiGround);
             hemiLight.intensity = atmo.hemiIntensity;
             renderer.toneMappingExposure = atmo.exposure;
-            if(window.__ktkMeadowLightActive) window.ktkMeadowLightStatus=KTKMeadowNaturalLighting.apply(THREE,{scene,renderer,sunLight,hemiLight,skyDomeMesh,sunDiscMesh,sunHaloMesh,createSkyGradientTexture},currentAtmosphereIdx);
+            if(meadowLightActive) window.ktkMeadowLightStatus=KTKMeadowNaturalLighting.apply(THREE,{scene,renderer,sunLight,hemiLight,skyDomeMesh,sunDiscMesh,sunHaloMesh,createSkyGradientTexture},currentAtmosphereIdx);
 
             const badge = document.getElementById('hud-lighting-badge');
             if (badge) badge.textContent = atmo.name;

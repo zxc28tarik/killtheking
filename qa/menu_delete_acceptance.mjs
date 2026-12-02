@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {yt01Launch} from './yt01_benchmark_backend.mjs';
 const report={checks:[],views:[],errors:[],goal:'Minimal visible main menu, no class/map selectors, start/pause/replay'};
-const url=pathToFileURL(resolve('index.html')).href;
+const url=pathToFileURL(resolve('index.html')).href+'?ktkQa=1';
 const evidence='menu-entry-evidence';mkdirSync(evidence,{recursive:true});
-const forbidden='#menu-overlay,#focus-menu,#ktk-entry,#ktk-entry-form,#ktk-entry-start,#ktk-engine-menu-bindings,#play-btn,input[name="map"],input[name="role"],select[name="duration"]';
+const forbidden='#menu-overlay,#focus-menu,#ktk-entry,#ktk-entry-form,#ktk-entry-start,#ktk-engine-menu-bindings,#play-btn,input[name="map"],input[name="role"],select[name="duration"],#ktk-menu-class-panel,[data-ktk-class],#ktk-class-confirm';
 const browser=await yt01Launch(chromium,process.env);
 try{
  assert.deepEqual(readFileSync('index.html'),readFileSync('playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html'));
@@ -29,21 +29,10 @@ try{
    assert.equal(await page.locator('#ktk-menu-help-panel').isVisible(),true);
    await page.locator('.ktk-menu-back:visible').click();
    row.checks.push('main-menu');
+   assert.equal(await page.locator('#ktk-menu-class-panel,[data-ktk-class],#ktk-class-confirm').count(),0);
    await page.locator('#ktk-menu-play').click();
-   assert.equal(await page.locator('#ktk-menu-class-panel').isVisible(),true);
-   assert.equal(await page.locator('[data-ktk-class]').count(),4);
-   for(const chosen of [0,1,2,3]){
-    await page.locator('[data-ktk-class="'+chosen+'"]').click();
-    assert.equal(await page.evaluate(()=>player.classIdx),chosen);
-    assert.equal(await page.locator('[data-ktk-class="'+chosen+'"]').getAttribute('aria-pressed'),'true');
-   }
-   await page.locator('#ktk-class-back').click();
-   assert.equal(await page.locator('#ktk-menu-home').isVisible(),true);
-   await page.locator('#ktk-menu-play').click();
-   assert.equal(await page.locator('#ktk-menu-class-panel').isVisible(),true);
-   await page.locator('#ktk-class-confirm').click();
    await page.waitForFunction(()=>arenaMatch.phase==='playing'&&isGameActive&&document.pointerLockElement===canvas,null,{timeout:45000});
-   assert.equal(await page.evaluate(()=>player.classIdx),3);assert.equal(await page.locator('#ktk-main-menu').isVisible(),false);row.checks.push('class-confirm-start');
+   assert.equal(await page.evaluate(()=>player.classIdx),3);assert.equal(await page.locator('#ktk-main-menu').isVisible(),false);row.checks.push('direct-start');
    await page.evaluate(()=>document.exitPointerLock());
    await page.waitForFunction(()=>arenaMatch.phase==='paused'&&!isGameActive,null,{timeout:12000});
    assert.equal(await page.locator('#ktk-main-menu').isVisible(),true);

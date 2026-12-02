@@ -1,4 +1,5 @@
 # Ordered classic-script source parts; one repository-relative path per line.
+src/live/runtime/runtime-open.inc
 src/live/runtime/settings-bootstrap.js
 src/live/runtime/audio.js
 src/live/runtime/class-definitions.js
@@ -176,3 +177,5 @@ src/live/render/shader-prewarm.js
 src/live/render/inactive-map-matrix-policy.mjs
 src/live/render/inactive-map-matrices.js
 src/live/runtime/animate.js
+src/live/diagnostics/runtime-qa-compatibility.js
+src/live/runtime/runtime-close.inc
