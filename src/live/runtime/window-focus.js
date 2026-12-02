@@ -1,14 +1,9 @@
         function suspendUnfocusedGame(){
-            clearPlayerCombatInput();
-            kissArmyBlockedKeys.clear();kissArmyReturning=false;kissArmyReturnMessage.hidden=true;
-            if (arenaMatch.phase !== 'playing') return;
-            armyTacticalOpen=false;
-            armyTacticalOverlay.classList.add('hidden');
-            ArenaMatch.pause(arenaMatch);
-            isGameActive=false;
-            activeWeaponSwing=null;
-            if(document.pointerLockElement===canvas&&document.exitPointerLock)
-                document.exitPointerLock();
+            return suspendGameForWindowFocus({clearPlayerCombatInput,kissArmyBlockedKeys,kissArmyReturnMessage,arenaMatch,armyTacticalOverlay,ArenaMatch,document,canvas,
+                set kissArmyReturning(value){kissArmyReturning=value;},
+                set armyTacticalOpen(value){armyTacticalOpen=value;},
+                set isGameActive(value){isGameActive=value;},
+                set activeWeaponSwing(value){activeWeaponSwing=value;}});
         }
         window.addEventListener('blur',suspendUnfocusedGame);
         document.addEventListener('visibilitychange',()=>{

@@ -33,6 +33,7 @@ Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map-ren
 - Oyuncu/bot tur sıfırlama: `runtime/player-life-reset.js`, `ai/arena-bot-round-reset.js`, `army/army-round-setup.js`; koordinatör `runtime/round-reset.js`.
 - Üçüncü şahıs ortak rig: `render/character-model.js` koordinatörü ve `render/character-*.js` parça üreticileri; malzeme ve model bağımlılıkları parametrelerle aktarılır. Bot doğuşu: `ai/arena-bot-spawn.js`.
 - Ortam: `render/renderer-setup.js`, `scene-lights.js`, `sky-and-atmosphere.js`; kale ve etkileşimli nesneler `maps/` altında. Kaynak dokular `render/*-texture*.js`.
+- Bağımsız kare sistemleri: `runtime/player-movement-system.mjs`, `render/environment-frame-system.mjs`, `render/canvas-resize-system.mjs`, `render/speed-lines-system.mjs`; ilgili `.js` adaptörleri canlı servisleri bağlar. Odak sıfırlama ve pencere askıya alma: `runtime/input-focus-system.mjs`.
 - Giriş: `runtime/mouse-input.js`, `keyboard-input.js`, `input-focus.js`, `window-focus.js`. Efektler: `render/particle-pool.js`, `combat-particles.js`, `ui/floating-damage.js`. Çim optimizasyonu `render/grass-*` altında; bağımsız kare ve çizim yardımcıları `.mjs` uzantılıdır.
 
 ### Ordu motoru (`src/live/army/`)

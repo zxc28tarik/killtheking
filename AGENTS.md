@@ -13,4 +13,5 @@
 - Kare akışı `runtime/frame-pipeline.mjs`; `runtime/update-game.js` servisleri bağlar. Eski QA erişimi yalnız otomasyon/`?ktkQa=1` modunda `diagnostics/runtime-qa-compatibility.js` üzerinden açılır; tarayıcı yerleşik özelliklerini ezme.
 - Oyuncu yaşam/durum, bot recovery, kamera ve maç sistemlerinin `.mjs` işlevleri açık parametre alır; mevcut `.js` adaptörleri canlı motor durumunu bağlar. Aynı durumu ikinci kez oluşturma.
 - Bot yeniden doğma/tur sıfırlama ortak yardımcıları `ai/bot-recovery-state.js` içindedir; yeni kopya oluşturma. Kamera ve görsel hareketi fizik koduyla karıştırma.
+- Hareket, çevre, ekran boyutlandırma, hız çizgileri ve odak sıfırlama sistemleri açık bağımlılıklı `.mjs` işlevleridir; `.js` adaptörlerini ve QA erişimini koru.
 - Büyük, ilişkili değişiklikleri güncel çalışma dalına güvenli commit et; kullanıcı değişikliklerini ezme. Yeni yönetim/rapor katmanı üretme.

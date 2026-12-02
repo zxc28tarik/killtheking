@@ -2,14 +2,8 @@
         const speedLinesCtx = speedLinesCanvas.getContext('2d');
 
         function resizeCanvases() {
-            invalidateIdleScene();
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            const targetRatio=ktkQualityPixelRatio(gameSettings.quality,window.devicePixelRatio);
-            if(Math.abs(renderer.getPixelRatio()-targetRatio)>.001)renderer.setPixelRatio(targetRatio);
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            speedLinesCanvas.width = window.innerWidth;
-            speedLinesCanvas.height = window.innerHeight;
+            return resizeGameCanvases({camera,renderer,speedLinesCanvas,viewport:window,gameSettings,
+                ktkQualityPixelRatio,invalidateIdleScene});
         }
         window.addEventListener('resize', resizeCanvases);
         resizeCanvases();
