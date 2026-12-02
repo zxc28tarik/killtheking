@@ -1,0 +1,24 @@
+# Ordered classic-script source parts; one repository-relative path per line.
+src/live/army/battle-open.inc
+src/live/army/battle-config.js
+src/live/army/battle-spatial.js
+src/live/army/battle-obstacles.js
+src/live/army/battle-formations.js
+src/live/army/battle-state.js
+src/live/army/battle-commands-and-routes.js
+src/live/army/battle-team-planning.js
+src/live/army/battle-support-plan.js
+src/live/army/battle-withdrawal.js
+src/live/army/battle-communications.js
+src/live/army/battle-team-plan-update.js
+src/live/army/battle-squad-target-selection.js
+src/live/army/battle-commander-decisions.js
+src/live/army/battle-squad-movement.js
+src/live/army/battle-soldier-behavior.js
+src/live/army/battle-projectile-contacts.js
+src/live/army/battle-damage-and-hit-resolution.js
+src/live/army/battle-morale-and-ranks.js
+src/live/army/battle-soldier-update.js
+src/live/army/battle-simulation.js
+src/live/army/battle-snapshot.js
+src/live/army/battle-api.inc

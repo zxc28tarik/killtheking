@@ -1,7 +1,7 @@
 # Kill the King — Codex
 - Kullanıcının en güncel açık kararı önceki tüm proje kararlarından üstündür. Silme talebinde ilgili aktif kodu gerçekten kaldır; gizleme. İlgisiz özellikleri, varlıkları, geçmişi ve test altyapısını koru.
-- Aktif kaynak `src/live/`; `src/live/game.html` sıralı kaynak bağlantılarını içerir. Önce README'deki ilgili sistemi bul, sadece gereken modülleri oku.
-- `game.html` hangi dosyaların ayrı betik, hangilerinin tek klasik motor betiğinin sıralı parçaları olduğunu belirler. Ortak kapsam, hoisting ve başlatma sırasını koru. Aramayı önce `src/live/` ile sınırla. Yeni kopya/alternatif motor oluşturma.
+- Aktif kaynak `src/live/`; `src/live/game.html` HTML ve betik bağlantılarını, `runtime/sources.list` ile `army/sources.list` ortak kapsamın kaynak sırasını içerir. Önce README'deki ilgili sistemi bul, sadece gereken modülleri oku.
+- Kaynak listelerindeki dosya sırasını ve klasik betik kapsamını koru. `--list` seçeneği derlemeden aktif kaynak yollarını verir. Ortak kapsam, hoisting ve başlatma sırasını koru. Aramayı önce `src/live/` ile sınırla. Yeni kopya/alternatif motor oluşturma.
 - Karakter üretimi: `render/character-model.js` ve `render/character-*.js` fonksiyonları; mevcut parametreleri ve üretim sırasını koru. HTML arayüzü `ui/markup/` altında.
 - Birinci şahıs modelleri sınıf bazlı `render/*-viewmodel.js`; tur koordinasyonu `runtime/round-reset.js`.
 - Ordu motoru: `src/live/army/battle-*.js`, dış API `battle-api.inc`; parçaları ayrı betik olarak yükleme.

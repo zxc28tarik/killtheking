@@ -2,7 +2,7 @@
 Tek Three.js r128 motorlu, tarayıcıda ve çevrimdışı çalışan tarihsel FPS prototipi: Arena/TDM, 140 askerlik Meydan ve Kale Kuşatması.
 
 ## Yerel geliştirme
-Depoyu klonla. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden aç. Bağımlılık kurulumu gerekmez; Three.js depoda bulunur. Ana menü, sınıf ve harita davranışında en güncel kaynak esas alınır; eski seçim ekranlarını geri getirme.
+`git clone https://github.com/zxc28tarik/killtheking.git` ile depoyu klonla, `killtheking/` klasörünü Codex'te çalışma alanı olarak aç. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden aç. Bağımlılık kurulumu gerekmez; Three.js depoda bulunur. Ana menü, sınıf ve harita davranışında en güncel kaynak esas alınır; eski seçim ekranlarını geri getirme.
 
 ## Kaynak haritası
 | Alan | Aktif kaynak |
@@ -20,7 +20,7 @@ Depoyu klonla. Güncel oyunu Chrome/Edge ile kökteki `index.html` üzerinden a�
 | Menü, taktik harita, komutlar, skor ve HUD | `src/live/ui/` |
 | Entegre oyun motoru | `src/live/runtime/` (ortak durum, giriş, fizik, ses, tur ve oyun döngüsü) |
 
-`game.html` sıralamayı belirler. Bağımsız yardımcı betikler kendi bloklarında yüklenir; entegre motorun dosyaları (birden fazla klasörde) **tek klasik betiğe** birleştirilir. Bunlar henüz bağımsız ES modülleri değildir; ortak kapsamı, fonksiyon hoisting davranışını ve başlatma sırasını koru. `runtime/update-game.js` yalnız kare koordinasyonunu ve ortak saat/parry başlangıcını taşır. Sırasıyla çevre (`render/environment-frame.js`), savaş zamanlayıcıları ve temas (`combat/player-combat-frame.js`), hareket (`runtime/player-movement-frame.js`), mermi/efekt (`runtime/projectile-effect-frame.js`), bot (`ai/arena-bot-frame.js`), ordu (`army/army-battle-frame.js`) ve maç/HUD zamanlaması (`runtime/match-frame.js`) çağrılır. Yeni sistem güncellemesini doğru aşamaya ekle; simülasyon dt ile maç saati clockDt ayrımını koru.
+`game.html` HTML ve ayrı betik sırasını, `runtime/sources.list` ve `army/sources.list` ortak kapsam içindeki kesin dosya sırasını belirler. Bağımsız yardımcı betikler kendi bloklarında yüklenir; entegre motorun dosyaları (birden fazla klasörde) **tek klasik betiğe** birleştirilir. Bunlar henüz bağımsız ES modülleri değildir; ortak kapsamı, fonksiyon hoisting davranışını ve başlatma sırasını koru. `runtime/update-game.js` yalnız kare koordinasyonunu ve ortak saat/parry başlangıcını taşır. Sırasıyla çevre (`render/environment-frame.js`), savaş zamanlayıcıları ve temas (`combat/player-combat-frame.js`), hareket (`runtime/player-movement-frame.js`), mermi/efekt (`runtime/projectile-effect-frame.js`), bot (`ai/arena-bot-frame.js`), ordu (`army/army-battle-frame.js`) ve maç/HUD zamanlaması (`runtime/match-frame.js`) çağrılır. Yeni sistem güncellemesini doğru aşamaya ekle; simülasyon dt ile maç saati clockDt ayrımını koru.
 
 Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map-render.js`, `ui/army-tactical-map-lifecycle.js`, `combat/player-primary-attack.js`, `combat/player-contact-queries.js`, `ai/arena-target-selection.js`, `siege/tower-runtime.js`, `runtime/round-reset.js`, `runtime/animate.js`. Ordu çizim ve görünürlük iyileştirmeleri `render/` altında; Meydan görselleri ve kale geometrisi `maps/` altında. Kaynakları ararken önce `src/live/` ile sınırla; dağıtım HTML'leri ve arşivlerde yalnızca gerektiğinde ara.
 
@@ -42,7 +42,7 @@ Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map-ren
 | Durum oluşturma | `state.js` |
 | Yakınlık, engeller ve formasyon yerleşimi | `spatial.js`, `obstacles.js`, `formations.js` |
 | Emirler ve rota | `commands-and-routes.js` |
-| Takım stratejisi, destek, komutan iletişimi | `team-planning.js`, `support-and-withdrawal.js`, `communications.js`, `team-plan-update.js`, `squad-target-selection.js`, `commander-decisions.js` |
+| Takım stratejisi, destek, komutan iletişimi | `team-planning.js`, `support-plan.js`, `withdrawal.js`, `communications.js`, `team-plan-update.js`, `squad-target-selection.js`, `commander-decisions.js` |
 | Birlik hareketi ve bireysel davranış | `squad-movement.js`, `soldier-behavior.js` |
 | Temas, mermi ve hasar | `projectile-contacts.js`, `damage-and-hit-resolution.js` |
 | Sabit adımlı simülasyon, durum özeti | `simulation.js`, `soldier-update.js`, `morale-and-ranks.js`, `snapshot.js` |
@@ -50,6 +50,7 @@ Sık kullanılan giriş noktaları: `ui/main-menu.js`, `ui/army-tactical-map-ren
 
 ## Dağıtım
 `index.html` ve `playables/KillTheKing_AK30_Amblemler_Korundu_Tam_Ekran_Arka_Plan.html` aynı tek dosyalık oyunun türetilmiş çıktılarıdır.
+- Aktif kaynak yollarını derleme yapmadan listele: `node tools/sync_canonical_entrypoint.mjs --list`
 - Kaynaktan iki çıktıyı yenile: `node tools/sync_canonical_entrypoint.mjs --write`
 - Eşitlik kontrolü: `node tools/sync_canonical_entrypoint.mjs --check`
 - Çevrimdışı kopya: `python3 tools/build_offline.py --out dist/KillTheKing_Oyna.html`

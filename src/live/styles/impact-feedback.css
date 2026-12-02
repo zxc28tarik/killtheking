@@ -1,0 +1,17 @@
+#hitmarker { position: absolute !important; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events:none; z-index: 30; }
+#hitmarker.impact-marker-pop { animation: krImpactMarker 0.20s cubic-bezier(.12,1,.35,1) both; }
+#hitmarker.hitmarker-kill .hitmarker-line { background: #fbbf24; border-color:#7c2d12; box-shadow: 0 0 12px rgba(245,158,11,.85); }
+@keyframes krImpactMarker { 0% { transform:translate(-50%,-50%) scale(1.65); opacity:0; } 34% { transform:translate(-50%,-50%) scale(1.1); opacity:1; } 100% { transform:translate(-50%,-50%) scale(.89); opacity:1; } }
+#impact-vignette { pointer-events:none; position:fixed; inset:0; z-index:19; opacity:0; }
+#impact-vignette.impact-body { background:radial-gradient(circle,transparent 50%,rgba(255,234,165,.07) 82%,rgba(255,198,60,.15) 100%); animation: krImpactVignette 0.21s ease-out forwards; }
+#impact-vignette.impact-head { background:radial-gradient(circle,transparent 44%,rgba(255,92,84,.05) 75%,rgba(235,56,44,.28) 100%); animation: krImpactVignette 0.24s ease-out forwards; }
+#impact-vignette.impact-kill { background:radial-gradient(circle,transparent 39%,rgba(250,204,21,.045) 70%,rgba(250,204,21,.22) 100%); animation: krImpactVignette 0.33s ease-out forwards; }
+@keyframes krImpactVignette {0%{opacity:0} 17%{opacity:1} 100%{opacity:0}}
+#impact-text {pointer-events:none; position:fixed; top:calc(50% + 56px); left:50%; transform:translateX(-50%); z-index:31; white-space:nowrap; font-family:'Chakra Petch',sans-serif; color:#fca5a5; font-size:13px; letter-spacing:.15em; font-weight:900; text-shadow:1px 2px 1px #000, 0 0 15px #000; }
+#impact-text.impact-text {animation: krImpactText 0.42s cubic-bezier(.15,.7,.3,1) both;}
+#impact-text.impact-text-kill {color:#fde68a;}
+@keyframes krImpactText {0%{opacity:0;transform:translate(-50%,12px) scale(.7)} 24%{opacity:1;transform:translate(-50%,-2px) scale(1.16)} 70%{opacity:1}100%{opacity:0;transform:translate(-50%,-18px) scale(.97)}}
+
+
+
+
