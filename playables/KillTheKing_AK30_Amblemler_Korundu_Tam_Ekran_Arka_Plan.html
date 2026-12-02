@@ -15757,6 +15757,18 @@ const KTKRoundPerformance = (() => {
             player.shieldParryCooldown = Math.max(0, player.shieldParryCooldown - dt);
             const cls = CLASSES[player.classIdx];
 
+            updateEnvironmentFrame(dt);
+            updatePlayerCombatTimers(dt,cls);
+            updatePlayerMovementFrame(dt,cls);
+            updatePlayerWeaponSwing(dt);
+            updateProjectileFrame(dt);
+            updateTransientEffectFrame(dt);
+            updateArenaBotFrame(dt);
+            updateArmyBattleFrame(dt);
+            updateMatchFrame(dt,clockDt);
+        }
+
+        function updateEnvironmentFrame(dt) {
             // Decay muzzle flash light
             if (muzzleLight.intensity > 0) {
                 muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 28);
@@ -15812,6 +15824,9 @@ const KTKRoundPerformance = (() => {
                 }
             });
 
+        }
+
+        function updatePlayerCombatTimers(dt,cls) {
             // 1. Cooldowns, Bow Draw & Multi-Stage 1600s Musket Reload
             if (player.attackCooldown > 0) player.attackCooldown = Math.max(0, player.attackCooldown - dt);
             if (player.attackAnimTime > 0) player.attackAnimTime = Math.max(0, player.attackAnimTime - dt * (cls.type === 'melee' ? 3.7 : 4.2));
@@ -15866,6 +15881,116 @@ const KTKRoundPerformance = (() => {
                 }
             }
 
+        }
+
+        function updatePlayerWeaponSwing(dt) {
+            // Trace the animated sword arc or spear thrust on each frame.
+            if (activeWeaponSwing && isGameActive && player.classIdx === activeWeaponSwing.classIdx) {
+                const swing = activeWeaponSwing;
+                const origin = playerAttackOrigin();
+                const orientation = camera.quaternion.clone();
+                // Keep one candidate buffer per swing and ignore distant
+                // dynamic combatants; static castle geometry always stays in.
+                const targets = swing.contactTargets || (swing.contactTargets = []);
+                targets.length = 0;
+                for (const mesh of worldMeshes) targets.push(mesh);
+                for (const bot of bots) {
+                    if (bot.dead || !ArenaWeaponSweep.withinReach(origin, bot.mesh.position, swing.reach, 4)) continue;
+                    bot.mesh.traverse(c => {
+                        if (c.isMesh && c.userData.hitZone !== 'ignore') targets.push(c);
+                    });
+                }
+                for (const barrel of barrels) {
+                    if (!barrel.active || !ArenaWeaponSweep.withinReach(origin, barrel.pos, swing.reach, 4)) continue;
+                    barrel.group.traverse(c => { if (c.isMesh) targets.push(c); });
+                }
+                const castSegment = (localFrom, localTo, worldSpace) => {
+                    // World-space bridges cover player displacement between frames;
+                    // the usual animation segments remain local to the camera.
+                    const from = worldSpace
+                        ? new THREE.Vector3(localFrom.x, localFrom.y, localFrom.z)
+                        : origin.clone().add(new THREE.Vector3(
+                            localFrom.x, localFrom.y, localFrom.z).applyQuaternion(orientation));
+                    const to = worldSpace
+                        ? new THREE.Vector3(localTo.x, localTo.y, localTo.z)
+                        : origin.clone().add(new THREE.Vector3(
+                            localTo.x, localTo.y, localTo.z).applyQuaternion(orientation));
+                    const direction = to.sub(from);
+                    const length = direction.length();
+                    if (length < 0.001) return null;
+                    swing.raycastCount = (swing.raycastCount || 0) + 1;
+                    raycaster.set(from, direction.multiplyScalar(1 / length));
+                    raycaster.near = 0.001;
+                    raycaster.far = length;
+                    const hit = raycaster.intersectObjects(targets, false)[0];
+                    const battleHit=meadowBattleMode&&meadowBattleState?
+                        ArenaArmyBattle.raycastSoldier(meadowBattleState,from,
+                            direction,length,'blue',{firstBody:true}):null;
+                    if(battleHit&&(!hit||battleHit.distance<hit.distance))
+                        return {kind:'army',hit:battleHit,distance:battleHit.distance};
+                    if (!hit) return null;
+                    const index = hit.object.userData.botIndex;
+                    if (index !== undefined && bots[index] && !bots[index].dead)
+                        return {kind:'bot',bot:bots[index],point:hit.point,
+                            hitZone:ArenaWeaponBalance.zoneFromMesh(
+                                hit.object,hit.point.y,bots[index].mesh.position.y),
+                            isHead:!!hit.object.userData.isHead,distance:hit.distance};
+                    const barrelIndex = hit.object.userData.barrelIndex;
+                    if (barrelIndex !== undefined && barrels[barrelIndex] && barrels[barrelIndex].active)
+                        return {kind:'barrel',barrel:barrels[barrelIndex],distance:hit.distance};
+                    return {kind:'world',distance:hit.distance};
+                };
+                let impact = null;
+                if (!player.isThirdPerson && visualWeaponTipMarkers[swing.classIdx] &&
+                    visualWeaponGripMarkers[swing.classIdx]) {
+                    // Use current rendered model transforms, including recoil, sway and bob.
+                    const marker = visualWeaponTipMarkers[swing.classIdx];
+                    const gripMarker = visualWeaponGripMarkers[swing.classIdx];
+                    camera.updateMatrixWorld(true);
+                    const tip = camera.worldToLocal(marker.getWorldPosition(new THREE.Vector3()));
+                    const grip = camera.worldToLocal(gripMarker.getWorldPosition(new THREE.Vector3()));
+                    const proxy = ArenaModelWeaponContact.proxy({
+                        kind: swing.kind, reach: swing.reach, origin,
+                        forward: new THREE.Vector3(0, 0, -1).applyQuaternion(orientation),
+                        right: new THREE.Vector3(1, 0, 0).applyQuaternion(orientation),
+                        grip, tip
+                    });
+                    impact = ArenaModelWeaponContact.advance(swing, dt,
+                        proxy ? {origin,point:proxy.point} : null,
+                        (from, to) => castSegment(from, to, true));
+                } else {
+                    // TPS has a hidden camera-attached viewmodel: keep the
+                    // original player-centered sweep until TPS is calibrated.
+                    impact = ArenaWeaponSweep.advance(swing, dt, castSegment, localTip => {
+                        const tip = new THREE.Vector3(localTip.x, localTip.y, localTip.z);
+                        return tip.applyQuaternion(orientation).add(origin);
+                    });
+                }
+                if (impact && impact.kind === 'barrel') triggerBarrelExplosion(impact.barrel);
+                else if (impact && impact.kind === 'army') {
+                    const kind=swing.classIdx===1?'spear':'sword';
+                    playerHitArmySoldier(impact.hit,
+                        ArenaWeaponBalance.damage(kind,impact.hit.zone)+swing.bonus,
+                        swing.weaponName);
+                } else if (impact && impact.kind === 'bot') {
+                    const kind = swing.classIdx === 1 ? 'spear' : 'sword';
+                    const zone = impact.hitZone || (impact.isHead ? 'head'
+                        : ArenaWeaponBalance.zoneFromAim(impact.point && impact.point.y,
+                            impact.bot.mesh.position.y));
+                    const damage = ArenaWeaponBalance.damage(kind,zone) + swing.bonus;
+                    damageBot(impact.bot, damage, zone === 'head', swing.weaponName, swing.tag, impact.point);
+                }
+                if (swing.finished || swing.resolved) {
+                    lastWeaponSwingRaycasts = swing.raycastCount || 0;
+                    activeWeaponSwing = null;
+                }
+            } else if (activeWeaponSwing && (!isGameActive || player.classIdx !== activeWeaponSwing.classIdx)) {
+                activeWeaponSwing = null;
+            }
+
+        }
+
+        function updatePlayerMovementFrame(dt,cls) {
             // 2. Player Movement & True Krunker Slide-Hopping Mechanic
             if (isGameActive) {
                 const wantsSlide = keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyC'];
@@ -16073,110 +16198,9 @@ const KTKRoundPerformance = (() => {
                     fieldModel.userData.fieldScabbard.visible=!drawn;
             }
 
-            // Trace the animated sword arc or spear thrust on each frame.
-            if (activeWeaponSwing && isGameActive && player.classIdx === activeWeaponSwing.classIdx) {
-                const swing = activeWeaponSwing;
-                const origin = playerAttackOrigin();
-                const orientation = camera.quaternion.clone();
-                // Keep one candidate buffer per swing and ignore distant
-                // dynamic combatants; static castle geometry always stays in.
-                const targets = swing.contactTargets || (swing.contactTargets = []);
-                targets.length = 0;
-                for (const mesh of worldMeshes) targets.push(mesh);
-                for (const bot of bots) {
-                    if (bot.dead || !ArenaWeaponSweep.withinReach(origin, bot.mesh.position, swing.reach, 4)) continue;
-                    bot.mesh.traverse(c => {
-                        if (c.isMesh && c.userData.hitZone !== 'ignore') targets.push(c);
-                    });
-                }
-                for (const barrel of barrels) {
-                    if (!barrel.active || !ArenaWeaponSweep.withinReach(origin, barrel.pos, swing.reach, 4)) continue;
-                    barrel.group.traverse(c => { if (c.isMesh) targets.push(c); });
-                }
-                const castSegment = (localFrom, localTo, worldSpace) => {
-                    // World-space bridges cover player displacement between frames;
-                    // the usual animation segments remain local to the camera.
-                    const from = worldSpace
-                        ? new THREE.Vector3(localFrom.x, localFrom.y, localFrom.z)
-                        : origin.clone().add(new THREE.Vector3(
-                            localFrom.x, localFrom.y, localFrom.z).applyQuaternion(orientation));
-                    const to = worldSpace
-                        ? new THREE.Vector3(localTo.x, localTo.y, localTo.z)
-                        : origin.clone().add(new THREE.Vector3(
-                            localTo.x, localTo.y, localTo.z).applyQuaternion(orientation));
-                    const direction = to.sub(from);
-                    const length = direction.length();
-                    if (length < 0.001) return null;
-                    swing.raycastCount = (swing.raycastCount || 0) + 1;
-                    raycaster.set(from, direction.multiplyScalar(1 / length));
-                    raycaster.near = 0.001;
-                    raycaster.far = length;
-                    const hit = raycaster.intersectObjects(targets, false)[0];
-                    const battleHit=meadowBattleMode&&meadowBattleState?
-                        ArenaArmyBattle.raycastSoldier(meadowBattleState,from,
-                            direction,length,'blue',{firstBody:true}):null;
-                    if(battleHit&&(!hit||battleHit.distance<hit.distance))
-                        return {kind:'army',hit:battleHit,distance:battleHit.distance};
-                    if (!hit) return null;
-                    const index = hit.object.userData.botIndex;
-                    if (index !== undefined && bots[index] && !bots[index].dead)
-                        return {kind:'bot',bot:bots[index],point:hit.point,
-                            hitZone:ArenaWeaponBalance.zoneFromMesh(
-                                hit.object,hit.point.y,bots[index].mesh.position.y),
-                            isHead:!!hit.object.userData.isHead,distance:hit.distance};
-                    const barrelIndex = hit.object.userData.barrelIndex;
-                    if (barrelIndex !== undefined && barrels[barrelIndex] && barrels[barrelIndex].active)
-                        return {kind:'barrel',barrel:barrels[barrelIndex],distance:hit.distance};
-                    return {kind:'world',distance:hit.distance};
-                };
-                let impact = null;
-                if (!player.isThirdPerson && visualWeaponTipMarkers[swing.classIdx] &&
-                    visualWeaponGripMarkers[swing.classIdx]) {
-                    // Use current rendered model transforms, including recoil, sway and bob.
-                    const marker = visualWeaponTipMarkers[swing.classIdx];
-                    const gripMarker = visualWeaponGripMarkers[swing.classIdx];
-                    camera.updateMatrixWorld(true);
-                    const tip = camera.worldToLocal(marker.getWorldPosition(new THREE.Vector3()));
-                    const grip = camera.worldToLocal(gripMarker.getWorldPosition(new THREE.Vector3()));
-                    const proxy = ArenaModelWeaponContact.proxy({
-                        kind: swing.kind, reach: swing.reach, origin,
-                        forward: new THREE.Vector3(0, 0, -1).applyQuaternion(orientation),
-                        right: new THREE.Vector3(1, 0, 0).applyQuaternion(orientation),
-                        grip, tip
-                    });
-                    impact = ArenaModelWeaponContact.advance(swing, dt,
-                        proxy ? {origin,point:proxy.point} : null,
-                        (from, to) => castSegment(from, to, true));
-                } else {
-                    // TPS has a hidden camera-attached viewmodel: keep the
-                    // original player-centered sweep until TPS is calibrated.
-                    impact = ArenaWeaponSweep.advance(swing, dt, castSegment, localTip => {
-                        const tip = new THREE.Vector3(localTip.x, localTip.y, localTip.z);
-                        return tip.applyQuaternion(orientation).add(origin);
-                    });
-                }
-                if (impact && impact.kind === 'barrel') triggerBarrelExplosion(impact.barrel);
-                else if (impact && impact.kind === 'army') {
-                    const kind=swing.classIdx===1?'spear':'sword';
-                    playerHitArmySoldier(impact.hit,
-                        ArenaWeaponBalance.damage(kind,impact.hit.zone)+swing.bonus,
-                        swing.weaponName);
-                } else if (impact && impact.kind === 'bot') {
-                    const kind = swing.classIdx === 1 ? 'spear' : 'sword';
-                    const zone = impact.hitZone || (impact.isHead ? 'head'
-                        : ArenaWeaponBalance.zoneFromAim(impact.point && impact.point.y,
-                            impact.bot.mesh.position.y));
-                    const damage = ArenaWeaponBalance.damage(kind,zone) + swing.bonus;
-                    damageBot(impact.bot, damage, zone === 'head', swing.weaponName, swing.tag, impact.point);
-                }
-                if (swing.finished || swing.resolved) {
-                    lastWeaponSwingRaycasts = swing.raycastCount || 0;
-                    activeWeaponSwing = null;
-                }
-            } else if (activeWeaponSwing && (!isGameActive || player.classIdx !== activeWeaponSwing.classIdx)) {
-                activeWeaponSwing = null;
-            }
+        }
 
+        function updateProjectileFrame(dt) {
             // 3. Update Physical Arrows, Wind Trails & Sticking Impact
             for (let i = arrows.length - 1; i >= 0; i--) {
                 const arr = arrows[i];
@@ -16274,6 +16298,9 @@ const KTKRoundPerformance = (() => {
                 }
             }
 
+        }
+
+        function updateTransientEffectFrame(dt) {
             // Update Pop-off Flying Helmets
             for (let i = flyingHelmets.length - 1; i >= 0; i--) {
                 const fh = flyingHelmets[i];
@@ -16314,6 +16341,9 @@ const KTKRoundPerformance = (() => {
                 }
             }
 
+        }
+
+        function updateArenaBotFrame(dt) {
             // 5. Existing six arena bots do not run during the 70-soldier battle.
             if(!meadowBattleMode)bots.forEach(bot => {
                 if (bot.dead) {
@@ -16757,6 +16787,9 @@ const KTKRoundPerformance = (() => {
                 telemetrySampleAccumulator -= 1;
             }
 
+        }
+
+        function updateArmyBattleFrame(dt) {
             // 6. Bot commanders and their units own the field battle simulation.
             if(meadowBattleMode&&meadowBattleState){
                 // The selected squad receives the actual player's position each frame.
@@ -16832,6 +16865,9 @@ const KTKRoundPerformance = (() => {
                     meadowBattleHudTimer=.35;
                 }
             }
+        }
+
+        function updateMatchFrame(dt,clockDt) {
             // Match Timer, Radar & FPS Counter
             const matchFinished = ArenaMatch.tick(arenaMatch,
                 arenaMatch.remaining-clockDt<1e-8?arenaMatch.remaining:clockDt);
