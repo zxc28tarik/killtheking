@@ -1,0 +1,10 @@
+# Güncel oyun ve geliştirme kararları
+
+En son açık kullanıcı kararı önceki bütün kararları geçersiz kılabilir. Geçmiş kayıtların tarihi ve onay kapsamı dikkate alınır. Oyun kodu mevcut davranışın kaynağıdır; eski bir öneri, aday veya test sonucu bugünkü gerçek davranış değildir.
+
+- **Başlangıç:** Başlangıç menüsü, sınıf/harita seçim ekranı ve ilgili kod yeniden oluşturulmaz. Mevcut doğrudan başlatma davranışı korunur; oyun içi dört sınıf ve üç harita sistemi ayrıdır. [MENU-DELETE01/02](archive/KTK_MENU_DELETE01_TR.md), [AGENTS](../AGENTS.md).
+- **Tek oyun:** Arena/FFA/TDM, 140 askerlik Meydan ve Kale Kuşatması tek özgün FPS/TPS motoru ve Three.js döngüsünde çalışır; ayrı iframe/motor kopyası oluşturulmaz. [Birleştirme kararı](archive/CANONICAL_MAIN_THREE_MAP_UNIFICATION_TR.md).
+- **Oynanış kimliği:** Hızlı FPS/TPS, bunny/slide-hop, şövalye, kargılı, okçu, 1600 tüfekçisi; FFA botlarının birbirleriyle de savaşması; kullanıcının onayladığı tarihsel görsel kimlik. Sınıf veya savaş dengesi, AI politikası ve asker sayısı kullanıcı görevinin dışında değiştirilmez. Eski arena bot yayı ile oyuncu yayı ayrımını koru; güncel sayısal değerleri aktif kaynaktan oku. [Eski kararlar](archive/ACTIVE_DEVELOPMENT_PLAN.md), [üç mod kaydı](archive/KILLTHEKING_THREE_MODE_MAIN_MENU_TR.md).
+- **Optimizasyon:** Kalite, ışık/renk, 140 asker, fizik/hasar, AI ve harita boyutları korunur; her harita ayrı değerlendirilir. Adaylar üretime kabul edilmiş sayılmaz. Gerçek donanım ölçümü olmadan FPS kazancı ilan edilmez. [OPT geçmişi](archive/KTK_OPT_MASTER_MAP_TRACKER_TR.md).
+- **Zaman:** TIME01/02 ile kullanıcı onaylı sınırlı simülasyon bütçesi ve maç saati birlikte ilerler; aktif duvar süresi ayrı telemetri. Eski BUG04 duvar-saati kuralına dönme. [Nihai ve TIME kayıtları](archive/KTK_FINAL_KABUL_TR.md).
+- **Geliştirme:** Kaynak `src/live/`, dağıtım türetilmiş HTML'dir. Yalnız oyun/üretim girdisi değiştiğinde iki dağıtım yeniden üretilir. Belge değişikliğinde HTML üretme. Kullanıcı istemedikçe test, regresyon, benchmark, simülasyon veya Actions çalıştırma. Aktif dalları ve mevcut test altyapısını koru; eski adayları doğrudan ana oyuna alma.
